@@ -33,7 +33,7 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
     PKAtom *iter = list;
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
-        if (atom->header.type == PK_ATOMTY_KEYWORD) {
+        if (pk_atom_is_keyword(atom)) {
             PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
             if (pk_atom_keyword_is_opt(keyword)) {
                 iter = iter->cons.cdr;
@@ -186,7 +186,7 @@ void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env) {
             break;
         }
         case PK_ATOMTY_CONS: {
-            // TODO:
+            pk_compile_destructure_list(lisp, c, atom);
             break;
         }
         default: {
@@ -194,28 +194,4 @@ void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env) {
             break;
         }
     }
-
-    /* if (pk_atom_is_cons(a->car)) { */
-    /*     pk_compile_bind(lisp, c, a->car, env); */
-    /* } else { */
-    /*     pk_atom_assert_symbol(lisp, a->car); */
-
-    /*     pk_cmp_push_byte(lisp, c, PK_OP_DIG); */
-    /*     pk_cmp_push_any(lisp, c, 0); */
-
-    /*     pk_cmp_load(lisp, c, a->car); */
-
-    /*     switch (env) { */
-    /*         case PK_ENV_VAR: { */
-    /*             pk_cmp_push_byte(lisp, c, PK_OP_LET); */
-    /*             pk_cmp_push_byte(lisp, c, 1); */
-    /*             break; */
-    /*         } */
-    /*         case PK_ENV_FUN: { */
-    /*             pk_cmp_push_byte(lisp, c, PK_OP_FLET); */
-    /*             pk_cmp_push_byte(lisp, c, 1); */
-    /*             break; */
-    /*         } */
-    /*     } */
-    /* } */
 }
