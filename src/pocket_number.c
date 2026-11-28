@@ -178,18 +178,18 @@ bool pk_atom_is_int(PKAtom *atom) {
     return atom->number.num.num_type == PK_NUMTY_INT;
 }
 
+bool pk_atom_number_is_byte(PKAtomNumber *number) {
+    if (number->num.num_type != PK_NUMTY_INT) {
+        return false;
+    }
+    int i = number->num.as.i;
+    return i >= 0 && i <= UCHAR_MAX;
+}
+
 bool pk_atom_is_byte(PKAtom *atom) {
     switch (atom->header.type) {
-        case PK_ATOMTY_BLOB: {
-            return atom->blob.bytes.length == 1;
-        }
-        case PK_ATOMTY_NUMBER: {
-            if (!pk_atom_is_int(atom)) {
-                return false;
-            }
-            int i = atom->number.num.as.i;
-            return i >= 0 && i <= UCHAR_MAX;
-        }
+        case PK_ATOMTY_BLOB: return atom->blob.bytes.length == 1;
+        case PK_ATOMTY_NUMBER: return pk_atom_number_is_byte((PKAtomNumber *)atom);
         default: return false;
     }
 }

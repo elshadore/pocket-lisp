@@ -72,6 +72,13 @@ void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom) {
         pk_cmp_load_true(lisp, c);
         return;
     }
+    if (pk_atom_is_number(atom)) {
+        if (pk_atom_number_is_byte((PKAtomNumber *)atom)) {
+            pk_cmp_push_byte(lisp, c, PK_OP_PUSH_BYTE);
+            pk_cmp_push_byte(lisp, c, (pk_u8)atom->number.num.as.i);
+            return;
+        }
+    }
 
     pk_cmp_push_atom(lisp, c, atom);
     pk_u8 addr = pk_cmp_addr(c);

@@ -118,6 +118,12 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
+        case PK_OP_PUSH_BYTE: {
+            pk_vm_inc(lisp, vm);
+            pk_stack_push(lisp, (PKAtom *)pk_atom_byte(lisp, pk_vat(vm)));
+            pk_vm_inc(lisp, vm);
+            return;
+        }
         case PK_OP_CALL: {
             pk_vm_inc(lisp, vm);
             (void)pk_funcall(lisp, PK_CALL_FUN, pk_vat(vm));

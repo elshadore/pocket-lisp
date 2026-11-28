@@ -2,26 +2,27 @@
 The todo list for POCKET LISP
 
 ## V1
+
+- [ ] `PK_OP_PUSH_BYTE`
+    
+- [ ] Upgrade to Arbitary Precision Bytecode
+  - Not limited to 8bit args
+  
+- [ ] Environment Letting (with Objects)
+  - `(let-environment (var-object fun-object) ...)`
+
+- [ ] `unwind-protect`
+
+- [ ] keyword arguments
+  `(def foo (a b :key c d e)
+      (print $"{a}, {b}, {c}, {d}, {e}"))`
+
 - [ ] User Review of Compiler
   - in particular, destructuring bind.
 - [ ] User Review of Macro
 - [ ] User Review of wether we are allocating too much on the stack in the bytecode VM
    - i.e we are not popping temp values
   
-- [ ] Environment Letting (with Objects)
-  - `(let-environment (var-object fun-object) ...)`
-
-- [ ] Upgrade to Arbitary Precision Bytecode
-  - Not limited to 8bit args
-  
-- [ ] `unwind-protect`
-
-- [ ] `PK_OP_PUSH_BYTE`
-    
-- [ ] keyword arguments
-  `(def foo (a b :key c d e)
-      (print $"{a}, {b}, {c}, {d}, {e}"))`
-
 - [ ] Lock Special Form Symbols
   - Cannot Set the Function
   - Object on Function &<Object:Special-Form-Marker::(:doc "This is quote o algo.")>

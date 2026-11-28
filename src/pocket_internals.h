@@ -289,6 +289,7 @@ typedef struct PKAtomCFun_ {
 #define PK_OP_LIST_POP (35)
 #define PK_OP_LIST_POP_OPTIONAL (36)
 #define PK_OP_LIST_POP_REST (37)
+#define PK_OP_PUSH_BYTE (38)
 
 typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_NORMAL = 0,
@@ -719,6 +720,7 @@ PKAtomNumber *pk_atom_number_floor(Pocket lisp, PKAtomNumber *number);
 PKAtomNumber *pk_atom_number_ceil(Pocket lisp, PKAtomNumber *number);
 PKAtomNumber *pk_atom_number_truncate(Pocket lisp, PKAtomNumber *number);
 PKAtomNumber *pk_atom_number_round(Pocket lisp, PKAtomNumber *number);
+bool pk_atom_number_is_byte(PKAtomNumber *number);
 bool pk_atom_number_is_infinite(Pocket lisp, PKAtomNumber *number);
 bool pk_atom_number_is_nan(Pocket lisp, PKAtomNumber *number);
 bool pk_atom_number_is_zero(Pocket lisp, PKAtomNumber *number);
