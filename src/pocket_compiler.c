@@ -294,13 +294,15 @@ void pk_compile_jmp_rec(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op) {
 }
 
 void pk_compile_jmp(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, pk_u8 empty_op) {
-    pk_writer_reset(lisp);
-    
+    size_t mark = lisp->writer.count;
+
     if (!pk_atom_is_cons(args)) {
         if (pk_atom_is_nil(args)) {
             pk_cmp_push_byte(lisp, c, empty_op);
+            lisp->writer.count = mark;
             return;
         } else {
+            lisp->writer.count = mark;
             pk_error_type2(lisp, args, PK_TYPE_CONS, PK_TYPE_NIL);
             return;
         }
@@ -311,12 +313,13 @@ void pk_compile_jmp(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, pk_u8 em
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
 
     pk_u8 end = pk_cmp_addr(c);
-    PKBlob patches = pk_writer_slice(lisp);
-    for (size_t i = 0; i < patches.length; ++i) {
-        pk_cmp_patch_byte(lisp, c, patches.e[i], end - patches.e[i]);
+    size_t patch_count = lisp->writer.count - mark;
+    pk_u8 *patches = lisp->writer.e + mark;
+    for (size_t i = 0; i < patch_count; ++i) {
+        pk_cmp_patch_byte(lisp, c, patches[i], end - patches[i]);
     }
-    
-    pk_writer_reset(lisp);
+
+    lisp->writer.count = mark;
 }
 
 void pk_compile_progn(Pocket lisp, PKCompiler *c, PKAtom *atom) {
