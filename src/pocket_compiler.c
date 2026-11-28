@@ -44,7 +44,25 @@ PKCompiler pk_cmp_new(PK_CALL type) {
         .type = type,
         .addr = 0,
         .transferred = false,
+        .next = NULL,
     };
+}
+
+void pk_cmp_link(Pocket lisp, PKCompiler *c) {
+    c->next = lisp->compilers;
+    lisp->compilers = c;
+}
+
+void pk_cmp_unlink(Pocket lisp, PKCompiler *c) {
+    PKCompiler **iter = &lisp->compilers;
+    while (*iter != NULL) {
+        if (*iter == c) {
+            *iter = c->next;
+            c->next = NULL;
+            return;
+        }
+        iter = &(*iter)->next;
+    }
 }
 
 #define pk_cmp_addr(c_) ((c_)->addr)
@@ -648,7 +666,9 @@ PKAtomLFun *pk_compile_lambda(Pocket lisp, PK_CALL type, PKAtom *args, PKAtom *b
         .body = body,
     };
 
+    pk_cmp_link(lisp, &data.c);
     PK_RES result = pk_protect(lisp, &data, pk_compile_lambda_body, 0);
+    pk_cmp_unlink(lisp, &data.c);
 
     if (result == PK_YIELDED) {
         if (!data.c.transferred) {
@@ -683,7 +703,9 @@ PKAtom *pk_atom_compile(Pocket lisp, PK_CALL type, PKAtom *value, PK_MODE mode) 
         .result = NULL,
     };
 
+    pk_cmp_link(lisp, &data.c);
     PK_RES result = pk_protect_noreturn(lisp, &data, pk_atom_compile_body, 0);
+    pk_cmp_unlink(lisp, &data.c);
 
     if (result == PK_YIELDED) {
         if (!data.c.transferred) {

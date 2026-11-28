@@ -87,6 +87,7 @@ typedef struct PKCompiler_ {
     PK_CALL type;
     pk_u8 addr;
     bool transferred;
+    struct PKCompiler_ *next;
 } PKCompiler;
 
 typedef struct PKLambdaArgs_ {
@@ -447,6 +448,7 @@ typedef struct PKCache_ {
     .writer = PK_WRITER_EMPTY, \
     .gensym_counter = 0, \
     .gc_enabled = false, \
+    .compilers = NULL, \
     .current_frame = PK_FRAME_EMPTY, \
     .throw_symbol = &PK_ATOM_NIL, \
     .throw_value = &PK_ATOM_NIL, \
@@ -468,6 +470,7 @@ typedef struct PocketLispMachine_ {
     PKWriter writer;
     size_t gensym_counter;
     bool gc_enabled;
+    PKCompiler *compilers;
     PKPool *pool;
     PKAtomFree *free;
     PKCache cache;
