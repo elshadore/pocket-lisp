@@ -172,6 +172,10 @@
  "(defun nor (a b)\n" \
  "    (not (or a b)))\n" \
  "\n" \
+ "(defvar pi 3.1415927410125732421875)\n" \
+ "(defvar tau 6.283185482025146484375)\n" \
+ "(defvar epsilon 0.00000011920928955078125)\n" \
+ "\n" \
  "(defvar *file-read-mode* 'string)\n" \
  "\n" \
  "(document-variable '*file-read-mode*\n" \

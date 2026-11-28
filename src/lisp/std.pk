@@ -168,6 +168,10 @@
 (defun nor (a b)
     (not (or a b)))
 
+(defvar pi 3.1415927410125732421875)
+(defvar tau 6.283185482025146484375)
+(defvar epsilon 0.00000011920928955078125)
+
 (defvar *file-read-mode* 'string)
 
 (document-variable '*file-read-mode*

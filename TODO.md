@@ -3,8 +3,6 @@ The todo list for POCKET LISP
 
 ## V1
 
-- [ ] `PK_OP_PUSH_BYTE`
-    
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
   
@@ -38,11 +36,6 @@ The todo list for POCKET LISP
     - hexadecimal
   - gc enabled
   - pretty printing
-  
-- [ ] mathmatical constants
-  - pi
-  - tau
-  - epsilon
   
 - [ ] cxr Functions
 
