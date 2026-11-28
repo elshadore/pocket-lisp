@@ -44,6 +44,17 @@ PKAtom *pk_atom_cdr_strict(Pocket lisp, PKAtom *atom) {
     return cons->cdr;
 }
 
+// Returns the second element of a list and asserts the list is 2 in length
+// (x) -> errors
+// (x *result*) -> *result*
+// (x *result* y) -> errors
+PKAtom *pk_atom_second_strict(Pocket lisp, PKAtom *atom) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, atom->cons.cdr);
+    PKAtom *expression = a->car;
+    pk_atom_assert_nil(lisp, a->cdr);
+    return expression;
+}
+
 PKAtom *pk_atom_set_car(Pocket lisp, PKAtom *atom, PKAtom *new_car) {
     PKAtomCons *cons = pk_atom_assert_cons(lisp, atom);
     PKAtom *result = cons->car;

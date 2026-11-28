@@ -618,6 +618,7 @@ PKAtom *pk_atom_car(Pocket lisp, PKAtom *atom);
 PKAtom *pk_atom_cdr(Pocket lisp, PKAtom *atom);
 PKAtom *pk_atom_car_strict(Pocket lisp, PKAtom *atom);
 PKAtom *pk_atom_cdr_strict(Pocket lisp, PKAtom *atom);
+PKAtom *pk_atom_second_strict(Pocket lisp, PKAtom *atom);
 PKAtom *pk_atom_set_car(Pocket lisp, PKAtom *atom, PKAtom *new_car);
 PKAtom *pk_atom_set_cdr(Pocket lisp, PKAtom *atom, PKAtom *new_cdr);
 PKAtomCons *pk_atom_list1(Pocket lisp, PKAtom *first);
@@ -721,21 +722,24 @@ PKNum pk_num_div(Pocket lisp, PKNum lhs, PKNum rhs);
 PKAtomSymbol *pk_atom_gensym(Pocket lisp);
 PKAtomSymbol *pk_atom_symbol(Pocket lisp, PKStr symbol);
 PKAtomSymbol *pk_atom_symbolc(Pocket lisp, char *csymbol);
-PKAtomKeyword *pk_atom_keyword(Pocket lisp, PKStr keyword);
-PKAtomKeyword *pk_atom_keywordc(Pocket lisp, char *ckeyword);
-bool pk_atom_keyword_eq(Pocket lisp, PKAtomKeyword *lhs, PKAtomKeyword *rhs);
 bool pk_atom_symbol_cmp(PKAtomSymbol *symbol, PKStr comp);
-bool pk_atom_keyword_cmp(PKAtomKeyword *keyword, PKStr comp);
 PKAtomString *pk_atom_symbol_to_string(Pocket lisp, PKAtomSymbol *symbol);
 PKAtomKeyword *pk_atom_symbol_to_keyword(Pocket lisp, PKAtomSymbol *symbol);
-PKAtomString *pk_atom_keyword_to_string(Pocket lisp, PKAtomKeyword *keyword);
-PKAtomSymbol *pk_atom_keyword_to_symbol(Pocket lisp, PKAtomKeyword *keyword);
 
 PKAtom *pk_atom_symbol_put(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key, PKAtom *value);
 PKAtom *pk_atom_symbol_remove(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key);
 PKAtom *pk_atom_symbol_get(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key);
 bool pk_atom_symbol_is_property(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key);
 PKAtom *pk_atom_symbol_to_plist(Pocket lisp, PKAtomSymbol *symbol);
+
+PKAtomKeyword *pk_atom_keyword(Pocket lisp, PKStr keyword);
+PKAtomKeyword *pk_atom_keywordc(Pocket lisp, char *ckeyword);
+bool pk_atom_keyword_is_opt(PKAtomKeyword *keyword);
+bool pk_atom_keyword_is_rest(PKAtomKeyword *keyword);
+bool pk_atom_keyword_eq(Pocket lisp, PKAtomKeyword *lhs, PKAtomKeyword *rhs);
+bool pk_atom_keyword_cmp(PKAtomKeyword *keyword, PKStr comp);
+PKAtomString *pk_atom_keyword_to_string(Pocket lisp, PKAtomKeyword *keyword);
+PKAtomSymbol *pk_atom_keyword_to_symbol(Pocket lisp, PKAtomKeyword *keyword);
 
 PKAtomCFun *pk_atom_cfun(Pocket lisp, void *user_closure, PKFun fun, PK_CALL call, PKFunArgs *args);
 
@@ -911,6 +915,8 @@ char pk_char_from_hex(pk_u8 byte);
 bool pk_char_is_hex(char c);
 pk_u8 pk_char_to_hex(char c);
 
+size_t pk_index_relative(size_t i, size_t length);
+    
 pk_u8 pk_byte_cast(Pocket lisp, size_t word);
 pk_u8 pk_byte_inc(Pocket lisp, pk_u8 byte);
 
@@ -959,6 +965,10 @@ void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom);
 void pk_cmp_load_nil(Pocket lisp, PKCompiler *c);
 void pk_cmp_load_true(Pocket lisp, PKCompiler *c);
 void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, pk_u8 addr, pk_u8 byte);
+void pk_cmp_lookup(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PK_ENV env);
+void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env);
+void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_offset, PK_ENV env);
+void pk_cmp_dupe(Pocket lisp, PKCompiler *c, size_t stack_offset);
 
 void pk_compile_value(Pocket lisp, PKCompiler *c, PKAtom *value);
 void pk_compile_expression(Pocket lisp, PKCompiler *c, PKAtom *expr);

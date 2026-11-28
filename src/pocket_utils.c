@@ -1,5 +1,9 @@
 #include "pocket_internals.h"
 
+size_t pk_index_relative(size_t i, size_t length) {
+    return length - i - 1;
+}
+
 pk_u8 pk_byte_cast(Pocket lisp, size_t word) {
     if (word == UCHAR_MAX) {
         pk_errors(lisp, pk_str("word bigger than byte max: 255"));

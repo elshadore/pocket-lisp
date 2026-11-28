@@ -126,6 +126,14 @@ PKAtom *pk_atom_list_symbols(Pocket lisp) {
     return acc.head;
 }
 
+bool pk_atom_keyword_is_opt(PKAtomKeyword *keyword) {
+    return pk_atom_keyword_cmp(keyword, pk_str("opt")) || pk_atom_keyword_cmp(keyword, pk_str("optional"));
+}
+
+bool pk_atom_keyword_is_rest(PKAtomKeyword *keyword) {
+    return pk_atom_keyword_cmp(keyword, pk_str("rest"));
+}
+
 bool pk_atom_is_keyword(PKAtom *atom) {
     return atom->header.type == PK_ATOMTY_KEYWORD;
 }

@@ -1,48 +1,5 @@
 #include "pocket_internals.h"
 
-size_t pk_index_relative(size_t i, size_t length) {
-    return length - i - 1;
-}
-
-// Returns and asserts the expression section of the let expression.
-// (x expression)
-// returns expression
-PKAtom *pk_atom_let_expression(Pocket lisp, PKAtom *let_slot) {
-    PKAtomCons *a = pk_atom_assert_cons(lisp, let_slot->cons.cdr);
-    PKAtom *expression = a->car;
-    pk_atom_assert_nil(lisp, a->cdr);
-    return expression;
-}
-
-void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env) {
-    pk_cmp_load(lisp, c, symbol);
-    if (env == PK_ENV_VAR) {
-        pk_cmp_push_byte(lisp, c, PK_OP_LET);
-    } else {
-        pk_cmp_push_byte(lisp, c, PK_OP_FLET);
-    }
-    pk_cmp_push_byte(lisp, c, 1);
-}
-
-void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_offset, PK_ENV env) {
-    pk_cmp_push_byte(lisp, c, PK_OP_DUPE);
-    pk_cmp_push_any(lisp, c, stack_offset);
-    pk_cmp_let(lisp, c, symbol, env);
-}
-
-void pk_cmp_dupe(Pocket lisp, PKCompiler *c, size_t stack_offset) {
-    pk_cmp_push_byte(lisp, c, PK_OP_DUPE);
-    pk_cmp_push_any(lisp, c, stack_offset);
-}
-
-bool pk_atom_keyword_is_opt(PKAtomKeyword *keyword) {
-    return pk_atom_keyword_cmp(keyword, pk_str("opt")) || pk_atom_keyword_cmp(keyword, pk_str("optional"));
-}
-
-bool pk_atom_keyword_is_rest(PKAtomKeyword *keyword) {
-    return pk_atom_keyword_cmp(keyword, pk_str("rest"));
-}
-
 void pk_error_unknown_destructure_keyword(Pocket lisp, PKAtomKeyword *keyword) {
     PKStr key = keyword->name->str;
     pk_errorf(lisp, "unknown destructure keyword directive: %.*s", (int)key.length, key.c);
@@ -247,7 +204,7 @@ size_t pk_compile_let_eval(Pocket lisp, PKCompiler *c, PKAtom *bindings) {
                 break;
             }
             case PK_ATOMTY_CONS: {
-                pk_compile_value(lisp, c, pk_atom_let_expression(lisp, atom));
+                pk_compile_value(lisp, c, pk_atom_second_strict(lisp, atom));
                 break;
             }
             default: {
@@ -312,7 +269,7 @@ void pk_compile_let_star_eval_bind(Pocket lisp, PKCompiler *c, PKAtom *bindings,
                 break;
             }
             case PK_ATOMTY_CONS: {
-                pk_compile_value(lisp, c, pk_atom_let_expression(lisp, atom));
+                pk_compile_value(lisp, c, pk_atom_second_strict(lisp, atom));
                 pk_compile_let_destructure(lisp, c, atom->cons.car, env, 0);
                 break;
             }
