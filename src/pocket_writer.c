@@ -17,6 +17,14 @@ void pk_writer_reset(Pocket lisp) {
     lisp->writer.count = 0;
 }
 
+size_t pk_writer_save(Pocket lisp) {
+    return lisp->writer.count;
+}
+
+void pk_writer_restore(Pocket lisp, size_t save) {
+    lisp->writer.count = save;
+}
+
 void pk_writer_destroy(Pocket lisp) {
     pk_free(lisp, lisp->writer.e);
     lisp->writer = PK_WRITER_EMPTY;
@@ -152,6 +160,13 @@ PKBlob pk_writer_slice(Pocket lisp) {
     return (PKBlob) {
         .e = lisp->writer.e,
         .length = lisp->writer.count
+    };
+}
+
+PKBlob pk_writer_slice_from(Pocket lisp, size_t save) {
+    return (PKBlob) {
+        .e = lisp->writer.e + save,
+        .length = lisp->writer.count - save
     };
 }
 

@@ -913,6 +913,8 @@ PKAtom *pk_parse_atom_from_string(Pocket lisp, PKAtomString *string, PK_MODE mod
     
 void pk_writer_destroy(Pocket lisp);
 void pk_writer_reset(Pocket lisp);
+size_t pk_writer_save(Pocket lisp);
+void pk_writer_restore(Pocket lisp, size_t save);
 void pk_writer_char(Pocket lisp, char c);
 void pk_writer_byte(Pocket lisp, pk_u8 byte);
 void pk_writer_bytes(Pocket lisp, PKBlob bytes);
@@ -925,6 +927,7 @@ void pk_writer_int(Pocket lisp, int integer);
 void pk_writer_address(Pocket lisp, size_t address);
 void pk_writer_newline(Pocket lisp);
 PKBlob pk_writer_slice(Pocket lisp);
+PKBlob pk_writer_slice_from(Pocket lisp, size_t save);
 PKStr pk_writer_str(Pocket lisp);
 void pk_writer_symbol(Pocket lisp, PKStr ident);
 void pk_writer_atom(Pocket lisp, PKAtom *atom);
