@@ -16,17 +16,18 @@ void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_o
     pk_cmp_let(lisp, c, symbol, env);
 }
 
-void pk_compile_destructure_list_destructure(Pocket lisp, PKCompiler *c, PKAtom *list) {
+void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
     PKAtom *iter = list;
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
         pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP);
         switch (atom->header.type) {
             case PK_ATOMTY_SYMBOL: {
+                pk_cmp_let(lisp, c, atom, PK_ENV_VAR);
                 break;
             }
             case PK_ATOMTY_CONS: {
-                pk_compile_destructure_list_destructure(lisp, c, atom);
+                pk_compile_destructure_list(lisp, c, atom);
                 break;
             }
             default: {
@@ -37,33 +38,6 @@ void pk_compile_destructure_list_destructure(Pocket lisp, PKCompiler *c, PKAtom 
         iter = iter->cons.cdr;
     }
     pk_cmp_push_byte(lisp, c, PK_OP_POP);
-}
-
-size_t pk_compile_destructure_list_symbol_loading(Pocket lisp, PKCompiler *c, PKAtom *list) {
-    size_t acc = 0;
-    PKAtom *iter = list;
-    while (pk_atom_is_cons(iter)) {
-        PKAtom *atom = iter->cons.car;
-        switch (atom->header.type) {
-            case PK_ATOMTY_SYMBOL: {
-                pk_cmp_load(lisp, c, atom);
-                acc += 1;
-                break;
-            }
-            case PK_ATOMTY_CONS: {
-                pk_compile_destructure_list_symbol_loading(lisp, c, atom);
-                break;
-            }
-            default: break;
-        }
-        iter = iter->cons.cdr;
-    }
-    return acc;
-}
-
-size_t pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
-    pk_compile_destructure_list_destructure(lisp, c, list);
-    return pk_compile_destructure_list_symbol_loading(lisp, c, list);
 }
 
 size_t pk_lambda_list_symbol_count(Pocket lisp, PKAtom *args) {
@@ -144,10 +118,8 @@ PKDSB pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
             }
             case PK_ATOMTY_CONS: {
                 pk_cmp_push_byte(lisp, c, PK_OP_DIG);
-                pk_cmp_push_any(lisp, c, total - 1 - index);
-                size_t lets = pk_compile_destructure_list(lisp, c, atom);
-                pk_cmp_push_byte(lisp, c, PK_OP_LET);
-                pk_cmp_push_any(lisp, c, lets);
+                pk_cmp_push_any(lisp, c, relative);
+                pk_compile_destructure_list(lisp, c, atom);
                 nargs += 1;
                 break;
             }
