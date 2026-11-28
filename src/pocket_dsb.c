@@ -29,7 +29,7 @@ void pk_error_unknown_destructure_keyword(Pocket lisp, PKAtomKeyword *keyword) {
     pk_errorf(lisp, "unknown destructure keyword directive: %.*s", (int)key.length, key.c);
 }
 
-void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
+void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list, PK_ENV env) {
     PKAtom *iter = list;
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
@@ -40,7 +40,7 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
                 while (pk_atom_is_cons(iter)) {
                     PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, iter->cons.car);
                     pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_OPTIONAL);
-                    pk_cmp_let(lisp, c, (PKAtom *)symbol, PK_ENV_VAR);
+                    pk_cmp_let(lisp, c, (PKAtom *)symbol, env);
                     iter = iter->cons.cdr;
                 }
                 goto DONE;
@@ -48,7 +48,7 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
                 PKAtomCons *rest = pk_atom_assert_cons(lisp, iter->cons.cdr);
                 PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, rest->car);
                 pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_REST);
-                pk_cmp_let(lisp, c, (PKAtom *)symbol, PK_ENV_VAR);
+                pk_cmp_let(lisp, c, (PKAtom *)symbol, env);
                 iter = rest->cdr;
                 goto DONE;
             } else {
@@ -58,11 +58,11 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
         pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP);
         switch (atom->header.type) {
             case PK_ATOMTY_SYMBOL: {
-                pk_cmp_let(lisp, c, atom, PK_ENV_VAR);
+                pk_cmp_let(lisp, c, atom, env);
                 break;
             }
             case PK_ATOMTY_CONS: {
-                pk_compile_destructure_list(lisp, c, atom);
+                pk_compile_destructure_list(lisp, c, atom, env);
                 break;
             }
             default: {
@@ -150,7 +150,7 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
             case PK_ATOMTY_CONS: {
                 pk_cmp_push_byte(lisp, c, PK_OP_DIG);
                 pk_cmp_push_any(lisp, c, relative);
-                pk_compile_destructure_list(lisp, c, atom);
+                pk_compile_destructure_list(lisp, c, atom, PK_ENV_VAR);
                 nargs += 1;
                 break;
             }
@@ -186,7 +186,9 @@ void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env) {
             break;
         }
         case PK_ATOMTY_CONS: {
-            pk_compile_destructure_list(lisp, c, atom);
+            pk_cmp_push_byte(lisp, c, PK_OP_DIG);
+            pk_cmp_push_any(lisp, c, 0);
+            pk_compile_destructure_list(lisp, c, atom, env);
             break;
         }
         default: {
