@@ -292,8 +292,8 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             }
             size_t index = slice.length - 1;
             PKAtomCons *atom = pk_atom_assert_cons(lisp, slice.e[index]);
-            slice.e[index] = atom->car;
-            pk_stack_push(lisp, atom->cdr);
+            slice.e[index] = atom->cdr;
+            pk_stack_push(lisp, atom->car);
             
             pk_vm_inc(lisp, vm);
             return;
