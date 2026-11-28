@@ -369,71 +369,71 @@ void pk_compile_let_binding_value(Pocket lisp, PKCompiler *c, PKAtom *binding) {
     pk_compile_value(lisp, c, b->car);
 }
 
-void pk_compile_let(Pocket lisp, PKCompiler *c, PKAtom *args, PK_ENV env) {
-    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+/* void pk_compile_let(Pocket lisp, PKCompiler *c, PKAtom *args, PK_ENV env) { */
+/*     PKAtomCons *a = pk_atom_assert_cons(lisp, args); */
 
-    PKAtom *bindings = a->car;
-    PKAtom *body = a->cdr;
+/*     PKAtom *bindings = a->car; */
+/*     PKAtom *body = a->cdr; */
 
-    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
+/*     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN); */
 
-    bool patterns = pk_compile_let_has_patterns(bindings);
+/*     bool patterns = pk_compile_let_has_patterns(bindings); */
 
-    size_t values = 0;
-    {
-        PKAtom *iter = bindings;
-        while (pk_atom_is_cons(iter)) {
-            pk_compile_let_binding_value(lisp, c, iter->cons.car);
-            values += 1;
-            iter = iter->cons.cdr;
-        }
-    }
+/*     size_t values = 0; */
+/*     { */
+/*         PKAtom *iter = bindings; */
+/*         while (pk_atom_is_cons(iter)) { */
+/*             pk_compile_let_binding_value(lisp, c, iter->cons.car); */
+/*             values += 1; */
+/*             iter = iter->cons.cdr; */
+/*         } */
+/*     } */
 
-    if (patterns) {
-        size_t pushed = 0;
-        size_t index = 0;
-        PKAtom *iter = bindings;
-        while (pk_atom_is_cons(iter)) {
-            PKAtom *binding = iter->cons.car;
-            if (pk_let_binding_is_pattern(binding)) {
-                pk_compile_pattern_values(lisp, c, binding->cons.car, (values - 1) - index, false, &pushed);
-            } else {
-                pk_cmp_push_byte(lisp, c, PK_OP_DIG);
-                pk_cmp_push_any(lisp, c, pushed + ((values - 1) - index));
-                pushed += 1;
-            }
-            index += 1;
-            iter = iter->cons.cdr;
-        }
-    }
+/*     if (patterns) { */
+/*         size_t pushed = 0; */
+/*         size_t index = 0; */
+/*         PKAtom *iter = bindings; */
+/*         while (pk_atom_is_cons(iter)) { */
+/*             PKAtom *binding = iter->cons.car; */
+/*             if (pk_let_binding_is_pattern(binding)) { */
+/*                 pk_compile_pattern_values(lisp, c, binding->cons.car, (values - 1) - index, false, &pushed); */
+/*             } else { */
+/*                 pk_cmp_push_byte(lisp, c, PK_OP_DIG); */
+/*                 pk_cmp_push_any(lisp, c, pushed + ((values - 1) - index)); */
+/*                 pushed += 1; */
+/*             } */
+/*             index += 1; */
+/*             iter = iter->cons.cdr; */
+/*         } */
+/*     } */
 
-    size_t lets = 0;
-    {
-        PKAtom *iter = bindings;
-        while (pk_atom_is_cons(iter)) {
-            PKAtom *binding = iter->cons.car;
-            if (pk_let_binding_is_pattern(binding)) {
-                pk_compile_pattern_symbols(lisp, c, binding->cons.car, false, &lets);
-            } else {
-                PKAtom *symbol = &PK_ATOM_NIL;
-                if (pk_atom_is_symbol(binding)) {
-                    symbol = binding;
-                } else {
-                    symbol = (PKAtom *)pk_atom_assert_symbol(lisp, pk_atom_assert_cons(lisp, binding)->car);
-                }
-                pk_cmp_load(lisp, c, symbol);
-                lets += 1;
-            }
+/*     size_t lets = 0; */
+/*     { */
+/*         PKAtom *iter = bindings; */
+/*         while (pk_atom_is_cons(iter)) { */
+/*             PKAtom *binding = iter->cons.car; */
+/*             if (pk_let_binding_is_pattern(binding)) { */
+/*                 pk_compile_pattern_symbols(lisp, c, binding->cons.car, false, &lets); */
+/*             } else { */
+/*                 PKAtom *symbol = &PK_ATOM_NIL; */
+/*                 if (pk_atom_is_symbol(binding)) { */
+/*                     symbol = binding; */
+/*                 } else { */
+/*                     symbol = (PKAtom *)pk_atom_assert_symbol(lisp, pk_atom_assert_cons(lisp, binding)->car); */
+/*                 } */
+/*                 pk_cmp_load(lisp, c, symbol); */
+/*                 lets += 1; */
+/*             } */
 
-            iter = iter->cons.cdr;
-        }
-    }
+/*             iter = iter->cons.cdr; */
+/*         } */
+/*     } */
 
-    pk_compile_let_lets(lisp, c, env);
-    pk_cmp_push_any(lisp, c, lets);
-    pk_compile_evlist(lisp, c, body);
-    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
-}
+/*     pk_compile_let_lets(lisp, c, env); */
+/*     pk_cmp_push_any(lisp, c, lets); */
+/*     pk_compile_evlist(lisp, c, body); */
+/*     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END); */
+/* } */
 
 void pk_compile_let_star(Pocket lisp, PKCompiler *c, PKAtom *args, PK_ENV env) {
     if (!pk_atom_is_cons(args)) {

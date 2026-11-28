@@ -952,17 +952,22 @@ size_t pk_hash_djb2(PKStr string);
 size_t pk_hash_pointer(void *ptr);
 bool pk_float_is_whole(float floater, int *integer);
 
-void pk_compile_value(Pocket lisp, PKCompiler *c, PKAtom *value);
 void pk_cmp_push_byte(Pocket lisp, PKCompiler *c, pk_u8 byte);
 void pk_cmp_push_any(Pocket lisp, PKCompiler *c, size_t value);
 void pk_cmp_push_atom(Pocket lisp, PKCompiler *c, PKAtom *atom);
 void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom);
+void pk_cmp_load_nil(Pocket lisp, PKCompiler *c);
+void pk_cmp_load_true(Pocket lisp, PKCompiler *c);
 void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, pk_u8 addr, pk_u8 byte);
 
-void pk_compile_strsub(Pocket lisp, PKCompiler *c, PKStr string);
-
+void pk_compile_value(Pocket lisp, PKCompiler *c, PKAtom *value);
+void pk_compile_expression(Pocket lisp, PKCompiler *c, PKAtom *expr);
+void pk_compile_evlist(Pocket lisp, PKCompiler *c, PKAtom *args);
 PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args);
 void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env);
+void pk_compile_let(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env);
+
+void pk_compile_strsub(Pocket lisp, PKCompiler *c, PKStr string);
 
 PKStr pk_ident_atomty(pk_u8 type);
 PKStr pk_ident_type(PK_TYPE type);
