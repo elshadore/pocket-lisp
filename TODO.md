@@ -37,8 +37,6 @@ The todo list for POCKET LISP
   - gc enabled
   - pretty printing
   
-- [ ] cxr Functions
-
 - [ ] Logic Operations
   - nand
   - nor
