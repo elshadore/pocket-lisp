@@ -107,6 +107,19 @@ struct PKCompiler_ {
     PKCompiler *next;
 };
 
+typedef struct PKAtomCompileData_ {
+    PKCompiler c;
+    PKAtom *value;
+    PK_MODE mode;
+    PKAtom *result;
+} PKAtomCompileData;
+
+typedef struct PKCompileLambdaData_ {
+    PKCompiler c;
+    PKAtom *args;
+    PKAtom *body;
+} PKCompileLambdaData;
+
 typedef struct PKLambdaArgs_ {
     pk_u8 args;
     pk_u8 arity;

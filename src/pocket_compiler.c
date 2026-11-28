@@ -1,26 +1,5 @@
 #include "pocket_internals.h"
 
-typedef struct PKAtomCompileData_ {
-    PKCompiler c;
-    PKAtom *value;
-    PK_MODE mode;
-    PKAtom *result;
-} PKAtomCompileData;
-
-typedef struct PKCompileLambdaData_ {
-    PKCompiler c;
-    PKAtom *args;
-    PKAtom *body;
-} PKCompileLambdaData;
-
-typedef struct PKCompileJmpData_ {
-    PKBytes patches;
-    PKCompiler *c;
-    PKAtom *args;
-    pk_u8 op;
-    pk_u8 empty_op;
-} PKCompileJmpData;
-
 PKCompiler pk_cmp_new(PK_CALL type) {
     return (PKCompiler) {
         .atoms = PK_ARRAY_EMPTY,
