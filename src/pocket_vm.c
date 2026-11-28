@@ -51,16 +51,19 @@ PKAtom *pk_vm_get_atom(Pocket lisp, PKVM *vm, pk_u8 byte) {
 
 void pk_vm_op_let(Pocket lisp, PKVM *vm, PK_ENV env) {
     pk_vm_inc(lisp, vm);
-
-    size_t let = (size_t)pk_vat(vm);
-    PKAtoms slice = pk_stack_slice_down(lisp, let * 2);
-
-    for (size_t i = 0; i < let; ++i) {
-        PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, slice.e[i + let]);
-        (void)pk_env_let(lisp, env, symbol, slice.e[i]);
+    
+    PKAtoms slice = pk_stack_slice(lisp);
+    size_t offset = (size_t)pk_vat(vm) + 1;
+    if (offset >= slice.length) {
+        pk_errors(lisp, pk_str("stack let underflow"));
+        return;
     }
-
-    pk_stack_pop_unchecked(lisp, let * 2);
+    
+    PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, slice.e[slice.length - 1]);
+    PKAtom *value = slice.e[pk_index_relative(offset, slice.length)];
+    (void)pk_env_let(lisp, env, symbol, value);
+    
+    pk_stack_pop_unchecked(lisp, 1);
 
     pk_vm_inc(lisp, vm);
 }
