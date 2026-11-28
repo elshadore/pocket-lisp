@@ -81,6 +81,22 @@ typedef struct PKParser_ {
     char c;
 } PKParser;
 
+#define PK_QQ_EMPTY (PKQQ){ \
+    .count = 0, \
+    .spliced_count = 0, \
+    .spliced = false, \
+    .spliced_last = false, \
+    .packed_cons = false, \
+}
+
+typedef struct PKQQ_ {
+    size_t count;
+    size_t spliced_count;
+    bool spliced;
+    bool spliced_last;
+    bool packed_cons;
+} PKQQ;
+
 typedef struct PKCompiler_ PKCompiler;
 struct PKCompiler_ {
     PKBytes bc;
@@ -449,7 +465,6 @@ typedef struct PKCache_ {
     .writer = PK_WRITER_EMPTY, \
     .gensym_counter = 0, \
     .gc_enabled = false, \
-    .compilers = NULL, \
     .current_frame = PK_FRAME_EMPTY, \
     .throw_symbol = &PK_ATOM_NIL, \
     .throw_value = &PK_ATOM_NIL, \
@@ -471,7 +486,6 @@ typedef struct PocketLispMachine_ {
     PKWriter writer;
     size_t gensym_counter;
     bool gc_enabled;
-    PKCompiler *compilers;
     PKPool *pool;
     PKAtomFree *free;
     PKCache cache;

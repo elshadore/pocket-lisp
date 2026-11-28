@@ -131,12 +131,6 @@ void pk_gc_collect(Pocket lisp) {
     pk_gc_mark_hashmap(lisp, &lisp->symbolizer);
     pk_gc_mark_hashmap(lisp, &lisp->keywordizer);
 
-    for (PKCompiler *c = lisp->compilers; c != NULL; c = c->next) {
-        for (size_t i = 0; i < c->atoms.count; ++i) {
-            pk_gc_mark(lisp, c->atoms.e[i]);
-        }
-    }
-
     // Sweep
     for (PKPool *pool = lisp->pool; pool; pool = pool->next) {
         for (size_t i = 0; i < PK_POOL_MAX; ++i) {

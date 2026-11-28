@@ -1,21 +1,5 @@
 #include "pocket_internals.h"
 
-#define PK_QQ_EMPTY (PKQQ){ \
-    .count = 0, \
-    .spliced_count = 0, \
-    .spliced = false, \
-    .spliced_last = false, \
-    .packed_cons = false, \
-}
-
-typedef struct PKQQ_ {
-    size_t count;
-    size_t spliced_count;
-    bool spliced;
-    bool spliced_last;
-    bool packed_cons;
-} PKQQ;
-
 typedef struct PKAtomCompileData_ {
     PKCompiler c;
     PKAtom *value;
@@ -46,23 +30,6 @@ PKCompiler pk_cmp_new(PK_CALL type) {
         .transferred = false,
         .next = NULL,
     };
-}
-
-void pk_cmp_link(Pocket lisp, PKCompiler *c) {
-    c->next = lisp->compilers;
-    lisp->compilers = c;
-}
-
-void pk_cmp_unlink(Pocket lisp, PKCompiler *c) {
-    PKCompiler **iter = &lisp->compilers;
-    while (*iter != NULL) {
-        if (*iter == c) {
-            *iter = c->next;
-            c->next = NULL;
-            return;
-        }
-        iter = &(*iter)->next;
-    }
 }
 
 #define pk_cmp_addr(c_) ((c_)->addr)
@@ -666,9 +633,9 @@ PKAtomLFun *pk_compile_lambda(Pocket lisp, PK_CALL type, PKAtom *args, PKAtom *b
         .body = body,
     };
 
-    pk_cmp_link(lisp, &data.c);
+    bool old = pk_gc_set_enable(lisp, false);
     PK_RES result = pk_protect(lisp, &data, pk_compile_lambda_body, 0);
-    pk_cmp_unlink(lisp, &data.c);
+    (void)pk_gc_set_enable(lisp, old);
 
     if (result == PK_YIELDED) {
         if (!data.c.transferred) {
@@ -703,9 +670,9 @@ PKAtom *pk_atom_compile(Pocket lisp, PK_CALL type, PKAtom *value, PK_MODE mode) 
         .result = NULL,
     };
 
-    pk_cmp_link(lisp, &data.c);
+    bool old = pk_gc_set_enable(lisp, false);
     PK_RES result = pk_protect_noreturn(lisp, &data, pk_atom_compile_body, 0);
-    pk_cmp_unlink(lisp, &data.c);
+    (void)pk_gc_set_enable(lisp, old);
 
     if (result == PK_YIELDED) {
         if (!data.c.transferred) {

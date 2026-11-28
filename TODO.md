@@ -2,6 +2,7 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] Update `and` and `or`
 - [ ] User Review of Compiler
   - in particular, destructuring bind.
 - [ ] User Review of Macro
@@ -15,6 +16,8 @@ The todo list for POCKET LISP
   - Not limited to 8bit args
   
 - [ ] `unwind-protect`
+
+- [ ] `PK_OP_PUSH_BYTE`
     
 - [ ] keyword arguments
   `(def foo (a b :key c d e)
