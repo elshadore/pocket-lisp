@@ -21,6 +21,7 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
         pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP);
+        pk_cmp_push_byte(lisp, c, PK_OP_SWAP);
         switch (atom->header.type) {
             case PK_ATOMTY_SYMBOL: {
                 pk_cmp_let(lisp, c, atom, PK_ENV_VAR);
