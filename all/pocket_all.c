@@ -39,6 +39,7 @@
 #include "../src/pocket_string.c"
 #include "../src/pocket_strsub.c"
 #include "../src/pocket_symbol.c"
+#include "../src/pocket_keyword.c"
 #include "../src/pocket_text.c"
 #include "../src/pocket_throw.c"
 #include "../src/pocket_user.c"

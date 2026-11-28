@@ -142,6 +142,7 @@ pub fn build(b: *std.Build) void {
         "src/pocket_string.c",
         "src/pocket_strsub.c",
         "src/pocket_symbol.c",
+        "src/pocket_keyword.c",
         "src/pocket_text.c",
         "src/pocket_throw.c",
         "src/pocket_user.c",
