@@ -2,7 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] Update `and` and `or`
 - [ ] User Review of Compiler
   - in particular, destructuring bind.
 - [ ] User Review of Macro

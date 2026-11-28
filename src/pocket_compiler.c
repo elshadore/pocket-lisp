@@ -127,13 +127,6 @@ void pk_cmp_deinit(Pocket lisp, PKCompiler *c) {
     *c = pk_cmp_new(type);
 }
 
-PKAtomLFun *pk_compile_lambda_(Pocket lisp, PKCompiler *c, PKAtom *args, PKAtom *body);
-PKAtomLFun *pk_compile_lambda(Pocket lisp, PK_CALL type, PKAtom *args, PKAtom *body);
-
-void pk_compile_quasiquote(Pocket lisp, PKCompiler *c, PKAtom *value);
-void pk_compile_quasiquote_list(Pocket lisp, PKCompiler *c, PKAtom *list);
-void pk_compile_quasiquote_value(Pocket lisp, PKCompiler *c, PKAtom *value, PKAtom **spliced);
-
 void pk_compile_quasiquote_value(Pocket lisp, PKCompiler *c, PKAtom *value, PKAtom **spliced) {
     if (!pk_atom_is_cons(value)) {
         pk_cmp_load(lisp, c, value);

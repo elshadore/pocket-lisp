@@ -1011,6 +1011,10 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args);
 void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env);
 void pk_compile_let(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env);
 void pk_compile_let_star(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env);
+PKAtomLFun *pk_compile_lambda(Pocket lisp, PK_CALL type, PKAtom *args, PKAtom *body);
+void pk_compile_quasiquote(Pocket lisp, PKCompiler *c, PKAtom *value);
+void pk_compile_quasiquote_list(Pocket lisp, PKCompiler *c, PKAtom *list);
+void pk_compile_quasiquote_value(Pocket lisp, PKCompiler *c, PKAtom *value, PKAtom **spliced);
 
 void pk_compile_strsub(Pocket lisp, PKCompiler *c, PKStr string);
 
