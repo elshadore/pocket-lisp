@@ -330,9 +330,7 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
                 pk_errors(lisp, pk_str("stack empty"));
                 return;
             }
-            size_t index = slice.length - 1;
-            PKAtomCons *atom = pk_atom_assert_cons(lisp, slice.e[index]);
-            pk_stack_push(lisp, atom->cdr);
+            pk_stack_push(lisp, slice.e[slice.length - 1]);
             
             pk_vm_inc(lisp, vm);
             return;

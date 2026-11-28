@@ -33,6 +33,28 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
     PKAtom *iter = list;
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
+        if (atom->header.type == PK_ATOMTY_KEYWORD) {
+            PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
+            if (pk_atom_keyword_is_opt(keyword)) {
+                iter = iter->cons.cdr;
+                while (pk_atom_is_cons(iter)) {
+                    PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, iter->cons.car);
+                    pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_OPTIONAL);
+                    pk_cmp_let(lisp, c, (PKAtom *)symbol, PK_ENV_VAR);
+                    iter = iter->cons.cdr;
+                }
+                goto DONE;
+            } else if (pk_atom_keyword_is_rest(keyword)) {
+                PKAtomCons *rest = pk_atom_assert_cons(lisp, iter->cons.cdr);
+                PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, rest->car);
+                pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_REST);
+                pk_cmp_let(lisp, c, (PKAtom *)symbol, PK_ENV_VAR);
+                iter = rest->cdr;
+                goto DONE;
+            } else {
+                pk_error_unknown_destructure_keyword(lisp, keyword);
+            }
+        }
         pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP);
         switch (atom->header.type) {
             case PK_ATOMTY_SYMBOL: {
@@ -41,29 +63,6 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
             }
             case PK_ATOMTY_CONS: {
                 pk_compile_destructure_list(lisp, c, atom);
-                break;
-            }
-            case PK_ATOMTY_KEYWORD: {
-                PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
-                if (pk_atom_keyword_is_opt(keyword)) {
-                    iter = iter->cons.cdr;
-                    while (pk_atom_is_cons(iter)) {
-                        PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, iter->cons.car);
-                        pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_OPTIONAL);
-                        pk_cmp_let(lisp, c, (PKAtom *)symbol, PK_ENV_VAR);
-                        iter = iter->cons.cdr;
-                    }
-                    goto DONE;
-                } else if (pk_atom_keyword_is_rest(keyword)) {
-                    PKAtomCons *rest = pk_atom_assert_cons(lisp, iter->cons.cdr);
-                    PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, rest->car);
-                    pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_REST);
-                    pk_cmp_let(lisp, c, (PKAtom *)symbol, PK_ENV_VAR);
-                    iter = rest->cdr;
-                    goto DONE;
-                } else {
-                    pk_error_unknown_destructure_keyword(lisp, keyword);
-                }
                 break;
             }
             default: {
