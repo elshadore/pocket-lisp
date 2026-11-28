@@ -298,6 +298,45 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
+        case PK_OP_LIST_POP_OPTIONAL: {
+            PKAtoms slice = pk_stack_slice(lisp);
+            if (slice.length == 0) {
+                pk_errors(lisp, pk_str("stack empty"));
+                return;
+            }
+            size_t index = slice.length - 1;
+            PKAtom *atom = slice.e[index];
+            switch (atom->header.type) {
+                case PK_ATOMTY_CONS: {
+                    slice.e[index] = atom->cons.cdr;
+                    pk_stack_push(lisp, atom->cons.car);
+                    break;
+                }
+                case PK_ATOMTY_NIL: {
+                    pk_push_nil(lisp);
+                    break;
+                }
+                default: {
+                    pk_error_type2(lisp, atom, PK_TYPE_CONS, PK_TYPE_NIL);
+                    break;
+                }
+            }
+            pk_vm_inc(lisp, vm);
+            return;
+        }
+        case PK_OP_LIST_POP_REST: {
+            PKAtoms slice = pk_stack_slice(lisp);
+            if (slice.length == 0) {
+                pk_errors(lisp, pk_str("stack empty"));
+                return;
+            }
+            size_t index = slice.length - 1;
+            PKAtomCons *atom = pk_atom_assert_cons(lisp, slice.e[index]);
+            pk_stack_push(lisp, atom->cdr);
+            
+            pk_vm_inc(lisp, vm);
+            return;
+        }
         default: {
             pk_errorf(lisp, "illegal op: %u", vm->op);
             return;

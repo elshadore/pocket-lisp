@@ -256,6 +256,8 @@ typedef struct PKAtomCFun_ {
 #define PK_OP_POPN (33)
 #define PK_OP_SWAP (34)
 #define PK_OP_LIST_POP (35)
+#define PK_OP_LIST_POP_OPTIONAL (36)
+#define PK_OP_LIST_POP_REST (37)
 
 typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_NORMAL = 0,
@@ -951,6 +953,7 @@ void pk_cmp_push_byte(Pocket lisp, PKCompiler *c, pk_u8 byte);
 void pk_cmp_push_any(Pocket lisp, PKCompiler *c, size_t value);
 void pk_cmp_push_atom(Pocket lisp, PKCompiler *c, PKAtom *atom);
 void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom);
+void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, pk_u8 addr, pk_u8 byte);
 
 void pk_compile_strsub(Pocket lisp, PKCompiler *c, PKStr string);
 

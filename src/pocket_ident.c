@@ -82,6 +82,8 @@ PKStr pk_ident_opcode(pk_u8 op) {
         case PK_OP_POPN: return pk_str("POPN");
         case PK_OP_SWAP: return pk_str("SWAP");
         case PK_OP_LIST_POP: return pk_str("LIST_POP");
+        case PK_OP_LIST_POP_OPTIONAL: return pk_str("LIST_POP_OPTIONAL");
+        case PK_OP_LIST_POP_REST: return pk_str("LIST_POP_REST");
         default: return pk_str("UNKNOWN");
     }
 }

@@ -16,6 +16,19 @@ void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_o
     pk_cmp_let(lisp, c, symbol, env);
 }
 
+bool pk_atom_keyword_is_opt(PKAtomKeyword *keyword) {
+    return pk_atom_keyword_cmp(keyword, pk_str("opt")) || pk_atom_keyword_cmp(keyword, pk_str("optional"));
+}
+
+bool pk_atom_keyword_is_rest(PKAtomKeyword *keyword) {
+    return pk_atom_keyword_cmp(keyword, pk_str("rest"));
+}
+
+void pk_error_unknown_destructure_keyword(Pocket lisp, PKAtomKeyword *keyword) {
+    PKStr key = keyword->name->str;
+    pk_errorf(lisp, "unknown destructure keyword directive: %.*s", (int)key.length, key.c);
+}
+
 void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
     PKAtom *iter = list;
     while (pk_atom_is_cons(iter)) {
@@ -31,6 +44,26 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
                 break;
             }
             case PK_ATOMTY_KEYWORD: {
+                PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
+                if (pk_atom_keyword_is_opt(keyword)) {
+                    iter = iter->cons.cdr;
+                    while (pk_atom_is_cons(iter)) {
+                        PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, iter->cons.car);
+                        pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_OPTIONAL);
+                        pk_cmp_let(lisp, c, (PKAtom *)symbol, PK_ENV_VAR);
+                        iter = iter->cons.cdr;
+                    }
+                    goto DONE;
+                } else if (pk_atom_keyword_is_rest(keyword)) {
+                    PKAtomCons *rest = pk_atom_assert_cons(lisp, iter->cons.cdr);
+                    PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, rest->car);
+                    pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_REST);
+                    pk_cmp_let(lisp, c, (PKAtom *)symbol, PK_ENV_VAR);
+                    iter = rest->cdr;
+                    goto DONE;
+                } else {
+                    pk_error_unknown_destructure_keyword(lisp, keyword);
+                }
                 break;
             }
             default: {
@@ -40,6 +73,7 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
         }
         iter = iter->cons.cdr;
     }
+    DONE:
     pk_cmp_push_byte(lisp, c, PK_OP_POP);
 }
 
@@ -51,14 +85,14 @@ size_t pk_lambda_list_symbol_count(Pocket lisp, PKAtom *args) {
         PKAtom *atom = iter->cons.car;
         if (pk_atom_is_keyword(atom)) {
             PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
-            if (pk_atom_keyword_cmp(keyword, pk_str("opt")) || pk_atom_keyword_cmp(keyword, pk_str("optional"))) {
+            if (pk_atom_keyword_is_opt(keyword)) {
                 iter = iter->cons.cdr;
                 while (pk_atom_is_cons(iter)) {
                     slots += 1;
                     iter = iter->cons.cdr;
                 }
                 return slots;
-            } else if (pk_atom_keyword_cmp(keyword, pk_str("rest"))) {
+            } else if (pk_atom_keyword_is_rest(keyword)) {
                 slots += 1;
                 return slots;
             }
@@ -89,16 +123,12 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
                 break;
             }
             case PK_ATOMTY_KEYWORD: {
-                if (arity != PK_INT_ARITY_NORMAL) {
-                    pk_errors(lisp, pk_str("can only have one keyword mode"));
-                }
                 PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
-                if (pk_atom_keyword_cmp(keyword, pk_str("opt")) || pk_atom_keyword_cmp(keyword, pk_str("optional"))) {
+                if (pk_atom_keyword_is_opt(keyword)) {
                     arity = PK_INT_ARITY_OPTIONAL;
                     iter = iter->cons.cdr;
                     while (pk_atom_is_cons(iter)) {
                         PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, iter->cons.car);
-                        size_t relative = total - 1 - index;
                         pk_cmp_let_stack(lisp, c, (PKAtom *)symbol, relative, PK_ENV_VAR);
                         nargs += 1;
                         option += 1;
@@ -106,7 +136,7 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
                         iter = iter->cons.cdr;
                     }
                     goto DONE;
-                } else if (pk_atom_keyword_cmp(keyword, pk_str("rest"))) {
+                } else if (pk_atom_keyword_is_rest(keyword)) {
                     arity = PK_INT_ARITY_VARIADIC;
                     PKAtomCons *rest = pk_atom_assert_cons(lisp, iter->cons.cdr);
                     PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, rest->car);
@@ -114,8 +144,7 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
                     iter = rest->cdr;
                     goto DONE;
                 } else {
-                    PKStr key = keyword->name->str;
-                    pk_errorf(lisp, "unknown lambda keyword directive: %.*s", (int)key.length, key.c);
+                    pk_error_unknown_destructure_keyword(lisp, keyword);
                 }
                 break;
             }
