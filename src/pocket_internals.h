@@ -81,14 +81,15 @@ typedef struct PKParser_ {
     char c;
 } PKParser;
 
-typedef struct PKCompiler_ {
+typedef struct PKCompiler_ PKCompiler;
+struct PKCompiler_ {
     PKBytes bc;
     PKArray atoms;
     PK_CALL type;
     pk_u8 addr;
     bool transferred;
-    struct PKCompiler_ *next;
-} PKCompiler;
+    PKCompiler *next;
+};
 
 typedef struct PKLambdaArgs_ {
     pk_u8 args;
