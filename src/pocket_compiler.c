@@ -320,108 +320,138 @@ void pk_compile_progn(Pocket lisp, PKCompiler *c, PKAtom *atom) {
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
 }
 
+void pk_compile_special_lambda(Pocket lisp, PKCompiler *c, PKAtom *args, PK_CALL call) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+    PKAtomLFun *lfun = pk_compile_lambda(lisp, call, a->car, a->cdr);
+    pk_cmp_load(lisp, c, (PKAtom *)lfun);
+}
+
+void pk_compile_special_defun(Pocket lisp, PKCompiler *c, PKAtom *args, PK_CALL call) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+    (void)pk_atom_assert_symbol(lisp, a->car);
+    PKAtomCons *b = pk_atom_assert_cons(lisp, a->cdr);
+
+    PKAtomLFun *lfun = pk_compile_lambda(lisp, call, b->car, b->cdr);
+
+    pk_cmp_load(lisp, c, a->car);
+    pk_cmp_load(lisp, c, (PKAtom *)lfun);
+    pk_cmp_push_byte(lisp, c, PK_OP_SET_FUN);
+    pk_cmp_load(lisp, c, a->car);
+}
+
+void pk_compile_special_defvar(Pocket lisp, PKCompiler *c, PKAtom *args) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+    (void)pk_atom_assert_symbol(lisp, a->car);
+
+    pk_cmp_load(lisp, c, a->car);
+
+    if (pk_atom_is_cons(a->cdr)) {
+        PKAtomCons *b = pk_atom_assert_cons(lisp, a->cdr);
+        (void)pk_atom_assert_nil(lisp, b->cdr);
+        pk_compile_value(lisp, c, b->car);
+    } else {
+        (void)pk_atom_assert_nil(lisp, a->cdr);
+        pk_cmp_load_nil(lisp, c);
+    }
+
+    pk_cmp_push_byte(lisp, c, PK_OP_SET_VAR);
+    pk_cmp_load(lisp, c, a->car);
+}
+
+void pk_compile_special_quote(Pocket lisp, PKCompiler *c, PKAtom *args) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+    (void)pk_atom_assert_nil(lisp, a->cdr);
+    pk_cmp_load(lisp, c, a->car);
+}
+
+void pk_compile_special_while(Pocket lisp, PKCompiler *c, PKAtom *args) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+
+    PKAtom *predicate = a->car;
+    PKAtom *body = a->cdr;
+
+    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
+    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_CLEAR);
+
+    pk_u8 start = pk_cmp_addr(c);
+
+    pk_compile_value(lisp, c, predicate);
+    pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
+    pk_cmp_push_byte(lisp, c, 0);
+
+    pk_u8 patch = pk_cmp_addr(c);
+
+    pk_compile_evlist(lisp, c, body);
+    pk_cmp_push_byte(lisp, c, PK_OP_JMP_BACK);
+    pk_cmp_push_byte(lisp, c, pk_cmp_addr(c) - start + 1);
+    pk_cmp_patch_byte(lisp, c, patch, pk_cmp_addr(c) + 1 - patch);
+
+    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
+}
+
+void pk_compile_special_if(Pocket lisp, PKCompiler *c, PKAtom *args) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+    PKAtom *value = a->car;
+    PKAtomCons *b = pk_atom_assert_cons(lisp, a->cdr);
+    PKAtom *clause_t = b->car;
+    PKAtomCons *d = pk_atom_assert_cons(lisp, b->cdr);
+    PKAtom *clause_f = d->car;
+    (void)pk_atom_assert_nil(lisp, d->cdr);
+
+    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
+    pk_compile_value(lisp, c, value);
+
+    pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
+    pk_cmp_push_byte(lisp, c, 0);
+    pk_u8 patch_1 = pk_cmp_addr(c);
+
+    pk_compile_value(lisp, c, clause_t);
+    pk_cmp_push_byte(lisp, c, PK_OP_JMP);
+    pk_cmp_push_byte(lisp, c, 0);
+    pk_u8 patch_2 = pk_cmp_addr(c);
+
+    pk_u8 jump_to_f = patch_2 + 1 - patch_1;
+    pk_compile_value(lisp, c, clause_f);
+    pk_u8 jump_from_t = pk_cmp_addr(c) + 1 - patch_2;
+
+    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
+
+    pk_cmp_patch_byte(lisp, c, patch_1, jump_to_f);
+    pk_cmp_patch_byte(lisp, c, patch_2, jump_from_t);
+}
+
+void pk_compile_special_quasiquote(Pocket lisp, PKCompiler *c, PKAtom *args) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+    (void)pk_atom_assert_nil(lisp, a->cdr);
+    pk_compile_quasiquote(lisp, c, a->car);
+}
+
+void pk_compile_special_string_substitute(Pocket lisp, PKCompiler *c, PKAtom *args) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+    PKAtomString *string = pk_atom_assert_string(lisp, a->car);
+    (void)pk_atom_assert_nil(lisp, a->cdr);
+    pk_compile_strsub(lisp, c, string->str);
+}
+
 bool pk_compile_special(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PKAtom *args) {
     if (symbol == lisp->cache.lambda) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-        PKAtomLFun *lfun = pk_compile_lambda(lisp, PK_CALL_FUN, a->car, a->cdr);
-        pk_cmp_load(lisp, c, (PKAtom *)lfun);
+        pk_compile_special_lambda(lisp, c, args, PK_CALL_FUN);
     } else if (symbol == lisp->cache.macro) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-        PKAtomLFun *lfun = pk_compile_lambda(lisp, PK_CALL_MACRO, a->car, a->cdr);
-        pk_cmp_load(lisp, c, (PKAtom *)lfun);
-    } else if ((symbol == lisp->cache.defun) || (symbol == lisp->cache.defmacro)) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-        (void)pk_atom_assert_symbol(lisp, a->car);
-        PKAtomCons *b = pk_atom_assert_cons(lisp, a->cdr);
-
-        PK_CALL call = PK_CALL_FUN;
-        if (symbol == lisp->cache.defmacro) {
-            call = PK_CALL_MACRO;
-        }
-
-        PKAtomLFun *lfun = pk_compile_lambda(lisp, call, b->car, b->cdr);
-
-        pk_cmp_load(lisp, c, a->car);
-        pk_cmp_load(lisp, c, (PKAtom *)lfun);
-        pk_cmp_push_byte(lisp, c, PK_OP_SET_FUN);
-        pk_cmp_load(lisp, c, a->car);
+        pk_compile_special_lambda(lisp, c, args, PK_CALL_MACRO);
+    } else if (symbol == lisp->cache.defun) {
+        pk_compile_special_defun(lisp, c, args, PK_CALL_FUN);
+    } else if (symbol == lisp->cache.defmacro) {
+        pk_compile_special_defun(lisp, c, args, PK_CALL_MACRO);
     } else if (symbol == lisp->cache.defvar) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-        (void)pk_atom_assert_symbol(lisp, a->car);
-
-        pk_cmp_load(lisp, c, a->car);
-
-        if (pk_atom_is_cons(a->cdr)) {
-            PKAtomCons *b = pk_atom_assert_cons(lisp, a->cdr);
-            (void)pk_atom_assert_nil(lisp, b->cdr);
-            pk_compile_value(lisp, c, b->car);
-        } else {
-            (void)pk_atom_assert_nil(lisp, a->cdr);
-            pk_cmp_load_nil(lisp, c);
-        }
-
-        pk_cmp_push_byte(lisp, c, PK_OP_SET_VAR);
-        pk_cmp_load(lisp, c, a->car);
+        pk_compile_special_defvar(lisp, c, args);
     } else if (symbol == lisp->cache.quote) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-        (void)pk_atom_assert_nil(lisp, a->cdr);
-        pk_cmp_load(lisp, c, a->car);
+        pk_compile_special_quote(lisp, c, args);
     } else if (symbol == lisp->cache.sym_while) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-
-        PKAtom *predicate = a->car;
-        PKAtom *body = a->cdr;
-
-        pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
-        pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_CLEAR);
-
-        pk_u8 start = pk_cmp_addr(c);
-
-        pk_compile_value(lisp, c, predicate);
-        pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
-        pk_cmp_push_byte(lisp, c, 0);
-
-        pk_u8 patch = pk_cmp_addr(c);
-
-        pk_compile_evlist(lisp, c, body);
-        pk_cmp_push_byte(lisp, c, PK_OP_JMP_BACK);
-        pk_cmp_push_byte(lisp, c, pk_cmp_addr(c) - start + 1);
-        pk_cmp_patch_byte(lisp, c, patch, pk_cmp_addr(c) + 1 - patch);
-
-        pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
+        pk_compile_special_while(lisp, c, args);
     } else if (symbol == lisp->cache.sym_if) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-        PKAtom *value = a->car;
-        PKAtomCons *b = pk_atom_assert_cons(lisp, a->cdr);
-        PKAtom *clause_t = b->car;
-        PKAtomCons *d = pk_atom_assert_cons(lisp, b->cdr);
-        PKAtom *clause_f = d->car;
-        (void)pk_atom_assert_nil(lisp, d->cdr);
-
-        pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
-        pk_compile_value(lisp, c, value);
-
-        pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
-        pk_cmp_push_byte(lisp, c, 0);
-        pk_u8 patch_1 = pk_cmp_addr(c);
-
-        pk_compile_value(lisp, c, clause_t);
-        pk_cmp_push_byte(lisp, c, PK_OP_JMP);
-        pk_cmp_push_byte(lisp, c, 0);
-        pk_u8 patch_2 = pk_cmp_addr(c);
-
-        pk_u8 jump_to_f = patch_2 + 1 - patch_1;
-        pk_compile_value(lisp, c, clause_f);
-        pk_u8 jump_from_t = pk_cmp_addr(c) + 1 - patch_2;
-
-        pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
-
-        pk_cmp_patch_byte(lisp, c, patch_1, jump_to_f);
-        pk_cmp_patch_byte(lisp, c, patch_2, jump_from_t);
+        pk_compile_special_if(lisp, c, args);
     } else if (symbol == lisp->cache.quasiquote) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-        (void)pk_atom_assert_nil(lisp, a->cdr);
-        pk_compile_quasiquote(lisp, c, a->car);
+        pk_compile_special_quasiquote(lisp, c, args);
     } else if (symbol == lisp->cache.unquote) {
         pk_errors(lisp, pk_str("unquote outside quasiquote"));
     } else if (symbol == lisp->cache.let) {
@@ -435,10 +465,7 @@ bool pk_compile_special(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PKAtom
     } else if (symbol == lisp->cache.progn) {
         pk_compile_progn(lisp, c, args);
     } else if (symbol == lisp->cache.string_substitute) {
-        PKAtomCons *a = pk_atom_assert_cons(lisp, args);
-        PKAtomString *string = pk_atom_assert_string(lisp, a->car);
-        (void)pk_atom_assert_nil(lisp, a->cdr);
-        pk_compile_strsub(lisp, c, string->str);
+        pk_compile_special_string_substitute(lisp, c, args);
     } else if (symbol == lisp->cache.var) {
         pk_compile_var(lisp, c, args, PK_ENV_VAR);
     } else if (symbol == lisp->cache.fvar) {
