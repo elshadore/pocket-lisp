@@ -67,7 +67,7 @@ size_t pk_lambda_list_symbol_count(Pocket lisp, PKAtom *args) {
     return slots;
 }
 
-PKDSB pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
+PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_u8 arity = PK_INT_ARITY_NORMAL;
     
     size_t nargs = 0;
@@ -133,7 +133,7 @@ PKDSB pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
     }
     DONE:
     
-    return (PKDSB) {
+    return (PKLambdaArgs) {
         .args = pk_byte_cast(lisp, nargs),
         .arity = arity,
         .option = pk_byte_cast(lisp, option),

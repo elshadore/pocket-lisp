@@ -89,11 +89,11 @@ typedef struct PKCompiler_ {
     bool transferred;
 } PKCompiler;
 
-typedef struct PKDSB_ {
+typedef struct PKLambdaArgs_ {
     pk_u8 args;
     pk_u8 arity;
     pk_u8 option;
-} PKDSB;
+} PKLambdaArgs;
 
 typedef struct PKVM_ {
     PKAtom *lfun;
@@ -954,7 +954,7 @@ void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom);
 
 void pk_compile_strsub(Pocket lisp, PKCompiler *c, PKStr string);
 
-PKDSB pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args);
+PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args);
 void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env);
 
 PKStr pk_ident_atomty(pk_u8 type);

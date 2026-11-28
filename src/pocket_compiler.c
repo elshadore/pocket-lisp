@@ -960,11 +960,11 @@ PKAtomLFun *pk_compile_compile(Pocket lisp, PKCompiler *c, pk_u8 args, pk_u8 ari
 }
 
 PKAtomLFun *pk_compile_lambda_(Pocket lisp, PKCompiler *c, PKAtom *args, PKAtom *body) {
-    PKDSB dsb = pk_compile_lambda_args(lisp, c, args);
+    PKLambdaArgs lambda = pk_compile_lambda_args(lisp, c, args);
     pk_compile_evlist(lisp, c, body);
     pk_cmp_push_byte(lisp, c, PK_OP_RET);
 
-    return pk_compile_compile(lisp, c, dsb.args, dsb.arity, dsb.option);
+    return pk_compile_compile(lisp, c, lambda.args, lambda.arity, lambda.option);
 }
 
 void pk_compile_lambda_body(void *user_closure, Pocket lisp) {
