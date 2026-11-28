@@ -253,26 +253,6 @@ void pk_compile_quasiquote_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
     }
 }
 
-PKAtom *pk_cons_last(Pocket lisp, PKAtom *list) {
-    (void)lisp;
-
-    PKAtom *last = &PK_ATOM_NIL;
-    PKAtom *iter = list;
-    while (pk_atom_is_cons(iter)) {
-        last = iter->cons.car;
-        iter = iter->cons.cdr;
-    }
-    return last;
-}
-
-void pk_compile_evlist_except_last(Pocket lisp, PKCompiler *c, PKAtom *args) {
-    PKAtom *iter = args;
-    while (pk_atom_is_cons(iter) && pk_atom_is_cons(iter->cons.cdr)) {
-        pk_compile_value(lisp, c, iter->cons.car);
-        iter = iter->cons.cdr;
-    }
-}
-
 void pk_compile_set(Pocket lisp, PKCompiler *c, PKAtom *args, PK_ENV env) {
     PKAtomCons *a = pk_atom_assert_cons(lisp, args);
     PKAtomCons *b = pk_atom_assert_cons(lisp, a->cdr);
@@ -320,7 +300,7 @@ void pk_compile_quasiquote(Pocket lisp, PKCompiler *c, PKAtom *value) {
     }
 }
 
-void pk_compile_jmp_rec_(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, PKBytes *patches) {
+void pk_compile_jmp_rec(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op) {
     pk_compile_value(lisp, c, args->cons.car);
 
     if (pk_atom_is_nil(args->cons.cdr)) {
@@ -329,12 +309,14 @@ void pk_compile_jmp_rec_(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, PKB
 
     pk_cmp_push_byte(lisp, c, op);
     pk_cmp_push_byte(lisp, c, 0);
-    pk_bytes_push(lisp, patches, pk_cmp_addr(c), 16);
+    pk_writer_byte(lisp, pk_cmp_addr(c));
 
-    pk_compile_jmp_rec_(lisp, c, args->cons.cdr, op, patches);
+    pk_compile_jmp_rec(lisp, c, args->cons.cdr, op);
 }
 
-void pk_compile_jmp_(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, pk_u8 empty_op, PKBytes *patches) {
+void pk_compile_jmp(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, pk_u8 empty_op) {
+    pk_writer_reset(lisp);
+    
     if (!pk_atom_is_cons(args)) {
         if (pk_atom_is_nil(args)) {
             pk_cmp_push_byte(lisp, c, empty_op);
@@ -346,35 +328,16 @@ void pk_compile_jmp_(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, pk_u8 e
     }
 
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
-    pk_compile_jmp_rec_(lisp, c, args, op, patches);
+    pk_compile_jmp_rec(lisp, c, args, op);
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
 
     pk_u8 end = pk_cmp_addr(c);
-    for (size_t i = 0; i < patches->count; ++i) {
-        pk_cmp_patch_byte(lisp, c, patches->e[i], end - patches->e[i]);
+    PKBlob patches = pk_writer_slice(lisp);
+    for (size_t i = 0; i < patches.length; ++i) {
+        pk_cmp_patch_byte(lisp, c, patches.e[i], end - patches.e[i]);
     }
-}
-
-void pk_compile_jmp_body(void *user_closure, Pocket lisp) {
-    PKCompileJmpData *data = (PKCompileJmpData *)user_closure;
-    pk_compile_jmp_(lisp, data->c, data->args, data->op, data->empty_op, &data->patches);
-}
-
-void pk_compile_jmp(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, pk_u8 empty_op) {
-    PKCompileJmpData data = (PKCompileJmpData) {
-        .patches = PK_BYTES_EMPTY,
-        .c = c,
-        .args = args,
-        .op = op,
-        .empty_op = empty_op,
-    };
-
-    PK_RES result = pk_protect_noreturn(lisp, &data, pk_compile_jmp_body, 0);
-    pk_free(lisp, data.patches.e);
-
-    if (result == PK_YIELDED) {
-        pk_propagate(lisp);
-    }
+    
+    pk_writer_reset(lisp);
 }
 
 void pk_compile_progn(Pocket lisp, PKCompiler *c, PKAtom *atom) {
