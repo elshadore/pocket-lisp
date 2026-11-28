@@ -30,8 +30,11 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
                 pk_compile_destructure_list(lisp, c, atom);
                 break;
             }
+            case PK_ATOMTY_KEYWORD: {
+                break;
+            }
             default: {
-                pk_error_type2(lisp, atom, PK_TYPE_SYMBOL, PK_TYPE_CONS);
+                pk_error_type3(lisp, atom, PK_TYPE_SYMBOL, PK_TYPE_KEYWORD, PK_TYPE_CONS);
                 break;
             }
         }
