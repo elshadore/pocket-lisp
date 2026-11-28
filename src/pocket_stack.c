@@ -219,6 +219,63 @@ void pk_stack_op_dig(Pocket lisp, size_t index) {
     return pk_stack_push(lisp, slice.e[0]);
 }
 
+void pk_stack_op_swap(Pocket lisp) {
+    PKAtoms slice = pk_stack_slice(lisp);
+    if (slice.length < 2) {
+        pk_errors(lisp, pk_str("cannot swap elements of stack with a length less than two"));
+        return;
+    }
+    PKAtom *temp = slice.e[0];
+    slice.e[0] = slice.e[1];
+    slice.e[1] = temp;
+}
+
+void pk_stack_op_list_pop(Pocket lisp) {
+    PKAtoms slice = pk_stack_slice(lisp);
+    if (slice.length == 0) {
+        pk_errors(lisp, pk_str("stack empty"));
+        return;
+    }
+    size_t index = slice.length - 1;
+    PKAtomCons *atom = pk_atom_assert_cons(lisp, slice.e[index]);
+    slice.e[index] = atom->cdr;
+    pk_stack_push(lisp, atom->car);
+}
+
+void pk_stack_op_list_pop_optional(Pocket lisp) {
+    PKAtoms slice = pk_stack_slice(lisp);
+    if (slice.length == 0) {
+        pk_errors(lisp, pk_str("stack empty"));
+        return;
+    }
+    size_t index = slice.length - 1;
+    PKAtom *atom = slice.e[index];
+    switch (atom->header.type) {
+        case PK_ATOMTY_CONS: {
+            slice.e[index] = atom->cons.cdr;
+            pk_stack_push(lisp, atom->cons.car);
+            break;
+        }
+        case PK_ATOMTY_NIL: {
+            pk_push_nil(lisp);
+            break;
+        }
+        default: {
+            pk_error_type2(lisp, atom, PK_TYPE_CONS, PK_TYPE_NIL);
+            break;
+        }
+    }
+}
+
+void pk_stack_op_list_pop_rest(Pocket lisp) {
+    PKAtoms slice = pk_stack_slice(lisp);
+    if (slice.length == 0) {
+        pk_errors(lisp, pk_str("stack empty"));
+        return;
+    }
+    pk_stack_push(lisp, slice.e[slice.length - 1]);
+}
+
 void pk_stack_op_car(Pocket lisp) {
     PKAtom *atom = pk_stack_head_strict(lisp);
     PKAtom *result = pk_atom_car(lisp, atom);

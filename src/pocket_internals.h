@@ -848,6 +848,10 @@ PKAtoms pk_stack_slice(Pocket lisp);
 PKAtoms pk_stack_slice_down(Pocket lisp, size_t depth);
 
 void pk_stack_op_dig(Pocket lisp, size_t index);
+void pk_stack_op_swap(Pocket lisp);
+void pk_stack_op_list_pop(Pocket lisp);
+void pk_stack_op_list_pop_optional(Pocket lisp);
+void pk_stack_op_list_pop_rest(Pocket lisp);
 void pk_stack_op_car(Pocket lisp);
 void pk_stack_op_cdr(Pocket lisp);
 void pk_stack_op_car_strict(Pocket lisp);
