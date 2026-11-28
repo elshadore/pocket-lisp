@@ -43,6 +43,10 @@ PKAtomString *pk_atom_symbol_to_string(Pocket lisp, PKAtomSymbol *symbol) {
     return symbol->name;
 }
 
+PKAtomKeyword *pk_atom_symbol_to_keyword(Pocket lisp, PKAtomSymbol *symbol) {
+    return pk_atom_keyword(lisp, symbol->name->str);
+}
+
 PKAtom *pk_atom_symbol_put(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key, PKAtom *value) {
     return pk_atom_property_put(lisp, (PKAtom *)symbol, &symbol->props, key, value);
 }
