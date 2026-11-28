@@ -217,6 +217,24 @@ void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env) {
     }
 }
 
+void pk_compile_let_destructure(Pocket lisp, PKCompiler *c, PKAtom *binding, PK_ENV env, size_t stack_offset) {
+    switch (binding->header.type) {
+        case PK_ATOMTY_SYMBOL: {
+            pk_cmp_let_stack(lisp, c, binding, stack_offset, env);
+            break;
+        }
+        case PK_ATOMTY_CONS: {
+            pk_cmp_dig(lisp, c, stack_offset);
+            pk_compile_destructure_list(lisp, c, binding, env);
+            break;
+        }
+        default: {
+            pk_error_type2(lisp, binding, PK_ATOMTY_SYMBOL, PK_ATOMTY_CONS);
+            break;
+        }
+    }
+}
+
 size_t pk_compile_let_eval(Pocket lisp, PKCompiler *c, PKAtom *bindings) {
     size_t acc = 0;
     PKAtom *iter = bindings;
@@ -256,22 +274,7 @@ void pk_compile_let_bind(Pocket lisp, PKCompiler *c, PKAtom *bindings, PK_ENV en
                 break;
             }
             case PK_ATOMTY_CONS: {
-                PKAtom *binding = atom->cons.car;
-                switch (binding->header.type) {
-                    case PK_ATOMTY_SYMBOL: {
-                        pk_cmp_let_stack(lisp, c, binding, relative, env);
-                        break;
-                    }
-                    case PK_ATOMTY_CONS: {
-                        pk_cmp_dig(lisp, c, relative);
-                        pk_compile_destructure_list(lisp, c, binding, env);
-                        break;
-                    }
-                    default: {
-                        pk_error_type2(lisp, atom, PK_ATOMTY_SYMBOL, PK_ATOMTY_CONS);
-                        break;
-                    }
-                }
+                pk_compile_let_destructure(lisp, c, atom->cons.car, env, relative);
                 break;
             }
             default: {
@@ -292,6 +295,44 @@ void pk_compile_let(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env) {
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
     
     pk_compile_let_bind(lisp, c, bindings, env, pk_compile_let_eval(lisp, c, bindings));
+    pk_compile_evlist(lisp, c, body);
+    
+    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
+}
+
+void pk_compile_let_star_eval_bind(Pocket lisp, PKCompiler *c, PKAtom *bindings, PK_ENV env) {
+    PKAtom *iter = bindings;
+    while (pk_atom_is_cons(iter)) {
+        PKAtom *atom = iter->cons.car;
+
+        switch (atom->header.type) {
+            case PK_ATOMTY_SYMBOL: {
+                pk_cmp_load_nil(lisp, c);
+                pk_cmp_let_stack(lisp, c, atom, 0, env);
+                break;
+            }
+            case PK_ATOMTY_CONS: {
+                pk_compile_value(lisp, c, pk_atom_let_expression(lisp, atom));
+                pk_compile_let_destructure(lisp, c, atom->cons.car, env, 0);
+                break;
+            }
+            default: {
+                pk_error_type2(lisp, atom, PK_ATOMTY_SYMBOL, PK_ATOMTY_CONS);
+                break;
+            }
+        }
+        iter = iter->cons.cdr;
+    }
+}
+    
+void pk_compile_let_star(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, form);
+    PKAtom *bindings = a->car;
+    PKAtom *body = a->cdr;
+    
+    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
+    
+    pk_compile_let_star_eval_bind(lisp, c, bindings, env);
     pk_compile_evlist(lisp, c, body);
     
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
