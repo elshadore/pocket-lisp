@@ -256,9 +256,22 @@ void pk_compile_let_bind(Pocket lisp, PKCompiler *c, PKAtom *bindings, PK_ENV en
                 break;
             }
             case PK_ATOMTY_CONS: {
-                pk_cmp_dig(lisp, c, relative);
                 PKAtom *binding = atom->cons.car;
-                pk_compile_destructure_list(lisp, c, binding, env);
+                switch (binding->header.type) {
+                    case PK_ATOMTY_SYMBOL: {
+                        pk_cmp_let_stack(lisp, c, binding, relative, env);
+                        break;
+                    }
+                    case PK_ATOMTY_CONS: {
+                        pk_cmp_dig(lisp, c, relative);
+                        pk_compile_destructure_list(lisp, c, binding, env);
+                        break;
+                    }
+                    default: {
+                        pk_error_type2(lisp, atom, PK_ATOMTY_SYMBOL, PK_ATOMTY_CONS);
+                        break;
+                    }
+                }
                 break;
             }
             default: {
