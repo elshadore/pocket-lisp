@@ -135,19 +135,18 @@ void pk_cmp_lookup(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PK_ENV env)
 }
 
 void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env) {
+    pk_cmp_let_stack(lisp, c, symbol, 0, env);
+    pk_cmp_push_byte(lisp, c, PK_OP_POP);
+}
+
+void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_offset, PK_ENV env) {
     pk_cmp_load(lisp, c, symbol);
     if (env == PK_ENV_VAR) {
         pk_cmp_push_byte(lisp, c, PK_OP_LET);
     } else {
         pk_cmp_push_byte(lisp, c, PK_OP_FLET);
     }
-    pk_cmp_push_byte(lisp, c, 1);
-}
-
-void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_offset, PK_ENV env) {
-    pk_cmp_push_byte(lisp, c, PK_OP_DUPE);
-    pk_cmp_push_any(lisp, c, stack_offset);
-    pk_cmp_let(lisp, c, symbol, env);
+    pk_cmp_push_byte(lisp, c, stack_offset);
 }
 
 void pk_cmp_dupe(Pocket lisp, PKCompiler *c, size_t stack_offset) {
