@@ -229,7 +229,7 @@ void pk_compile_let_destructure(Pocket lisp, PKCompiler *c, PKAtom *binding, PK_
             break;
         }
         default: {
-            pk_error_type2(lisp, binding, PK_ATOMTY_SYMBOL, PK_ATOMTY_CONS);
+            pk_error_type2(lisp, binding, PK_TYPE_SYMBOL, PK_TYPE_CONS);
             break;
         }
     }
@@ -251,7 +251,7 @@ size_t pk_compile_let_eval(Pocket lisp, PKCompiler *c, PKAtom *bindings) {
                 break;
             }
             default: {
-                pk_error_type2(lisp, atom, PK_ATOMTY_SYMBOL, PK_ATOMTY_CONS);
+                pk_error_type2(lisp, atom, PK_TYPE_SYMBOL, PK_TYPE_CONS);
                 break;
             }
         }
@@ -278,7 +278,7 @@ void pk_compile_let_bind(Pocket lisp, PKCompiler *c, PKAtom *bindings, PK_ENV en
                 break;
             }
             default: {
-                pk_error_type2(lisp, atom, PK_ATOMTY_SYMBOL, PK_ATOMTY_CONS);
+                pk_error_type2(lisp, atom, PK_TYPE_SYMBOL, PK_TYPE_CONS);
                 break;
             }
         }
@@ -317,7 +317,7 @@ void pk_compile_let_star_eval_bind(Pocket lisp, PKCompiler *c, PKAtom *bindings,
                 break;
             }
             default: {
-                pk_error_type2(lisp, atom, PK_ATOMTY_SYMBOL, PK_ATOMTY_CONS);
+                pk_error_type2(lisp, atom, PK_TYPE_SYMBOL, PK_TYPE_CONS);
                 break;
             }
         }
