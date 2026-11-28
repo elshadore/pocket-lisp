@@ -73,6 +73,54 @@
    
 (defun cdddr (x)
    (cdr (cdr (cdr x))))
+   
+(defun caaaar (x)
+   (car (car (car (car x)))))
+   
+(defun caaadr (x)
+   (car (car (car (cdr x)))))
+   
+(defun caadar (x)
+   (car (car (cdr (car x)))))
+   
+(defun caaddr (x)
+   (car (car (cdr (cdr x)))))
+   
+(defun cadaar (x)
+   (car (cdr (car (car x)))))
+   
+(defun cadadr (x)
+   (car (cdr (car (cdr x)))))
+   
+(defun caddar (x)
+   (car (cdr (cdr (car x)))))
+   
+(defun cadddr (x)
+   (car (cdr (cdr (cdr x)))))
+   
+(defun cdaaar (x)
+   (cdr (car (car (car x)))))
+   
+(defun cdaadr (x)
+   (cdr (car (car (cdr x)))))
+   
+(defun cdadar (x)
+   (cdr (car (cdr (car x)))))
+   
+(defun cdaddr (x)
+   (cdr (car (cdr (cdr x)))))
+   
+(defun cddaar (x)
+   (cdr (cdr (car (car x)))))
+   
+(defun cddadr (x)
+   (cdr (cdr (car (cdr x)))))
+   
+(defun cdddar (x)
+   (cdr (cdr (cdr (car x)))))
+   
+(defun cddddr (x)
+   (cdr (cdr (cdr (cdr x)))))
 
 (defun not (x)
    (if x nil true))

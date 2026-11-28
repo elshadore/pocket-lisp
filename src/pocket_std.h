@@ -77,6 +77,54 @@
  "   \n" \
  "(defun cdddr (x)\n" \
  "   (cdr (cdr (cdr x))))\n" \
+ "   \n" \
+ "(defun caaaar (x)\n" \
+ "   (car (car (car (car x)))))\n" \
+ "   \n" \
+ "(defun caaadr (x)\n" \
+ "   (car (car (car (cdr x)))))\n" \
+ "   \n" \
+ "(defun caadar (x)\n" \
+ "   (car (car (cdr (car x)))))\n" \
+ "   \n" \
+ "(defun caaddr (x)\n" \
+ "   (car (car (cdr (cdr x)))))\n" \
+ "   \n" \
+ "(defun cadaar (x)\n" \
+ "   (car (cdr (car (car x)))))\n" \
+ "   \n" \
+ "(defun cadadr (x)\n" \
+ "   (car (cdr (car (cdr x)))))\n" \
+ "   \n" \
+ "(defun caddar (x)\n" \
+ "   (car (cdr (cdr (car x)))))\n" \
+ "   \n" \
+ "(defun cadddr (x)\n" \
+ "   (car (cdr (cdr (cdr x)))))\n" \
+ "   \n" \
+ "(defun cdaaar (x)\n" \
+ "   (cdr (car (car (car x)))))\n" \
+ "   \n" \
+ "(defun cdaadr (x)\n" \
+ "   (cdr (car (car (cdr x)))))\n" \
+ "   \n" \
+ "(defun cdadar (x)\n" \
+ "   (cdr (car (cdr (car x)))))\n" \
+ "   \n" \
+ "(defun cdaddr (x)\n" \
+ "   (cdr (car (cdr (cdr x)))))\n" \
+ "   \n" \
+ "(defun cddaar (x)\n" \
+ "   (cdr (cdr (car (car x)))))\n" \
+ "   \n" \
+ "(defun cddadr (x)\n" \
+ "   (cdr (cdr (car (cdr x)))))\n" \
+ "   \n" \
+ "(defun cdddar (x)\n" \
+ "   (cdr (cdr (cdr (car x)))))\n" \
+ "   \n" \
+ "(defun cddddr (x)\n" \
+ "   (cdr (cdr (cdr (cdr x)))))\n" \
  "\n" \
  "(defun not (x)\n" \
  "   (if x nil true))\n" \
