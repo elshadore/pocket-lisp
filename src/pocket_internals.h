@@ -244,7 +244,7 @@ typedef struct PKAtomCFun_ {
 #define PK_OP_MERGE_LISTS (21)
 #define PK_OP_STRCAT (22)
 #define PK_OP_JMP_WHEN (23)
-#define PK_OP_DIG (24)
+#define PK_OP_DUPE (24)
 #define PK_OP_CAR (25)
 #define PK_OP_CAR_STRICT (26)
 #define PK_OP_CDR (27)
@@ -847,7 +847,7 @@ void pk_stack_set_unchecked(Pocket lisp, size_t count);
 PKAtoms pk_stack_slice(Pocket lisp);
 PKAtoms pk_stack_slice_down(Pocket lisp, size_t depth);
 
-void pk_stack_op_dig(Pocket lisp, size_t index);
+void pk_stack_op_dupe(Pocket lisp, size_t index);
 void pk_stack_op_swap(Pocket lisp);
 void pk_stack_op_list_pop(Pocket lisp);
 void pk_stack_op_list_pop_optional(Pocket lisp);

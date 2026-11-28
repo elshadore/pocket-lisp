@@ -25,13 +25,13 @@ void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env) {
 }
 
 void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_offset, PK_ENV env) {
-    pk_cmp_push_byte(lisp, c, PK_OP_DIG);
+    pk_cmp_push_byte(lisp, c, PK_OP_DUPE);
     pk_cmp_push_any(lisp, c, stack_offset);
     pk_cmp_let(lisp, c, symbol, env);
 }
 
-void pk_cmp_dig(Pocket lisp, PKCompiler *c, size_t stack_offset) {
-    pk_cmp_push_byte(lisp, c, PK_OP_DIG);
+void pk_cmp_dupe(Pocket lisp, PKCompiler *c, size_t stack_offset) {
+    pk_cmp_push_byte(lisp, c, PK_OP_DUPE);
     pk_cmp_push_any(lisp, c, stack_offset);
 }
 
@@ -168,7 +168,7 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
                 break;
             }
             case PK_ATOMTY_CONS: {
-                pk_cmp_push_byte(lisp, c, PK_OP_DIG);
+                pk_cmp_push_byte(lisp, c, PK_OP_DUPE);
                 pk_cmp_push_any(lisp, c, relative);
                 pk_compile_destructure_list(lisp, c, atom, PK_ENV_VAR);
                 nargs += 1;
@@ -206,7 +206,7 @@ void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env) {
             break;
         }
         case PK_ATOMTY_CONS: {
-            pk_cmp_dig(lisp, c, 0);
+            pk_cmp_dupe(lisp, c, 0);
             pk_compile_destructure_list(lisp, c, atom, env);
             break;
         }
@@ -224,7 +224,7 @@ void pk_compile_let_destructure(Pocket lisp, PKCompiler *c, PKAtom *binding, PK_
             break;
         }
         case PK_ATOMTY_CONS: {
-            pk_cmp_dig(lisp, c, stack_offset);
+            pk_cmp_dupe(lisp, c, stack_offset);
             pk_compile_destructure_list(lisp, c, binding, env);
             break;
         }

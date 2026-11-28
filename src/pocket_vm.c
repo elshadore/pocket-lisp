@@ -219,9 +219,9 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_DIG: {
+        case PK_OP_DUPE: {
             pk_vm_inc(lisp, vm);
-            pk_stack_op_dig(lisp, pk_vat(vm));
+            pk_stack_op_dupe(lisp, pk_vat(vm));
             pk_vm_inc(lisp, vm);
             return;
         }

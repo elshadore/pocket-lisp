@@ -214,7 +214,7 @@ PKAtoms pk_stack_slice_down(Pocket lisp, size_t depth) {
     };
 }
 
-void pk_stack_op_dig(Pocket lisp, size_t index) {
+void pk_stack_op_dupe(Pocket lisp, size_t index) {
     PKAtoms slice = pk_stack_slice_down(lisp, index + 1);
     return pk_stack_push(lisp, slice.e[0]);
 }
