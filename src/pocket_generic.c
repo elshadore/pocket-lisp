@@ -390,6 +390,114 @@ PKAtom *pk_generic_properties(Pocket lisp, PKAtom *pobj) {
     }
 }
 
+PKAtom *pk_generic_property_put_plist(Pocket lisp, PKAtom *pobj, PKAtom *plist) {
+    switch (pobj->header.type) {
+        case PK_ATOMTY_SYMBOL: {
+            return pk_atom_symbol_put_plist(lisp, (PKAtomSymbol *)pobj, plist);
+        }
+        case PK_ATOMTY_CFUN: {
+            return pk_atom_cfun_put_plist(lisp, (PKAtomCFun *)pobj, plist);
+        }
+        case PK_ATOMTY_CMACRO: {
+            return pk_atom_cfun_put_plist(lisp, (PKAtomCFun *)pobj, plist);
+        }
+        case PK_ATOMTY_LFUN: {
+            return pk_atom_lfun_put_plist(lisp, (PKAtomLFun *)pobj, plist);
+        }
+        case PK_ATOMTY_LMACRO: {
+            return pk_atom_lfun_put_plist(lisp, (PKAtomLFun *)pobj, plist);
+        }
+        case PK_ATOMTY_OBJECT: {
+            return pk_atom_object_put_plist(lisp, (PKAtomObject *)pobj, plist);
+        }
+        default: {
+            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
+PKAtom *pk_generic_property_put_alist(Pocket lisp, PKAtom *pobj, PKAtom *alist) {
+    switch (pobj->header.type) {
+        case PK_ATOMTY_SYMBOL: {
+            return pk_atom_symbol_put_alist(lisp, (PKAtomSymbol *)pobj, alist);
+        }
+        case PK_ATOMTY_CFUN: {
+            return pk_atom_cfun_put_alist(lisp, (PKAtomCFun *)pobj, alist);
+        }
+        case PK_ATOMTY_CMACRO: {
+            return pk_atom_cfun_put_alist(lisp, (PKAtomCFun *)pobj, alist);
+        }
+        case PK_ATOMTY_LFUN: {
+            return pk_atom_lfun_put_alist(lisp, (PKAtomLFun *)pobj, alist);
+        }
+        case PK_ATOMTY_LMACRO: {
+            return pk_atom_lfun_put_alist(lisp, (PKAtomLFun *)pobj, alist);
+        }
+        case PK_ATOMTY_OBJECT: {
+            return pk_atom_object_put_alist(lisp, (PKAtomObject *)pobj, alist);
+        }
+        default: {
+            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
+PKAtom *pk_generic_properties_to_alist(Pocket lisp, PKAtom *pobj) {
+    switch (pobj->header.type) {
+        case PK_ATOMTY_SYMBOL: {
+            return pk_atom_symbol_to_alist(lisp, (PKAtomSymbol *)pobj);
+        }
+        case PK_ATOMTY_CFUN: {
+            return pk_atom_cfun_to_alist(lisp, (PKAtomCFun *)pobj);
+        }
+        case PK_ATOMTY_CMACRO: {
+            return pk_atom_cfun_to_alist(lisp, (PKAtomCFun *)pobj);
+        }
+        case PK_ATOMTY_LFUN: {
+            return pk_atom_lfun_to_alist(lisp, (PKAtomLFun *)pobj);
+        }
+        case PK_ATOMTY_LMACRO: {
+            return pk_atom_lfun_to_alist(lisp, (PKAtomLFun *)pobj);
+        }
+        case PK_ATOMTY_OBJECT: {
+            return pk_atom_object_to_alist(lisp, (PKAtomObject *)pobj);
+        }
+        default: {
+            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
+PKAtom *pk_generic_property_clear(Pocket lisp, PKAtom *pobj) {
+    switch (pobj->header.type) {
+        case PK_ATOMTY_SYMBOL: {
+            return pk_atom_symbol_properties_clear(lisp, (PKAtomSymbol *)pobj);
+        }
+        case PK_ATOMTY_CFUN: {
+            return pk_atom_cfun_properties_clear(lisp, (PKAtomCFun *)pobj);
+        }
+        case PK_ATOMTY_CMACRO: {
+            return pk_atom_cfun_properties_clear(lisp, (PKAtomCFun *)pobj);
+        }
+        case PK_ATOMTY_LFUN: {
+            return pk_atom_lfun_properties_clear(lisp, (PKAtomLFun *)pobj);
+        }
+        case PK_ATOMTY_LMACRO: {
+            return pk_atom_lfun_properties_clear(lisp, (PKAtomLFun *)pobj);
+        }
+        case PK_ATOMTY_OBJECT: {
+            return pk_atom_object_properties_clear(lisp, (PKAtomObject *)pobj);
+        }
+        default: {
+            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
 PKAtom *pk_generic_seq_map(Pocket lisp, PKAtom *atom, PKAtom *function) {
     switch (atom->header.type) {
         case PK_ATOMTY_NIL: {

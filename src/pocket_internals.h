@@ -789,6 +789,10 @@ PKAtom *pk_atom_symbol_remove(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key);
 PKAtom *pk_atom_symbol_get(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key);
 bool pk_atom_symbol_is_property(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key);
 PKAtom *pk_atom_symbol_to_plist(Pocket lisp, PKAtomSymbol *symbol);
+PKAtom *pk_atom_symbol_put_plist(Pocket lisp, PKAtomSymbol *symbol, PKAtom *plist);
+PKAtom *pk_atom_symbol_put_alist(Pocket lisp, PKAtomSymbol *symbol, PKAtom *alist);
+PKAtom *pk_atom_symbol_to_alist(Pocket lisp, PKAtomSymbol *symbol);
+PKAtom *pk_atom_symbol_properties_clear(Pocket lisp, PKAtomSymbol *symbol);
 
 PKAtomKeyword *pk_atom_keyword(Pocket lisp, PKStr keyword);
 PKAtomKeyword *pk_atom_keywordc(Pocket lisp, char *ckeyword);
@@ -834,12 +838,20 @@ PKAtom *pk_atom_cfun_remove(Pocket lisp, PKAtomCFun *cfun, PKAtom *key);
 PKAtom *pk_atom_cfun_get(Pocket lisp, PKAtomCFun *cfun, PKAtom *key);
 bool pk_atom_cfun_is_property(Pocket lisp, PKAtomCFun *cfun, PKAtom *key);
 PKAtom *pk_atom_cfun_to_plist(Pocket lisp, PKAtomCFun *cfun);
+PKAtom *pk_atom_cfun_put_plist(Pocket lisp, PKAtomCFun *cfun, PKAtom *plist);
+PKAtom *pk_atom_cfun_put_alist(Pocket lisp, PKAtomCFun *cfun, PKAtom *alist);
+PKAtom *pk_atom_cfun_to_alist(Pocket lisp, PKAtomCFun *cfun);
+PKAtom *pk_atom_cfun_properties_clear(Pocket lisp, PKAtomCFun *cfun);
 
 PKAtom *pk_atom_lfun_put(Pocket lisp, PKAtomLFun *lfun, PKAtom *key, PKAtom *value);
 PKAtom *pk_atom_lfun_remove(Pocket lisp, PKAtomLFun *lfun, PKAtom *key);
 PKAtom *pk_atom_lfun_get(Pocket lisp, PKAtomLFun *lfun, PKAtom *key);
 bool pk_atom_lfun_is_property(Pocket lisp, PKAtomLFun *lfun, PKAtom *key);
 PKAtom *pk_atom_lfun_to_plist(Pocket lisp, PKAtomLFun *lfun);
+PKAtom *pk_atom_lfun_put_plist(Pocket lisp, PKAtomLFun *lfun, PKAtom *plist);
+PKAtom *pk_atom_lfun_put_alist(Pocket lisp, PKAtomLFun *lfun, PKAtom *alist);
+PKAtom *pk_atom_lfun_to_alist(Pocket lisp, PKAtomLFun *lfun);
+PKAtom *pk_atom_lfun_properties_clear(Pocket lisp, PKAtomLFun *lfun);
 
 PK_TYPE pk_atom_typeof(PKAtom *atom);
 bool pk_atom_is_type(PKAtom *atom, PK_TYPE type);
@@ -858,6 +870,9 @@ bool pk_atom_object_is_property(Pocket lisp, PKAtomObject *object, PKAtom *key);
 size_t pk_atom_object_length(Pocket lisp, PKAtomObject *object);
 PKAtom *pk_atom_object_to_plist(Pocket lisp, PKAtomObject *object);
 PKAtom *pk_atom_object_to_alist(Pocket lisp, PKAtomObject *object);
+PKAtom *pk_atom_object_put_plist(Pocket lisp, PKAtomObject *object, PKAtom *plist);
+PKAtom *pk_atom_object_put_alist(Pocket lisp, PKAtomObject *object, PKAtom *alist);
+PKAtom *pk_atom_object_properties_clear(Pocket lisp, PKAtomObject *object);
     
 PKAtom *pk_atom_list_symbols(Pocket lisp);
 
@@ -902,6 +917,10 @@ PKAtom *pk_generic_property_get(Pocket lisp, PKAtom *pobj, PKAtom *key);
 PKAtom *pk_generic_property_remove(Pocket lisp, PKAtom *pobj, PKAtom *key);
 bool pk_generic_property_is_property(Pocket lisp, PKAtom *pobj, PKAtom *key);
 PKAtom *pk_generic_properties(Pocket lisp, PKAtom *pobj);
+PKAtom *pk_generic_property_put_plist(Pocket lisp, PKAtom *pobj, PKAtom *plist);
+PKAtom *pk_generic_property_put_alist(Pocket lisp, PKAtom *pobj, PKAtom *alist);
+PKAtom *pk_generic_properties_to_alist(Pocket lisp, PKAtom *pobj);
+PKAtom *pk_generic_property_clear(Pocket lisp, PKAtom *pobj);
 
 void pk_jmp_trigger(Pocket lisp, PKAtomSymbol *symbol, PKAtom *value);
 void pk_jmp_leave(Pocket lisp);
@@ -1033,6 +1052,10 @@ PKAtom *pk_atom_property_remove(Pocket lisp, PKHashmap *props, PKAtom *key);
 PKAtom *pk_atom_property_get(Pocket lisp, PKHashmap *props, PKAtom *key);
 bool pk_atom_property_is_property(Pocket lisp, PKHashmap *props, PKAtom *key);
 PKAtom *pk_atom_property_to_plist(Pocket lisp, PKHashmap *props);
+PKAtom *pk_atom_property_put_plist(Pocket lisp, PKAtom *object, PKHashmap *props, PKAtom *plist);
+PKAtom *pk_atom_property_put_alist(Pocket lisp, PKAtom *object, PKHashmap *props, PKAtom *alist);
+PKAtom *pk_atom_properties_to_alist(Pocket lisp, PKHashmap *props);
+PKAtom *pk_atom_properties_clear(Pocket lisp, PKAtom *object, PKHashmap *props);
 
 size_t pk_hash_djb2(PKStr string);
 size_t pk_hash_pointer(void *ptr);

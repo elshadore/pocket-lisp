@@ -52,6 +52,22 @@ PKAtom *pk_atom_cfun_to_plist(Pocket lisp, PKAtomCFun *cfun) {
     return pk_atom_property_to_plist(lisp, &cfun->props);
 }
 
+PKAtom *pk_atom_cfun_put_plist(Pocket lisp, PKAtomCFun *cfun, PKAtom *plist) {
+    return pk_atom_property_put_plist(lisp, (PKAtom *)cfun, &cfun->props, plist);
+}
+
+PKAtom *pk_atom_cfun_put_alist(Pocket lisp, PKAtomCFun *cfun, PKAtom *alist) {
+    return pk_atom_property_put_alist(lisp, (PKAtom *)cfun, &cfun->props, alist);
+}
+
+PKAtom *pk_atom_cfun_to_alist(Pocket lisp, PKAtomCFun *cfun) {
+    return pk_atom_properties_to_alist(lisp, &cfun->props);
+}
+
+PKAtom *pk_atom_cfun_properties_clear(Pocket lisp, PKAtomCFun *cfun) {
+    return pk_atom_properties_clear(lisp, (PKAtom *)cfun, &cfun->props);
+}
+
 void pk_atom_cfun_exec(Pocket lisp, PKAtomCFun *cfun) {
     (cfun->fun)(cfun->user_closure, lisp);
 }
@@ -79,6 +95,22 @@ bool pk_atom_lfun_is_property(Pocket lisp, PKAtomLFun *lfun, PKAtom *key) {
 
 PKAtom *pk_atom_lfun_to_plist(Pocket lisp, PKAtomLFun *lfun) {
     return pk_atom_property_to_plist(lisp, &lfun->props);
+}
+
+PKAtom *pk_atom_lfun_put_plist(Pocket lisp, PKAtomLFun *lfun, PKAtom *plist) {
+    return pk_atom_property_put_plist(lisp, (PKAtom *)lfun, &lfun->props, plist);
+}
+
+PKAtom *pk_atom_lfun_put_alist(Pocket lisp, PKAtomLFun *lfun, PKAtom *alist) {
+    return pk_atom_property_put_alist(lisp, (PKAtom *)lfun, &lfun->props, alist);
+}
+
+PKAtom *pk_atom_lfun_to_alist(Pocket lisp, PKAtomLFun *lfun) {
+    return pk_atom_properties_to_alist(lisp, &lfun->props);
+}
+
+PKAtom *pk_atom_lfun_properties_clear(Pocket lisp, PKAtomLFun *lfun) {
+    return pk_atom_properties_clear(lisp, (PKAtom *)lfun, &lfun->props);
 }
 
 PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {

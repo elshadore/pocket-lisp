@@ -67,6 +67,22 @@ PKAtom *pk_atom_symbol_to_plist(Pocket lisp, PKAtomSymbol *symbol) {
     return pk_atom_property_to_plist(lisp, &symbol->props);
 }
 
+PKAtom *pk_atom_symbol_put_plist(Pocket lisp, PKAtomSymbol *symbol, PKAtom *plist) {
+    return pk_atom_property_put_plist(lisp, (PKAtom *)symbol, &symbol->props, plist);
+}
+
+PKAtom *pk_atom_symbol_put_alist(Pocket lisp, PKAtomSymbol *symbol, PKAtom *alist) {
+    return pk_atom_property_put_alist(lisp, (PKAtom *)symbol, &symbol->props, alist);
+}
+
+PKAtom *pk_atom_symbol_to_alist(Pocket lisp, PKAtomSymbol *symbol) {
+    return pk_atom_properties_to_alist(lisp, &symbol->props);
+}
+
+PKAtom *pk_atom_symbol_properties_clear(Pocket lisp, PKAtomSymbol *symbol) {
+    return pk_atom_properties_clear(lisp, (PKAtom *)symbol, &symbol->props);
+}
+
 PKAtomSymbol *pk_atom_symbolc(Pocket lisp, char *csymbol) {
     PKStr symbol = pk_str_from_cstr(csymbol);
     return pk_atom_symbol(lisp, symbol);

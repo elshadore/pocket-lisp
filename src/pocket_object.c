@@ -127,5 +127,17 @@ PKAtom *pk_atom_object_to_plist(Pocket lisp, PKAtomObject *object) {
     return pk_atom_property_to_plist(lisp, &object->props);
 }
 PKAtom *pk_atom_object_to_alist(Pocket lisp, PKAtomObject *object) {
-    return pk_hashmap_to_alist(lisp, &object->props);
+    return pk_atom_properties_to_alist(lisp, &object->props);
+}
+
+PKAtom *pk_atom_object_put_plist(Pocket lisp, PKAtomObject *object, PKAtom *plist) {
+    return pk_atom_property_put_plist(lisp, (PKAtom *)object, &object->props, plist);
+}
+
+PKAtom *pk_atom_object_put_alist(Pocket lisp, PKAtomObject *object, PKAtom *alist) {
+    return pk_atom_property_put_alist(lisp, (PKAtom *)object, &object->props, alist);
+}
+
+PKAtom *pk_atom_object_properties_clear(Pocket lisp, PKAtomObject *object) {
+    return pk_atom_properties_clear(lisp, (PKAtom *)object, &object->props);
 }

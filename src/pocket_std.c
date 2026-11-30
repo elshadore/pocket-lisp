@@ -938,6 +938,26 @@ void pk_fun_properties(void *user_closure, Pocket lisp) {
     pk_properties(lisp, 1);
 }
 
+void pk_fun_put_plist(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_stack_push(lisp, pk_generic_property_put_plist(lisp, pk_stack_get(lisp, 1), pk_stack_get(lisp, 2)));
+}
+
+void pk_fun_put_alist(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_stack_push(lisp, pk_generic_property_put_alist(lisp, pk_stack_get(lisp, 1), pk_stack_get(lisp, 2)));
+}
+
+void pk_fun_properties_to_alist(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_stack_push(lisp, pk_generic_properties_to_alist(lisp, pk_stack_get(lisp, 1)));
+}
+
+void pk_fun_clear_properties(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_stack_push(lisp, pk_generic_property_clear(lisp, pk_stack_get(lisp, 1)));
+}
+
 void pk_std_load_cfun(Pocket lisp) {
     PKFunLoad funs[] = {
         {.symbol = pk_str("identity"), .fun = pk_fun_identity, .args = 1, .arity = PK_ARITY_NORMAL},
@@ -1130,6 +1150,10 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("remove"), .fun = pk_fun_remove, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("property?"), .fun = pk_fun_is_property, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("properties"), .fun = pk_fun_properties, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("put-plist"), .fun = pk_fun_put_plist, .args = 2, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("put-alist"), .fun = pk_fun_put_alist, .args = 2, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("properties->alist"), .fun = pk_fun_properties_to_alist, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("clear-properties"), .fun = pk_fun_clear_properties, .args = 1, .arity = PK_ARITY_NORMAL},
         
     };
 
