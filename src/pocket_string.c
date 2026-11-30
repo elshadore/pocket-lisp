@@ -210,9 +210,9 @@ PKAtomString *pk_atom_string_map(Pocket lisp, PKAtomString *string, PKAtom *func
         pk_stack_push(lisp, (PKAtom *)character);
         pk_stack_push(lisp, function);
         pk_funcall(lisp, PK_CALL_FUN, 1);
-        PKAtom *result = pk_stack_head_pop(lisp);
+        PKAtom *result = pk_stack_head(lisp);
         PKAtomString *mapped = pk_generic_to_string(lisp, result);
-        pk_stack_push(lisp, (PKAtom *)pk_atom_string(lisp, mapped->str));
+        (void)pk_stack_set(lisp, -1, (PKAtom *)mapped);
     }
 
     PKAtomString *result = pk_atom_string_cat(lisp, pk_stack_slice(lisp));
