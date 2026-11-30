@@ -2,14 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] More Math Functions
-  - `(clamp x min max)`
-  - `(wrap x min max)`
-  
-- [ ] Byte Math
-  - `(byte+ 255 1) -> 0`
-  Basically just wrapping
-  
 - [ ] when using the repl the output should be not printed i.e
   - `"foo"`
   - `"foo"`

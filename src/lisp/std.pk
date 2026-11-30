@@ -280,3 +280,15 @@
        (error "sequence is empty"))
    (el seq (- length 1)))
 
+
+(defun wrap+ (min max lhs rhs :rest rest)
+    (wrap (apply '+ lhs rhs rest) min max))
+    
+(defun wrap- (min max lhs rhs :rest rest)
+    (wrap (apply '- lhs rhs rest) min max))
+
+(defun byte+ (lhs rhs :rest rest)
+    (apply 'wrap+ 0 255 lhs rhs rest))
+    
+(defun byte- (lhs rhs :rest rest)
+    (apply 'wrap- 0 255 lhs rhs rest))

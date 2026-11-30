@@ -283,6 +283,18 @@
  "   (when (= length 0)\n" \
  "       (error \"sequence is empty\"))\n" \
  "   (el seq (- length 1)))\n" \
- "\n"
+ "\n" \
+ "\n" \
+ "(defun wrap+ (min max lhs rhs :rest rest)\n" \
+ "    (wrap (apply '+ lhs rhs rest) min max))\n" \
+ "    \n" \
+ "(defun wrap- (min max lhs rhs :rest rest)\n" \
+ "    (wrap (apply '- lhs rhs rest) min max))\n" \
+ "\n" \
+ "(defun byte+ (lhs rhs :rest rest)\n" \
+ "    (apply 'wrap+ 0 255 lhs rhs rest))\n" \
+ "    \n" \
+ "(defun byte- (lhs rhs :rest rest)\n" \
+ "    (apply 'wrap- 0 255 lhs rhs rest))\n"
 
 #endif // POCKET_STD_H

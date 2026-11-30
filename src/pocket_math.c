@@ -393,6 +393,7 @@ PKAtomNumber *pk_atom_number_clamp(Pocket lisp, PKAtomNumber *number, PKAtomNumb
 }
 
 PKAtomNumber *pk_atom_number_wrap(Pocket lisp, PKAtomNumber *number, PKAtomNumber *min, PKAtomNumber *max) {
+    // TODO: this is genuinely abysmal what the fuck...
     float x = pk_num_to_float(number->num);
     float lo = pk_num_to_float(min->num);
     float hi = pk_num_to_float(max->num);
