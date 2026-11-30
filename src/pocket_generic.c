@@ -106,6 +106,18 @@ PKAtom *pk_generic_cat(Pocket lisp, PKAtom *atom, PKAtoms atoms) {
     }
 }
 
+PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, size_t from, size_t to) {
+    switch (atom->header.type) {
+        case PK_TYPE_STRING: {
+            return (PKAtom *)pk_atom_string_slice(lisp, (PKAtomString *)atom, from, to);
+        }
+        default: {
+            pk_error_type(lisp, atom, PK_TYPE_STRING);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+    
 PKAtom *pk_generic_split(Pocket lisp, PKAtom *atom, PKAtom *pattern) {
     switch (atom->header.type) {
         case PK_ATOMTY_NIL:

@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-PKAtomString *pk_atom_string_nomemcpy(Pocket lisp, PKStr string) {
+PKAtomString *pk_atom_string_nomemcpy(Pocket lisp, PKStr string, PKAtomString *master, pk_u8 slice) {
     if (string.length == 0) {
         return &PK_ATOM_EMPTY_STRING;
     }
@@ -8,6 +8,8 @@ PKAtomString *pk_atom_string_nomemcpy(Pocket lisp, PKStr string) {
     PKAtomString *result = (PKAtomString *)pk_atom_alloc(lisp);
     
     result->header.type = PK_ATOMTY_STRING;
+    result->slice = slice;
+    result->master = master;
     result->str = string;
     
     return result;
@@ -27,7 +29,7 @@ PKAtomString *pk_atom_string(Pocket lisp, PKStr string) {
 
     PKStr dupe = pk_str_dupe(lisp, string);
     
-    return pk_atom_string_nomemcpy(lisp, dupe);
+    return pk_atom_string_nomemcpy(lisp, dupe, NULL, PK_FALSE);
 }
 
 PKAtomString *pk_atom_string_char(Pocket lisp, char c) {
@@ -45,7 +47,7 @@ PKAtomString *pk_atom_string_alloc(Pocket lisp, size_t length) {
 
     PKStr buffer = pk_str_alloc(lisp, length);
     
-    return pk_atom_string_nomemcpy(lisp, buffer);
+    return pk_atom_string_nomemcpy(lisp, buffer, NULL, PK_FALSE);
 }
 
 PKAtomString *pk_atom_stringc(Pocket lisp, char *cstring) {
@@ -69,7 +71,27 @@ PKAtomString *pk_atom_string_cat(Pocket lisp, PKAtoms atoms) {
 PKAtomString *pk_atom_string_reverse(Pocket lisp, PKStr input) {
     PKStr dupe = pk_str_dupe(lisp, input);
     pk_str_reverse_mut(dupe);
-    return pk_atom_string_nomemcpy(lisp, dupe);
+    return pk_atom_string_nomemcpy(lisp, dupe, NULL, PK_FALSE);
+}
+
+PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, size_t from, size_t to) {
+    PKStr str = string->str;
+    if (from > to) {
+        pk_errors(lisp, pk_str("TODO: reverse string slicing"));
+        return &PK_ATOM_EMPTY_STRING;
+    } else if ((from >= str.length) || (to >= str.length)) {
+        pk_errorf(lisp, "slice indexing out of bounds, from: %zu, to: %zu, length: %zu", from, to, str.length);
+        return &PK_ATOM_EMPTY_STRING;
+    } else if (from == to) {
+        return &PK_ATOM_EMPTY_STRING;
+    } else if ((from + 1) == to) {
+        return pk_atom_string_char(lisp, str.c[from]);
+    }
+    PKStr slice = (PKStr) {
+        .c = str.c + from,
+        .length = (to - from),
+    };
+    return pk_atom_string_nomemcpy(lisp, slice, string, PK_TRUE);
 }
 
 PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pattern) {
@@ -122,15 +144,6 @@ PKAtomString *pk_atom_string_el(Pocket lisp, PKAtomString *string, size_t index)
         .length = 1,
     };
     return pk_atom_string(lisp, str);
-}
-
-bool pk_atom_string_all_chars(PKAtomString *string, bool (*predicate)(char)) {
-    for (size_t i = 0; i < string->str.length; ++i) {
-        if (!predicate(string->str.c[i])) {
-            return false;
-        }
-    }
-    return true;
 }
 
 bool pk_char_is_alphanumeric(char c) {
