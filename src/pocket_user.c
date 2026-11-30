@@ -228,6 +228,14 @@ void pk_print(Pocket lisp, int atom) {
     pk_atom_print(lisp, pk_stack_get(lisp, atom));
 }
 
+void pk_princ(Pocket lisp, int atom) {
+    pk_atom_princ(lisp, pk_stack_get(lisp, atom));
+}
+
+void pk_puts(Pocket lisp, int atom) {
+    pk_atom_puts(lisp, pk_stack_get(lisp, atom));
+}
+
 void pk_format(Pocket lisp, int atom) {
     pk_stack_push(lisp, (PKAtom *)pk_atom_format(lisp, pk_stack_get(lisp, atom)));
 }

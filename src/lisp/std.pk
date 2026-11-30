@@ -280,6 +280,8 @@
        (error "sequence is empty"))
    (el seq (- length 1)))
 
+(defun remove-empty (list)
+    (filter list (lambda (x) (not (empty? x)))))
 
 (defun wrap+ (min max lhs rhs :rest rest)
     (wrap (apply '+ lhs rhs rest) min max))

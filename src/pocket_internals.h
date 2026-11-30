@@ -855,7 +855,9 @@ PKAtom *pk_atom_list_symbols(Pocket lisp);
 void pk_internal_print(Pocket lisp, PKStr print);
 void pk_internal_puts(Pocket lisp, PKStr print);
 void pk_atom_print(Pocket lisp, PKAtom *atom);
+void pk_atom_princ(Pocket lisp, PKAtom *atom);
 void pk_atom_puts(Pocket lisp, PKAtom *atom);
+void pk_atom_puts_many(Pocket lisp, PKAtoms atoms);
 PKAtomString *pk_atom_format(Pocket lisp, PKAtom *atom);
 
 void pk_frame_push(Pocket lisp, PKAtom *function, size_t arity);
@@ -990,6 +992,7 @@ pk_u8 pk_byte_inc(Pocket lisp, pk_u8 byte);
 
 PKBlob pk_blob_alloc(Pocket lisp, size_t length);
 PKBlob pk_blob_dupe(Pocket lisp, PKBlob input);
+PKStr pk_blob_to_str(PKBlob bytes);
 bool pk_blob_eq(PKBlob a, PKBlob b);
 void pk_blob_free(Pocket lisp, PKBlob *blob);
 pk_u8 pk_blob_to_byte(Pocket lisp, PKBlob blob);

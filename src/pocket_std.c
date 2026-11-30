@@ -506,12 +506,16 @@ void pk_fun_compile(void *user_closure, Pocket lisp) {
 void pk_fun_print(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_print(lisp, 1);
-    pk_push_nil(lisp);
+}
+
+void pk_fun_princ(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_princ(lisp, 1);
 }
 
 void pk_fun_puts(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    pk_atom_puts(lisp, pk_stack_get(lisp, 1));
+    pk_atom_puts_many(lisp, pk_stack_slice(lisp));
     pk_push_nil(lisp);
 }
 
@@ -1040,7 +1044,8 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("macroexpand"), .fun = pk_fun_macroexpand, .args = 1, .arity = PK_ARITY_NORMAL},
 
         {.symbol = pk_str("print"), .fun = pk_fun_print, .args = 1, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("puts"), .fun = pk_fun_puts, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("princ"), .fun = pk_fun_princ, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("puts"), .fun = pk_fun_puts, .args = 1, .arity = PK_ARITY_VARIADIC},
         
         {.symbol = pk_str("file-read-string"), .fun = pk_fun_file_read_string, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("file-read-bytes"), .fun = pk_fun_file_read_bytes, .args = 1, .arity = PK_ARITY_NORMAL},

@@ -284,6 +284,8 @@
  "       (error \"sequence is empty\"))\n" \
  "   (el seq (- length 1)))\n" \
  "\n" \
+ "(defun remove-empty (list)\n" \
+ "    (filter list (lambda (x) (not (empty? x)))))\n" \
  "\n" \
  "(defun wrap+ (min max lhs rhs :rest rest)\n" \
  "    (wrap (apply '+ lhs rhs rest) min max))\n" \

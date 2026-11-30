@@ -1,5 +1,12 @@
 #include "pocket_internals.h"
 
+PKStr pk_blob_to_str(PKBlob bytes) {
+    return (PKStr) {
+        .c = (char *)bytes.e,
+        .length = bytes.length,
+    };
+}
+
 PKSliceOrient pk_slice_orient_new(size_t from, size_t to, pk_u8 reverse, pk_u8 out_of_bounds) {
     return (PKSliceOrient) {
         .to = to,
