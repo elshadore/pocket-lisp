@@ -145,6 +145,7 @@ PK_API void pk_destroy(Pocket lisp, int atom);
 PK_API void pk_append(Pocket lisp, int array, int new);
 PK_API void pk_cat(Pocket lisp, int lhs, int rhs);
 PK_API void pk_el(Pocket lisp, int seq, size_t index);
+PK_API void pk_slice(Pocket lisp, int stack_pointer, size_t to, size_t from);
 PK_API bool pk_is_element(Pocket lisp, int seq, int element);
 PK_API size_t pk_length(Pocket lisp, int seq);
 

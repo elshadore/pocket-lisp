@@ -3,7 +3,9 @@
 void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
     switch (atom->header.type) {
         case PK_ATOMTY_STRING: {
-            pk_free(lisp, atom->string.str.c);
+            if (atom->string.master == NULL) {
+                pk_free(lisp, atom->string.str.c);
+            }
             break;
         }
         case PK_ATOMTY_LFUN: {

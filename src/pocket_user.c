@@ -460,6 +460,11 @@ void pk_el(Pocket lisp, int seq, size_t index) {
     pk_stack_push(lisp, pk_generic_el(lisp, aseq, index));
 }
 
+void pk_slice(Pocket lisp, int stack_pointer, size_t to, size_t from) {
+    PKAtom *aseq = pk_stack_get(lisp, stack_pointer);
+    pk_stack_push(lisp, pk_generic_slice(lisp, aseq, from, to));
+}
+
 bool pk_is_element(Pocket lisp, int seq, int element) {
     PKAtom *aseq = pk_stack_get(lisp, seq);
     PKAtom *aelement = pk_stack_get(lisp, element);

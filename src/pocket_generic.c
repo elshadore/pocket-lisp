@@ -108,7 +108,7 @@ PKAtom *pk_generic_cat(Pocket lisp, PKAtom *atom, PKAtoms atoms) {
 
 PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, size_t from, size_t to) {
     switch (atom->header.type) {
-        case PK_TYPE_STRING: {
+        case PK_ATOMTY_STRING: {
             return (PKAtom *)pk_atom_string_slice(lisp, (PKAtomString *)atom, from, to);
         }
         default: {

@@ -79,12 +79,15 @@ PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, size_t fro
     if (from > to) {
         pk_errors(lisp, pk_str("TODO: reverse string slicing"));
         return &PK_ATOM_EMPTY_STRING;
-    } else if ((from >= str.length) || (to >= str.length)) {
+    }
+    if (to > str.length) {
         pk_errorf(lisp, "slice indexing out of bounds, from: %zu, to: %zu, length: %zu", from, to, str.length);
         return &PK_ATOM_EMPTY_STRING;
-    } else if (from == to) {
+    }
+    if (from == to) {
         return &PK_ATOM_EMPTY_STRING;
-    } else if ((from + 1) == to) {
+    }
+    if ((from + 1) == to) {
         return pk_atom_string_char(lisp, str.c[from]);
     }
     PKStr slice = (PKStr) {
