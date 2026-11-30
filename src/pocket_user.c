@@ -502,6 +502,12 @@ void *pk_object_data(Pocket lisp, int object, int type) {
     return pk_atom_object_data(lisp, aobject, typecheck);
 }
 
+pk_u64 pk_object_light_data(Pocket lisp, int object, int type) {
+    PKAtomObject *aobject = pk_atom_assert_object(lisp, pk_stack_get(lisp, object));
+    PKAtom *typecheck = pk_stack_get(lisp, type);
+    return pk_atom_object_light_data(lisp, aobject, typecheck);
+}
+
 void pk_object_type(Pocket lisp, int object) {
     PKAtomObject *aobject = pk_atom_assert_object(lisp, pk_stack_get(lisp, object));
     pk_stack_push(lisp, (PKAtom *)pk_atom_object_deref(aobject)->as.type);
