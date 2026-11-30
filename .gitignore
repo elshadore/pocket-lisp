@@ -2,3 +2,9 @@
 /.agent-shell/
 .zig-cache/
 zig-out/
+build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json

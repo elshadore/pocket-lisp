@@ -38,7 +38,7 @@ void pk_init_cache(Pocket lisp) {
 Pocket pk_init(void *user_env) {
     (void)user_env;
 
-    Pocket lisp = (Pocket)malloc(sizeof(PocketLispMachine));
+    struct PocketLispMachine_ *volatile lisp = (struct PocketLispMachine_ *)malloc(sizeof(PocketLispMachine));
     if (lisp == NULL) {
         return NULL;
     }
