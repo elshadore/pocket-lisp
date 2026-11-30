@@ -22,7 +22,7 @@ fn escapeAppend(out: *std.ArrayList(u8), gpa: std.mem.Allocator, line: []const u
     try out.appendSlice(gpa, "\\n\"");
 }
 
-fn generatePocketLispSrcHeader_(b: *std.Build, io: std.Io, src: []const u8, dst: []const u8, prefix: []const u8) !void {
+fn generatePocketLispSrcHeader_(b: *std.Build, io: std.Io, wf: *std.Build.Step.WriteFile, src: []const u8, dst: []const u8, prefix: []const u8) !void {
     b.dependOnFileContents(b.path(src));
     
     const gpa = b.allocator;
@@ -59,6 +59,8 @@ fn generatePocketLispSrcHeader_(b: *std.Build, io: std.Io, src: []const u8, dst:
     try guardAppend(&out, gpa, dst_base);
     try out.appendSlice(gpa, "\n");
 
+    _ = wf.add(dst_base, out.items);
+
     const old = std.Io.Dir.cwd().readFileAlloc(io, dst, gpa, .limited(16 * 1024 * 1024)) catch null;
     if (old) |o| {
         defer gpa.free(o);
@@ -71,8 +73,8 @@ fn generatePocketLispSrcHeader_(b: *std.Build, io: std.Io, src: []const u8, dst:
     });
 }
 
-fn generatePocketLispSrcHeader(b: *std.Build, io: std.Io, src: []const u8, dst: []const u8, prefix: []const u8) void {
-    generatePocketLispSrcHeader_(b, io, src, dst, prefix) catch |err| {
+fn generatePocketLispSrcHeader(b: *std.Build, io: std.Io, wf: *std.Build.Step.WriteFile, src: []const u8, dst: []const u8, prefix: []const u8) void {
+    generatePocketLispSrcHeader_(b, io, wf, src, dst, prefix) catch |err| {
         std.debug.panic("generatePocketLispSrcHeader(): {s} => {s}, failed: {}", .{ src, dst, err });
     };
 }
@@ -83,8 +85,9 @@ pub fn build(b: *std.Build) void {
 
     const io = threaded.io();
 
-    generatePocketLispSrcHeader(b, io, "repl/repl.pk", "repl/repl.h", "REPL");
-    generatePocketLispSrcHeader(b, io, "src/lisp/std.pk", "src/pocket_std.h", "PK_STD");
+    const wf = b.addWriteFiles();
+    generatePocketLispSrcHeader(b, io, wf, "repl/repl.pk", "repl/repl.h", "REPL");
+    generatePocketLispSrcHeader(b, io, wf, "src/lisp/std.pk", "src/pocket_std.h", "PK_STD");
     
     const optimize = b.standardOptimizeOption(.{});
     const target = b.standardTargetOptions(.{});
@@ -94,6 +97,10 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     });
+    root.addIncludePath(wf.getDirectory());
+    root.addIncludePath(b.path("src"));
+    root.addIncludePath(b.path("repl"));
+    root.addIncludePath(b.path("."));
 
     const exe = b.addExecutable(.{
         .name = "pocket",
@@ -169,6 +176,9 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     });
+    static_mod.addIncludePath(wf.getDirectory());
+    static_mod.addIncludePath(b.path("src"));
+    static_mod.addIncludePath(b.path("."));
     static_mod.addCSourceFiles(.{ .files = &src, .flags = &flags });
     const static_lib = b.addLibrary(.{
         .name = "pocket",
@@ -181,6 +191,9 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     });
+    shared_mod.addIncludePath(wf.getDirectory());
+    shared_mod.addIncludePath(b.path("src"));
+    shared_mod.addIncludePath(b.path("."));
     
     const shared_flags = [_][]const u8{
         "-std=c99",

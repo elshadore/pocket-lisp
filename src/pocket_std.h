@@ -252,15 +252,16 @@
  "   (if (list? seq)\n" \
  "       (cdr seq)\n" \
  "       (progn\n" \
- "           (var length (length seq)))\n" \
+ "           (var length (length seq))\n" \
  "           (if (= length 0)\n" \
  "               nil\n" \
- "               (slice seq 1 length))))\n" \
+ "               (slice seq 1 length)))))\n" \
  "\n" \
  "(defun last (seq)\n" \
  "   (var length (length seq))\n" \
  "   (when (= length 0)\n" \
  "       (error \"sequence is empty\"))\n" \
- "   (el seq (- length 1)))\n"
+ "   (el seq (- length 1)))\n" \
+ "\n"
 
 #endif // POCKET_STD_H
