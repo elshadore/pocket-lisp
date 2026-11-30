@@ -1,18 +1,11 @@
 #include "pocket_internals.h"
 
-PKAtomBlob *pk_atom_blob_new_empty(Pocket lisp) {
+PKAtomBlob *pk_atom_blob_nomemcpy(Pocket lisp, PKBlob blob, PKAtomBlob *master, pk_u8 slice) {
     PKAtomBlob *result = (PKAtomBlob *)pk_atom_alloc(lisp);
 
     result->header.type = PK_ATOMTY_BLOB;
-    result->bytes = PK_BLOB_EMPTY;
-
-    return result;
-}
-
-PKAtomBlob *pk_atom_blob_nomemcpy(Pocket lisp, PKBlob blob) {
-    PKAtomBlob *result = (PKAtomBlob *)pk_atom_alloc(lisp);
-
-    result->header.type = PK_ATOMTY_BLOB;
+    result->slice = slice;
+    result->master = master;
     result->bytes = blob;
 
     return result;
@@ -25,12 +18,12 @@ PKAtomBlob *pk_atom_blob_alloc(Pocket lisp, size_t length) {
 
     PKBlob buffer = pk_blob_alloc(lisp, length);
     
-    return pk_atom_blob_nomemcpy(lisp, buffer);
+    return pk_atom_blob_nomemcpy(lisp, buffer, NULL, PK_FALSE);
 }
 
 PKAtomBlob *pk_atom_blob(Pocket lisp, PKBlob blob) {
     PKBlob dupe = pk_blob_dupe(lisp, blob);
-    return pk_atom_blob_nomemcpy(lisp, dupe);
+    return pk_atom_blob_nomemcpy(lisp, dupe, NULL, PK_FALSE);
 }
 
 PKAtomBlob *pk_atom_blob_cat(Pocket lisp, PKAtoms atoms) {
@@ -82,7 +75,25 @@ PKAtomString *pk_atom_blob_to_string(Pocket lisp, PKAtomBlob *blob) {
 PKAtomBlob *pk_atom_blob_reverse(Pocket lisp, PKBlob input) {
     PKBlob dupe = pk_blob_dupe(lisp, input);
     pk_blob_reverse_mut(dupe);
-    return pk_atom_blob_nomemcpy(lisp, dupe);
+    return pk_atom_blob_nomemcpy(lisp, dupe, NULL, PK_FALSE);
+}
+
+PKAtomBlob *pk_atom_blob_slice(Pocket lisp, PKAtomBlob *blob, size_t from, size_t to) {
+    PKBlob bytes = blob->bytes;
+    PKSliceOrient orient = pk_slice_orient(bytes.length, from, to);
+    if (orient.out_of_bounds) {
+        pk_errorf(lisp, "slice indexing out of bounds, from: %zu, to: %zu, length: %zu", from, to, bytes.length);
+        return &PK_ATOM_EMPTY_BLOB;
+    }
+    if (orient.from == orient.to) {
+        return &PK_ATOM_EMPTY_BLOB;
+    }
+    PKBlob slice = pk_slice_orient_bytes(orient, bytes);
+    if (orient.reverse) {
+        return pk_atom_blob_reverse(lisp, slice);
+    } else {
+        return pk_atom_blob_nomemcpy(lisp, slice, blob, PK_TRUE);
+    }
 }
 
 PKBlob pk_blob_from(Pocket lisp, PKAtom *atom) {

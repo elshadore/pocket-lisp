@@ -333,10 +333,13 @@ struct PKAtomObject_ {
     PKHashmap props;
 };
 
-typedef struct PKAtomBlob_ {
+typedef struct PKAtomBlob_ PKAtomBlob;
+struct PKAtomBlob_ {
     PKAtomHeader header;
+    pk_u8 slice;
+    PKAtomBlob *master;
     PKBlob bytes;
-} PKAtomBlob;
+};
 
 typedef union PKAtomData_ {
     PKAtomHeader header;
@@ -608,7 +611,6 @@ PKAtom *pk_atom_new_true(Pocket lisp);
 PKAtom *pk_atom_new_undefined(Pocket lisp);
 PKAtom *pk_atom_bool(Pocket lisp, bool boolean);
 
-PKAtomString *pk_atom_string_new_empty(Pocket lisp);
 PKAtomString *pk_atom_string_nomemcpy(Pocket lisp, PKStr string, PKAtomString *master, pk_u8 slice);
 PKAtomString *pk_atom_string(Pocket lisp, PKStr string);
 PKAtomString *pk_atom_string_char(Pocket lisp, char c);
@@ -633,8 +635,7 @@ PKAtomString *pk_atom_string_downcase(Pocket lisp, PKAtomString *string);
 PKAtomString *pk_atom_string_map(Pocket lisp, PKAtomString *string, PKAtom *function);
 PKAtomString *pk_atom_string_filter(Pocket lisp, PKAtomString *string, PKAtom *function);
 
-PKAtomBlob *pk_atom_blob_new_empty(Pocket lisp);
-PKAtomBlob *pk_atom_blob_nomemcpy(Pocket lisp, PKBlob blob);
+PKAtomBlob *pk_atom_blob_nomemcpy(Pocket lisp, PKBlob blob, PKAtomBlob *master, pk_u8 slice);
 PKAtomBlob *pk_atom_blob_alloc(Pocket lisp, size_t length);
 PKAtomBlob *pk_atom_blob(Pocket lisp, PKBlob blob);
 PKAtomBlob *pk_atom_blob_cat(Pocket lisp, PKAtoms atoms);
@@ -642,6 +643,7 @@ PKAtom *pk_atom_blob_el(Pocket lisp, PKAtomBlob *blob, size_t index);
 size_t pk_atom_blob_length(Pocket lisp, PKAtomBlob *blob);
 PKAtomString *pk_atom_blob_to_string(Pocket lisp, PKAtomBlob *blob);
 PKAtomBlob *pk_atom_blob_reverse(Pocket lisp, PKBlob input);
+PKAtomBlob *pk_atom_blob_slice(Pocket lisp, PKAtomBlob *blob, size_t from, size_t to);
 PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern);
 bool pk_atom_blob_eq(Pocket lisp, PKAtomBlob *lhs, PKAtomBlob *rhs);
 PKAtomBlob *pk_atom_blob_make(Pocket lisp, size_t count, PKAtom *fill);

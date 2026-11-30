@@ -67,6 +67,13 @@ void pk_gc_mark(Pocket lisp, PKAtom *atom) {
             }
             break;
         }
+        case PK_ATOMTY_BLOB: {
+            PKAtomBlob *blob = (PKAtomBlob *)atom;
+            if (blob->master != NULL) {
+                pk_gc_mark(lisp, (PKAtom *)blob->master);
+            }
+            break;
+        }
         case PK_ATOMTY_CFUN: {
             pk_gc_mark_hashmap(lisp, &atom->cfun.props);
             break;

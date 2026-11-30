@@ -111,8 +111,11 @@ PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, size_t from, size_t to) {
         case PK_ATOMTY_STRING: {
             return (PKAtom *)pk_atom_string_slice(lisp, (PKAtomString *)atom, from, to);
         }
+        case PK_ATOMTY_BLOB: {
+            return (PKAtom *)pk_atom_blob_slice(lisp, (PKAtomBlob *)atom, from, to);
+        }
         default: {
-            pk_error_type(lisp, atom, PK_TYPE_STRING);
+            pk_error_type2(lisp, atom, PK_TYPE_STRING, PK_TYPE_BLOB);
             return &PK_ATOM_NIL;
         }
     }

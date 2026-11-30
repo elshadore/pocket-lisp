@@ -49,6 +49,8 @@ PKAtomString PK_ATOM_OUT_OF_MEMORY = (PKAtomString) {
 PKAtomBlob PK_ATOM_EMPTY_BLOB = (PKAtomBlob) {
     .header.type = PK_ATOMTY_BLOB,
     .header.flags = PK_ATOMFLAG_IMMORTAL,
+    .slice = PK_FALSE,
+    .master = NULL,
     .bytes = PK_BLOB_EMPTY,
 };
 

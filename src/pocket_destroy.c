@@ -42,7 +42,9 @@ void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
             break;
         }
         case PK_ATOMTY_BLOB: {
-            pk_blob_free(lisp, &atom->blob.bytes);
+            if (atom->blob.master == NULL) {
+                pk_blob_free(lisp, &atom->blob.bytes);
+            }
             break;
         }
         case PK_ATOMTY_ARRAY: {
