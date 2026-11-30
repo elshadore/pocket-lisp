@@ -134,10 +134,7 @@ PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern) {
         };
         if (pk_blob_eq(window, sep)) {
             if (i > start) {
-                pk_accum_push(&acc, (PKAtom *)pk_atom_blob(lisp, (PKBlob) {
-                    .e = source.e + start,
-                    .length = i - start,
-                }));
+                pk_accum_push(&acc, (PKAtom *)pk_atom_blob_slice(lisp, blob, start, i));
             }
             i += sep.length;
             start = i;
@@ -147,10 +144,7 @@ PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern) {
     }
 
     if (start < source.length) {
-        pk_accum_push(&acc, (PKAtom *)pk_atom_blob(lisp, (PKBlob) {
-            .e = source.e + start,
-            .length = source.length - start,
-        }));
+        pk_accum_push(&acc, (PKAtom *)pk_atom_blob_slice(lisp, blob, start, source.length));
     }
 
     return acc.head;

@@ -113,10 +113,7 @@ PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pa
         };
         if (pk_str_eq(window, sep)) {
             if (i > start) {
-                pk_accum_push(&acc, (PKAtom *)pk_atom_string(lisp, (PKStr) {
-                    .c = source.c + start,
-                    .length = i - start,
-                }));
+                pk_accum_push(&acc, (PKAtom *)pk_atom_string_slice(lisp, string, start, i));
             }
             i += sep.length;
             start = i;
@@ -126,10 +123,7 @@ PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pa
     }
 
     if (start < source.length) {
-        pk_accum_push(&acc, (PKAtom *)pk_atom_string(lisp, (PKStr) {
-            .c = source.c + start,
-            .length = source.length - start,
-        }));
+        pk_accum_push(&acc, (PKAtom *)pk_atom_string_slice(lisp, string, start, source.length));
     }
 
     return acc.head;
