@@ -2,9 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] array-map, array-filter
-  - seq-map, seq-filter, seq-reduce
-  
 - [ ] Logic Operations
   - nand
   - nor
@@ -24,6 +21,7 @@ The todo list for POCKET LISP
   Basically just wrapping
   
 - [ ] Form of Split that Keeps Blanks
+  - Add array split
   - `(split "foo  foo   foo " " ") -> "foo" "" "foo" "" "" "foo" ""`
   - `(split "foo  foo   foo " " " true) -> "foo" "foo" "foo"`
   
