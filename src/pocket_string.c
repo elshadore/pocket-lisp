@@ -38,21 +38,6 @@ PKAtomString *pk_atom_string_char(Pocket lisp, char c) {
     return pk_atom_string(lisp, str);
 }
 
-PKAtomSymbol *pk_atom_string_to_symbol(Pocket lisp, PKAtomString *string) {
-    return pk_atom_symbol(lisp, string->str);
-}
-
-PKAtomKeyword *pk_atom_string_to_keyword(Pocket lisp, PKAtomString *string) {
-    return pk_atom_keyword(lisp, string->str);
-}
-
-PKAtomBlob *pk_atom_string_to_bytes(Pocket lisp, PKAtomString *string) {
-    return pk_atom_blob(lisp, (PKBlob) {
-        .e = (pk_u8 *)string->str.c,
-        .length = string->str.length,
-    });
-}
-
 PKAtomString *pk_atom_string_alloc(Pocket lisp, size_t length) {
     if (length == 0) {
         return &PK_ATOM_EMPTY_STRING;
@@ -139,47 +124,6 @@ PKAtomString *pk_atom_string_el(Pocket lisp, PKAtomString *string, size_t index)
     return pk_atom_string(lisp, str);
 }
 
-size_t pk_atom_string_length(Pocket lisp, PKAtomString *string) {
-    (void)lisp;
-    return string->str.length;
-}
-
-bool pk_atom_is_character(PKAtom *atom) {
-    if (pk_atom_is_string(atom)) {
-        return atom->string.str.length == 1;
-    } else {
-        return false;
-    }
-}
-
-bool pk_atom_is_string(PKAtom *atom) {
-    return atom->header.type == PK_ATOMTY_STRING;
-}
-
-bool pk_atom_string_eq(Pocket lisp, PKAtomString *lhs, PKAtomString *rhs) {
-    (void)lisp;
-    return pk_str_eq(lhs->str, rhs->str);
-}
-
-PKAtomString *pk_atom_assert_string(Pocket lisp, PKAtom *atom) {
-    if (!pk_atom_is_string(atom)) {
-        pk_error_type(lisp, atom, PK_TYPE_STRING);
-    }
-    return (PKAtomString *)atom;
-}
-
-PKAtomString *pk_atom_assert_string_nil_is_empty(Pocket lisp, PKAtom *atom) {
-    if (pk_atom_is_nil(atom)) {
-        return &PK_ATOM_EMPTY_STRING;
-    } else {
-        return pk_atom_assert_string(lisp, atom);
-    }
-}
-
-bool pk_atom_string_cmp(PKAtomString *string, PKStr comp) {
-    return pk_str_eq(string->str, comp);
-}
-
 bool pk_atom_string_all_chars(PKAtomString *string, bool (*predicate)(char)) {
     for (size_t i = 0; i < string->str.length; ++i) {
         if (!predicate(string->str.c[i])) {
@@ -211,55 +155,38 @@ PKAtomString *pk_atom_string_make(Pocket lisp, size_t count, PKAtomString *fill)
 }
 
 bool pk_atom_string_is_numeric(PKAtomString *string) {
-    return pk_atom_string_all_chars(string, pk_char_is_digit);
+    return pk_str_char_predicate(string->str, pk_char_is_digit);
 }
 
 bool pk_atom_string_is_alphabetic(PKAtomString *string) {
-    return pk_atom_string_all_chars(string, pk_char_is_alphabet);
+    return pk_str_char_predicate(string->str, pk_char_is_alphabet);
 }
 
 bool pk_atom_string_is_whitespace(PKAtomString *string) {
-    return pk_atom_string_all_chars(string, pk_char_is_whitespace);
+    return pk_str_char_predicate(string->str, pk_char_is_whitespace);
 }
 
 bool pk_atom_string_is_alphanumeric(PKAtomString *string) {
-    return pk_atom_string_all_chars(string, pk_char_is_alphanumeric);
+    return pk_str_char_predicate(string->str, pk_char_is_alphanumeric);
 }
 
 bool pk_atom_string_is_graphic(PKAtomString *string) {
-    return pk_atom_string_all_chars(string, pk_char_is_graphic);
+    return pk_str_char_predicate(string->str, pk_char_is_graphic);
 }
 
 bool pk_atom_string_is_upcase(PKAtomString *string) {
-    for (size_t i = 0; i < string->str.length; ++i) {
-        char c = string->str.c[i];
-        if (c >= 'a' && c <= 'z') {
-            return false;
-        }
-    }
-    return true;
+    return pk_str_char_predicate(string->str, pk_char_is_upcase);
 }
 
 bool pk_atom_string_is_downcase(PKAtomString *string) {
-    for (size_t i = 0; i < string->str.length; ++i) {
-        char c = string->str.c[i];
-        if (c >= 'A' && c <= 'Z') {
-            return false;
-        }
-    }
-    return true;
+    return pk_str_char_predicate(string->str, pk_char_is_downcase);
 }
 
 PKAtomString *pk_atom_string_upcase(Pocket lisp, PKAtomString *string) {
     PKAtomString *result = pk_atom_string_alloc(lisp, string->str.length);
 
     for (size_t i = 0; i < string->str.length; ++i) {
-        char c = string->str.c[i];
-        if (c >= 'a' && c <= 'z') {
-            result->str.c[i] = (char)(c - ('a' - 'A'));
-        } else {
-            result->str.c[i] = c;
-        }
+        result->str.c[i] = pk_char_to_upcase(string->str.c[i]);
     }
 
     return result;
@@ -269,12 +196,7 @@ PKAtomString *pk_atom_string_downcase(Pocket lisp, PKAtomString *string) {
     PKAtomString *result = pk_atom_string_alloc(lisp, string->str.length);
 
     for (size_t i = 0; i < string->str.length; ++i) {
-        char c = string->str.c[i];
-        if (c >= 'A' && c <= 'Z') {
-            result->str.c[i] = (char)(c + ('a' - 'A'));
-        } else {
-            result->str.c[i] = c;
-        }
+        result->str.c[i] = pk_char_to_downcase(string->str.c[i]);
     }
 
     return result;
@@ -315,4 +237,60 @@ PKAtomString *pk_atom_string_filter(Pocket lisp, PKAtomString *string, PKAtom *f
     PKAtomString *result = pk_atom_string_cat(lisp, pk_stack_slice(lisp));
     pk_frame_unwind(lisp);
     return result;
+}
+
+size_t pk_atom_string_length(Pocket lisp, PKAtomString *string) {
+    (void)lisp;
+    return string->str.length;
+}
+
+bool pk_atom_is_character(PKAtom *atom) {
+    if (pk_atom_is_string(atom)) {
+        return atom->string.str.length == 1;
+    } else {
+        return false;
+    }
+}
+
+bool pk_atom_is_string(PKAtom *atom) {
+    return atom->header.type == PK_ATOMTY_STRING;
+}
+
+bool pk_atom_string_eq(Pocket lisp, PKAtomString *lhs, PKAtomString *rhs) {
+    (void)lisp;
+    return pk_str_eq(lhs->str, rhs->str);
+}
+
+PKAtomSymbol *pk_atom_string_to_symbol(Pocket lisp, PKAtomString *string) {
+    return pk_atom_symbol(lisp, string->str);
+}
+
+PKAtomKeyword *pk_atom_string_to_keyword(Pocket lisp, PKAtomString *string) {
+    return pk_atom_keyword(lisp, string->str);
+}
+
+PKAtomBlob *pk_atom_string_to_bytes(Pocket lisp, PKAtomString *string) {
+    return pk_atom_blob(lisp, (PKBlob) {
+        .e = (pk_u8 *)string->str.c,
+        .length = string->str.length,
+    });
+}
+
+PKAtomString *pk_atom_assert_string(Pocket lisp, PKAtom *atom) {
+    if (!pk_atom_is_string(atom)) {
+        pk_error_type(lisp, atom, PK_TYPE_STRING);
+    }
+    return (PKAtomString *)atom;
+}
+
+PKAtomString *pk_atom_assert_string_nil_is_empty(Pocket lisp, PKAtom *atom) {
+    if (pk_atom_is_nil(atom)) {
+        return &PK_ATOM_EMPTY_STRING;
+    } else {
+        return pk_atom_assert_string(lisp, atom);
+    }
+}
+
+bool pk_atom_string_cmp(PKAtomString *string, PKStr comp) {
+    return pk_str_eq(string->str, comp);
 }

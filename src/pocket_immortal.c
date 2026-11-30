@@ -3,6 +3,8 @@
 #define PK_IMMORTAL_STRING(i_) [i_] = { \
     .header.type = PK_ATOMTY_STRING, \
     .header.flags = PK_ATOMFLAG_IMMORTAL, \
+    .slice = PK_FALSE, \
+    .master = NULL, \
     .str = { .c = &(char){ (char)(i_) }, .length = 1 }, \
 }
 
@@ -31,12 +33,16 @@ PKAtom PK_ATOM_UNDEFINED = (PKAtom) {
 PKAtomString PK_ATOM_EMPTY_STRING = (PKAtomString) {
     .header.type = PK_ATOMTY_STRING,
     .header.flags = PK_ATOMFLAG_IMMORTAL,
+    .slice = PK_FALSE,
+    .master = NULL,
     .str = PK_STR_EMPTY,
 };
 
 PKAtomString PK_ATOM_OUT_OF_MEMORY = (PKAtomString) {
     .header.type = PK_ATOMTY_STRING,
     .header.flags = PK_ATOMFLAG_IMMORTAL,
+    .slice = PK_FALSE,
+    .master = NULL,
     .str = pk_str("out of memory"),
 };
 

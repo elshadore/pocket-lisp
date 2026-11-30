@@ -17,6 +17,12 @@
  "\n" \
  "(defun function-documentation (symbol)\n" \
  "     (get (ffetch symbol) 'doc))\n" \
+ "     \n" \
+ "(defvar pi 3.1415927410125732421875)\n" \
+ "\n" \
+ "(defvar tau 6.283185482025146484375)\n" \
+ "\n" \
+ "(defvar epsilon 0.00000011920928955078125)\n" \
  "\n" \
  "## Classic when macro. Executes the body is the condition is not nil (true).\n" \
  "(defmacro when (cond :rest body)\n" \
@@ -219,10 +225,6 @@
  "\n" \
  "(defun nor (a b)\n" \
  "    (not (or a b)))\n" \
- "\n" \
- "(defvar pi 3.1415927410125732421875)\n" \
- "(defvar tau 6.283185482025146484375)\n" \
- "(defvar epsilon 0.00000011920928955078125)\n" \
  "\n" \
  "(defvar *file-read-mode* 'string)\n" \
  "\n" \

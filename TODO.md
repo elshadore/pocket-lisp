@@ -43,8 +43,6 @@ The todo list for POCKET LISP
   - `(split "foo  foo   foo " " ") -> "foo" "" "foo" "" "" "foo" ""`
   - `(split "foo  foo   foo " " " true) -> "foo" "foo" "foo"`
   
-- [ ] `let-if` `let-when`
-
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
   
@@ -112,6 +110,8 @@ The todo list for POCKET LISP
    - review `mlua` rust package
    
 ## V2
+- [ ] `let-if` `let-when`
+
 - [ ] Testing Suite
 
 - [ ] Think about blob endianness

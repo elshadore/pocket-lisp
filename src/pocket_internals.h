@@ -209,10 +209,13 @@ typedef struct PKAtomNumber_ {
     PKNum num;
 } __attribute__((aligned(sizeof(void *)))) PKAtomNumber;
 
-typedef struct PKAtomString_ {
+typedef struct PKAtomString_ PKAtomString;
+struct PKAtomString_ {
     PKAtomHeader header;
+    pk_u8 slice;
+    PKAtomString *master;
     PKStr str;
-} PKAtomString;
+};
 
 typedef struct PKAtomSymbol_ {
     PKAtomHeader header;
@@ -940,7 +943,12 @@ PKStr pk_str_from_cstr(char *cstr);
 bool pk_str_eq(PKStr a, PKStr b);
 bool pk_str_needs_bars(PKStr string);
 void pk_str_reverse_mut(PKStr string);
+bool pk_str_char_predicate(PKStr string, bool (*predicate)(char c));
 
+bool pk_char_is_upcase(char c);
+bool pk_char_is_downcase(char c);
+char pk_char_to_upcase(char c);
+char pk_char_to_downcase(char c);
 pk_u8 pk_char_to_digit(char c);
 char pk_char_from_digit(pk_u8 integer);
 bool pk_char_is_digit(char c);

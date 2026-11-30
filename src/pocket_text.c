@@ -49,6 +49,47 @@ void pk_str_reverse_mut(PKStr string) {
     }
 }
 
+bool pk_str_char_predicate(PKStr string, bool (*predicate)(char c)) {
+    for (size_t i = 0; i < string.length; ++i) {
+        if (!predicate(string.c[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool pk_char_is_upcase(char c) {
+    if (c >= 'a' && c <= 'z') {
+        return false;
+    } else {
+        return true;
+    }
+}
+
+bool pk_char_is_downcase(char c) {
+    if (c >= 'A' && c <= 'Z') {
+        return false;
+    } else {
+        return true;
+    }
+}
+
+char pk_char_to_upcase(char c) {
+    if (c >= 'a' && c <= 'z') {
+        return (char)(c - ('a' - 'A'));
+    } else {
+        return c;
+    }
+}
+
+char pk_char_to_downcase(char c) {
+    if (c >= 'A' && c <= 'Z') {
+        return (char)(c + ('a' - 'A'));
+    } else {
+        return c;
+    }
+}
+
 pk_u8 pk_char_to_digit(char c) {
     switch (c) {
         case '0': return 0;
