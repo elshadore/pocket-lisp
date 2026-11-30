@@ -157,8 +157,11 @@ PKAtom *pk_generic_reverse(Pocket lisp, PKAtom *atom) {
         case PK_ATOMTY_BLOB: {
             return (PKAtom *)pk_atom_blob_reverse(lisp, atom->blob.bytes);
         }
+        case PK_ATOMTY_ARRAY: {
+            return (PKAtom *)pk_atom_array_reverse(lisp, (PKAtomArray *)atom);
+        }
         default: {
-            pk_error_type4(lisp, atom, PK_TYPE_NIL, PK_TYPE_CONS, PK_TYPE_STRING, PK_TYPE_BLOB);
+            pk_error_type5(lisp, atom, PK_TYPE_NIL, PK_TYPE_CONS, PK_TYPE_STRING, PK_TYPE_BLOB, PK_TYPE_ARRAY);
             return &PK_ATOM_NIL;
         }
     }

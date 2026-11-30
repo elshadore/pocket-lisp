@@ -86,6 +86,23 @@ void pk_error_type4(Pocket lisp, PKAtom *found, PK_TYPE expected1, PK_TYPE expec
     pk_error_writer(lisp);
 }
 
+void pk_error_type5(Pocket lisp, PKAtom *found, PK_TYPE expected1, PK_TYPE expected2, PK_TYPE expected3, PK_TYPE expected4, PK_TYPE expected5) {
+    pk_writer_reset(lisp);
+    pk_writer_string(lisp, pk_str("expected "));
+    pk_writer_string(lisp, pk_ident_type(expected1));
+    pk_writer_string(lisp, pk_str(", "));
+    pk_writer_string(lisp, pk_ident_type(expected2));
+    pk_writer_string(lisp, pk_str(", "));
+    pk_writer_string(lisp, pk_ident_type(expected3));
+    pk_writer_string(lisp, pk_str(", "));
+    pk_writer_string(lisp, pk_ident_type(expected4));
+    pk_writer_string(lisp, pk_str(", "));
+    pk_writer_string(lisp, pk_ident_type(expected5));
+    pk_writer_string(lisp, pk_str(", got "));
+    pk_writer_atom(lisp, found);
+    pk_error_writer(lisp);
+}
+
 void pk_error_oom(Pocket lisp) {
     pk_error_atom(lisp, (PKAtom *)&PK_ATOM_EMPTY_STRING);
 }

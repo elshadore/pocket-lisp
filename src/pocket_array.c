@@ -85,6 +85,16 @@ PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, s
     return pk_atom_array(lisp, sub);
 }
 
+PKAtomArray *pk_atom_array_reverse(Pocket lisp, PKAtomArray *array) {
+    PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
+    pk_stack_push(lisp, (PKAtom *)result);
+    for (size_t i = array->atoms.count; i > 0; --i) {
+        pk_atom_array_append(lisp, result, array->atoms.e[i - 1]);
+    }
+    pk_stack_pop(lisp);
+    return result;
+}
+
 bool pk_atom_is_array(PKAtom *atom) {
     return atom->header.type == PK_ATOMTY_ARRAY;
 }
