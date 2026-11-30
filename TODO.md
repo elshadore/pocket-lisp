@@ -2,6 +2,48 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] Slice Types
+  we will need to update a lot of the codebase that uses string->str, or blob->bytes
+  - [ ] String Slices
+    - atom type
+  - [ ] Blob Slices
+    - atom type
+    
+- [ ] Generic Slice Functions
+  list, array, string, blob
+  - slice
+  - first
+  - second
+  - third
+  - last
+  - rest
+  
+- [ ] array-map, array-filter
+  - seq-map, seq-filter, seq-reduce
+  
+- [ ] Logic Operations
+  - nand
+  - nor
+  - xnor
+  - xor
+  - imply
+  - nimply
+  - converse
+  - converse-nimply
+
+- [ ] More Math Functions
+  - `(clamp x min max)`
+  - `(wrap x min max)`
+  
+- [ ] Byte Math
+  - `(byte+ 255 1) -> 0`
+  Basically just wrapping
+  
+- [ ] Form of Split that Keeps Blanks
+  - `(split "foo  foo   foo " " ") -> "foo" "" "foo" "" "" "foo" ""`
+  - `(split "foo  foo   foo " " " true) -> "foo" "foo" "foo"`
+  
+- [ ] `let-if` `let-when`
 
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
@@ -41,53 +83,10 @@ The todo list for POCKET LISP
   - gc enabled
   - pretty printing
   
-- [ ] `let-if` `let-when`
-
-- [ ] Logic Operations
-  - nand
-  - nor
-  - xnor
-  - xor
-  - imply
-  - nimply
-  - converse
-  - converse-nimply
-
-- [ ] Generic Slice Functions
-  list, array, string, blob
-  - slice
-  - first
-  - second
-  - third
-  - last
-  - rest
-  
-- [ ] array-map, array-filter
-  - seq-map, seq-filter, seq-reduce
-  
 - [ ] floats
   - printing
   - parsing
   
-- [ ] More Math Functions
-  - `(clamp x min max)`
-  - `(wrap x min max)`
-  
-- [ ] Byte Math
-  - `(byte+ 255 1) -> 0`
-  Basically just wrapping
-  
-- [ ] Form of Split that Keeps Blanks
-  - `(split "foo  foo   foo " " ") -> "foo" "" "foo" "" "" "foo" ""`
-  - `(split "foo  foo   foo " " " true) -> "foo" "foo" "foo"`
-  
-- [ ] Slice Types
-  we will need to update a lot of the codebase that uses string->str, or blob->bytes
-  - [ ] String Slices
-    - atom type
-  - [ ] Blob Slices
-    - atom type
-
 - [ ] Small, Big, Symbol, Pools
   
 - [ ] Remove ternary operator from all c code.
