@@ -451,7 +451,11 @@ void pk_fun_hexdump(void *user_closure, Pocket lisp) {
 
 void pk_fun_stacktrace(void *user_closure, Pocket lisp) {
     (void)user_closure;
+#ifdef PK_CFLAG_DEBUG
     pk_debug_stackdump(lisp, NULL);
+#else
+    (void)lisp;
+#endif
 }
 
 void pk_fun_parse(void *user_closure, Pocket lisp) {
