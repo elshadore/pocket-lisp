@@ -2,11 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] when using the repl the output should be not printed i.e
-  - `"foo"`
-  - `"foo"`
-  - not `foo`
-
 - [ ] Build fails without debug flag
 
 - [ ] Create CMake Build
@@ -14,7 +9,6 @@ The todo list for POCKET LISP
 - [ ] Light User Data
   - u64 data for object.
   - id object types.
-
 
 
 - [ ] Upgrade to Arbitary Precision Bytecode
