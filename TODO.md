@@ -55,6 +55,11 @@ The todo list for POCKET LISP
 
 - [ ] Create CMake Build
 
+- [ ] when using the repl the output should be not printed i.e
+  - `"foo"`
+  - `"foo"`
+  - not `foo`
+
 - [ ] Pretty Printing
 
 - [ ] Variables
