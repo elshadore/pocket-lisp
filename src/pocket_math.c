@@ -382,6 +382,31 @@ PKAtomNumber *pk_atom_number_truncate_remainder(Pocket lisp, PKAtomNumber *lhs, 
     return pk_atom_int(lisp, a % b);
 }
 
+PKAtomNumber *pk_atom_number_clamp(Pocket lisp, PKAtomNumber *number, PKAtomNumber *min, PKAtomNumber *max) {
+    if (pk_atom_number_lt(lisp, number, min)) {
+        return min;
+    } else if (pk_atom_number_gt(lisp, number, max)) {
+        return max;
+    } else {
+        return number;
+    }
+}
+
+PKAtomNumber *pk_atom_number_wrap(Pocket lisp, PKAtomNumber *number, PKAtomNumber *min, PKAtomNumber *max) {
+    float x = pk_num_to_float(number->num);
+    float lo = pk_num_to_float(min->num);
+    float hi = pk_num_to_float(max->num);
+    float range = hi - lo;
+    if (range == 0.0f) {
+        return min;
+    }
+    float result = fmodf(x - lo, range);
+    if (result < 0.0f) {
+        result += range;
+    }
+    return pk_atom_num(lisp, pk_num_float(result + lo));
+}
+
 PKAtomNumber *pk_atom_number_lerp(Pocket lisp, PKAtomNumber *from, PKAtomNumber *to, PKAtomNumber *delta) {
     float a = pk_num_to_float(from->num);
     float b = pk_num_to_float(to->num);

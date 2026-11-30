@@ -287,6 +287,22 @@ void pk_fun_lerp(void *user_closure, Pocket lisp) {
     pk_stack_push(lisp, (PKAtom *)pk_atom_number_lerp(lisp, from, to, time));
 }
 
+void pk_fun_clamp(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    PKAtomNumber *number = pk_atom_assert_number(lisp, pk_stack_get(lisp, 1));
+    PKAtomNumber *min = pk_atom_assert_number(lisp, pk_stack_get(lisp, 2));
+    PKAtomNumber *max = pk_atom_assert_number(lisp, pk_stack_get(lisp, 3));
+    pk_stack_push(lisp, (PKAtom *)pk_atom_number_clamp(lisp, number, min, max));
+}
+
+void pk_fun_wrap(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    PKAtomNumber *number = pk_atom_assert_number(lisp, pk_stack_get(lisp, 1));
+    PKAtomNumber *min = pk_atom_assert_number(lisp, pk_stack_get(lisp, 2));
+    PKAtomNumber *max = pk_atom_assert_number(lisp, pk_stack_get(lisp, 3));
+    pk_stack_push(lisp, (PKAtom *)pk_atom_number_wrap(lisp, number, min, max));
+}
+
 void pk_fun_cons(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_push_cons(lisp, 1, 2);
@@ -960,6 +976,8 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("truncate"), .fun = pk_fun_truncate, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("round"), .fun = pk_fun_round, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("lerp"), .fun = pk_fun_lerp, .args = 3, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("clamp"), .fun = pk_fun_clamp, .args = 3, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("wrap"), .fun = pk_fun_wrap, .args = 3, .arity = PK_ARITY_NORMAL},
 
         {.symbol = pk_str("<"), .fun = pk_fun_lt, .args = 2, .arity = PK_ARITY_VARIADIC},
         {.symbol = pk_str("<="), .fun = pk_fun_lte, .args = 2, .arity = PK_ARITY_VARIADIC},

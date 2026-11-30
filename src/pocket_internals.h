@@ -750,6 +750,8 @@ PKAtomNumber *pk_atom_number_floor_div(Pocket lisp, PKAtomNumber *lhs, PKAtomNum
 PKAtomNumber *pk_atom_number_floor_remainder(Pocket lisp, PKAtomNumber *lhs, PKAtomNumber *rhs);
 PKAtomNumber *pk_atom_number_truncate_div(Pocket lisp, PKAtomNumber *lhs, PKAtomNumber *rhs);
 PKAtomNumber *pk_atom_number_truncate_remainder(Pocket lisp, PKAtomNumber *lhs, PKAtomNumber *rhs);
+PKAtomNumber *pk_atom_number_clamp(Pocket lisp, PKAtomNumber *number, PKAtomNumber *min, PKAtomNumber *max);
+PKAtomNumber *pk_atom_number_wrap(Pocket lisp, PKAtomNumber *number, PKAtomNumber *min, PKAtomNumber *max);
 PKAtomNumber *pk_atom_number_lerp(Pocket lisp, PKAtomNumber *from, PKAtomNumber *to, PKAtomNumber *delta);
 
 int pk_atom_number_to_int(Pocket lisp, PKAtomNumber *number, PK_NUMBER_CONV conv);
