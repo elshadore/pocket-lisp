@@ -207,6 +207,9 @@
 (defun sequence? (x)
     (or (nil? x) (cons? x) (string? x) (blob? x)))
 
+(defun empty? (seq)
+    (= (length seq) 0))
+
 (defun cat-a-list (x)
     (when x
         (if (cdr x)

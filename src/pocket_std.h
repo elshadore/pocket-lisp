@@ -211,6 +211,9 @@
  "(defun sequence? (x)\n" \
  "    (or (nil? x) (cons? x) (string? x) (blob? x)))\n" \
  "\n" \
+ "(defun empty? (seq)\n" \
+ "    (= (length seq) 0))\n" \
+ "\n" \
  "(defun cat-a-list (x)\n" \
  "    (when x\n" \
  "        (if (cdr x)\n" \

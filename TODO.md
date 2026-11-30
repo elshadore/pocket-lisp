@@ -15,6 +15,21 @@ The todo list for POCKET LISP
   - `(split "foo  foo   foo " " ") -> "foo" "" "foo" "" "" "foo" ""`
   - `(split "foo  foo   foo " " " true) -> "foo" "foo" "foo"`
   
+- [ ] when using the repl the output should be not printed i.e
+  - `"foo"`
+  - `"foo"`
+  - not `foo`
+
+- [ ] Build fails without debug flag
+
+- [ ] Create CMake Build
+
+- [ ] Light User Data
+  - u64 data for object.
+  - id object types.
+
+
+
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
   
@@ -37,17 +52,6 @@ The todo list for POCKET LISP
   - Cannot Set the Function
   - Object on Function &<Object:Special-Form-Marker::(:doc "This is quote o algo.")>
   
-- [ ] Light User Data
-  - u64 data for object.
-  - id object types.
-
-- [ ] Create CMake Build
-
-- [ ] when using the repl the output should be not printed i.e
-  - `"foo"`
-  - `"foo"`
-  - not `foo`
-
 - [ ] Pretty Printing
 
 - [ ] Variables
@@ -78,8 +82,6 @@ The todo list for POCKET LISP
 - [ ] Full Code Review
   - Fug Bixes
   
-- [ ] Build fails without debug flag
-
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter
 
