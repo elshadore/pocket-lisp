@@ -70,13 +70,11 @@ PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, s
         return pk_atom_array(lisp, PK_ATOMS_EMPTY);
     }
     if (orient.reverse) {
-        PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
-        pk_stack_push(lisp, (PKAtom *)result);
-        for (size_t i = orient.to; i > orient.from; --i) {
-            pk_atom_array_append(lisp, result, array->atoms.e[i - 1]);
-        }
-        pk_stack_pop(lisp);
-        return result;
+        PKAtoms sub = {
+            .e = array->atoms.e + orient.from,
+            .length = orient.to - orient.from,
+        };
+        return pk_atom_array_reverse(lisp, sub);
     }
     PKAtoms sub = {
         .e = array->atoms.e + orient.from,
@@ -85,13 +83,12 @@ PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, s
     return pk_atom_array(lisp, sub);
 }
 
-PKAtomArray *pk_atom_array_reverse(Pocket lisp, PKAtomArray *array) {
+PKAtomArray *pk_atom_array_reverse(Pocket lisp, PKAtoms atoms) {
     PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
-    pk_stack_push(lisp, (PKAtom *)result);
-    for (size_t i = array->atoms.count; i > 0; --i) {
-        pk_atom_array_append(lisp, result, array->atoms.e[i - 1]);
+    for (size_t i = 0; i < atoms.length; ++i) {
+        size_t index = pk_index_relative(i, atoms.length);
+        pk_atom_array_append(lisp, result, atoms.e[index]);
     }
-    pk_stack_pop(lisp);
     return result;
 }
 
