@@ -60,6 +60,13 @@ void pk_gc_mark(Pocket lisp, PKAtom *atom) {
             pk_gc_mark_hashmap(lisp, &symbol->props);
             break;
         }
+        case PK_ATOMTY_STRING: {
+            PKAtomString *string = (PKAtomString *)atom;
+            if (string->master != NULL) {
+                pk_gc_mark(lisp, (PKAtom *)string->master);
+            }
+            break;
+        }
         case PK_ATOMTY_CFUN: {
             pk_gc_mark_hashmap(lisp, &atom->cfun.props);
             break;
