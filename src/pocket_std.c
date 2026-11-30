@@ -637,32 +637,26 @@ void pk_fun_string_downcase(void *user_closure, Pocket lisp) {
     pk_stack_push(lisp, (PKAtom *)pk_atom_string_downcase(lisp, string));
 }
 
-void pk_fun_string_map(void *user_closure, Pocket lisp) {
+void pk_fun_seq_map(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    PKAtomString *string = pk_atom_assert_string(lisp, pk_stack_get(lisp, 1));
+    PKAtom *seq = pk_stack_get(lisp, 1);
     PKAtom *function = pk_stack_get(lisp, 2);
-    pk_stack_push(lisp, (PKAtom *)pk_atom_string_map(lisp, string, function));
+    pk_stack_push(lisp, pk_generic_seq_map(lisp, seq, function));
 }
 
-void pk_fun_string_filter(void *user_closure, Pocket lisp) {
+void pk_fun_seq_filter(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    PKAtomString *string = pk_atom_assert_string(lisp, pk_stack_get(lisp, 1));
+    PKAtom *seq = pk_stack_get(lisp, 1);
     PKAtom *function = pk_stack_get(lisp, 2);
-    pk_stack_push(lisp, (PKAtom *)pk_atom_string_filter(lisp, string, function));
+    pk_stack_push(lisp, pk_generic_seq_filter(lisp, seq, function));
 }
 
-void pk_fun_blob_map(void *user_closure, Pocket lisp) {
+void pk_fun_seq_reduce(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    PKAtomBlob *blob = pk_atom_assert_blob(lisp, pk_stack_get(lisp, 1));
+    PKAtom *seq = pk_stack_get(lisp, 1);
     PKAtom *function = pk_stack_get(lisp, 2);
-    pk_stack_push(lisp, (PKAtom *)pk_atom_blob_map(lisp, blob, function));
-}
-
-void pk_fun_blob_filter(void *user_closure, Pocket lisp) {
-    (void)user_closure;
-    PKAtomBlob *blob = pk_atom_assert_blob(lisp, pk_stack_get(lisp, 1));
-    PKAtom *function = pk_stack_get(lisp, 2);
-    pk_stack_push(lisp, (PKAtom *)pk_atom_blob_filter(lisp, blob, function));
+    PKAtom *init = pk_stack_get(lisp, 3);
+    pk_stack_push(lisp, pk_generic_seq_reduce(lisp, seq, function, init));
 }
 
 void pk_fun_flatten(void *user_closure, Pocket lisp) {
@@ -1057,10 +1051,9 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("string-downcase?"), .fun = pk_fun_string_is_downcase, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("string-upcase"), .fun = pk_fun_string_upcase, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("string-downcase"), .fun = pk_fun_string_downcase, .args = 1, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("string-map"), .fun = pk_fun_string_map, .args = 2, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("string-filter"), .fun = pk_fun_string_filter, .args = 2, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("blob-map"), .fun = pk_fun_blob_map, .args = 2, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("blob-filter"), .fun = pk_fun_blob_filter, .args = 2, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("seq-map"), .fun = pk_fun_seq_map, .args = 2, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("seq-filter"), .fun = pk_fun_seq_filter, .args = 2, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("seq-reduce"), .fun = pk_fun_seq_reduce, .args = 3, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("flatten"), .fun = pk_fun_flatten, .args = 1, .arity = PK_ARITY_NORMAL},
         
         {.symbol = pk_str("gensym"), .fun = pk_fun_gensym, .args = 0, .arity = PK_ARITY_NORMAL},

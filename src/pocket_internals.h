@@ -635,6 +635,7 @@ PKAtomString *pk_atom_string_upcase(Pocket lisp, PKAtomString *string);
 PKAtomString *pk_atom_string_downcase(Pocket lisp, PKAtomString *string);
 PKAtomString *pk_atom_string_map(Pocket lisp, PKAtomString *string, PKAtom *function);
 PKAtomString *pk_atom_string_filter(Pocket lisp, PKAtomString *string, PKAtom *function);
+PKAtom *pk_atom_string_reduce(Pocket lisp, PKAtomString *string, PKAtom *function, PKAtom *init);
 
 PKAtomBlob *pk_atom_blob_nomemcpy(Pocket lisp, PKBlob blob, PKAtomBlob *master, pk_u8 slice);
 PKAtomBlob *pk_atom_blob_alloc(Pocket lisp, size_t length);
@@ -650,6 +651,7 @@ bool pk_atom_blob_eq(Pocket lisp, PKAtomBlob *lhs, PKAtomBlob *rhs);
 PKAtomBlob *pk_atom_blob_make(Pocket lisp, size_t count, PKAtom *fill);
 PKAtomBlob *pk_atom_blob_map(Pocket lisp, PKAtomBlob *blob, PKAtom *function);
 PKAtomBlob *pk_atom_blob_filter(Pocket lisp, PKAtomBlob *blob, PKAtom *function);
+PKAtom *pk_atom_blob_reduce(Pocket lisp, PKAtomBlob *blob, PKAtom *function, PKAtom *init);
 PKStr pk_atom_as_string(Pocket lisp, PKAtom *atom);
 size_t pk_atom_string_length(Pocket lisp, PKAtomString *string);
 
@@ -799,6 +801,9 @@ bool pk_atom_array_is_element(Pocket lisp, PKAtomArray *array, PKAtom *element);
 size_t pk_atom_array_length(Pocket lisp, PKAtomArray *array);
 PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, size_t to);
 PKAtomArray *pk_atom_array_reverse(Pocket lisp, PKAtoms atoms);
+PKAtomArray *pk_atom_array_map(Pocket lisp, PKAtomArray *array, PKAtom *function);
+PKAtomArray *pk_atom_array_filter(Pocket lisp, PKAtomArray *array, PKAtom *function);
+PKAtom *pk_atom_array_reduce(Pocket lisp, PKAtomArray *array, PKAtom *function, PKAtom *init);
 PKAtom *pk_atom_array_to_list(Pocket lisp, PKAtomArray *array);
 
 PKAtom *pk_env_set(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value);
@@ -869,6 +874,9 @@ PKAtom *pk_generic_cat(Pocket lisp, PKAtom *atom, PKAtoms atoms);
 PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, size_t from, size_t to);
 PKAtom *pk_generic_split(Pocket lisp, PKAtom *atom, PKAtom *pattern);
 PKAtom *pk_generic_reverse(Pocket lisp, PKAtom *atom);
+PKAtom *pk_generic_seq_map(Pocket lisp, PKAtom *atom, PKAtom *function);
+PKAtom *pk_generic_seq_filter(Pocket lisp, PKAtom *atom, PKAtom *function);
+PKAtom *pk_generic_seq_reduce(Pocket lisp, PKAtom *atom, PKAtom *function, PKAtom *init);
 PKAtomString *pk_generic_to_string(Pocket lisp, PKAtom *atom);
 PKAtomBlob *pk_generic_to_bytes(Pocket lisp, PKAtom *atom);
 PKAtomBlob *pk_generic_to_bytes_raw(Pocket lisp, PKAtom *atom);

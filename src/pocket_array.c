@@ -92,6 +92,51 @@ PKAtomArray *pk_atom_array_reverse(Pocket lisp, PKAtoms atoms) {
     return result;
 }
 
+PKAtomArray *pk_atom_array_map(Pocket lisp, PKAtomArray *array, PKAtom *function) {
+    PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
+    pk_stack_push(lisp, (PKAtom *)result);
+    for (size_t i = 0; i < array->atoms.count; ++i) {
+        pk_stack_push(lisp, array->atoms.e[i]);
+        pk_stack_push(lisp, function);
+        pk_funcall(lisp, PK_CALL_FUN, 1);
+        PKAtom *mapped = pk_stack_head_pop(lisp);
+        pk_atom_array_append(lisp, result, mapped);
+    }
+    pk_stack_pop(lisp);
+    return result;
+}
+
+PKAtomArray *pk_atom_array_filter(Pocket lisp, PKAtomArray *array, PKAtom *function) {
+    PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
+    pk_stack_push(lisp, (PKAtom *)result);
+    for (size_t i = 0; i < array->atoms.count; ++i) {
+        pk_stack_push(lisp, array->atoms.e[i]);
+        pk_stack_push(lisp, function);
+        pk_funcall(lisp, PK_CALL_FUN, 1);
+        PKAtom *keep = pk_stack_head_pop(lisp);
+        if (pk_atom_is_true(keep)) {
+            pk_atom_array_append(lisp, result, array->atoms.e[i]);
+        }
+    }
+    pk_stack_pop(lisp);
+    return result;
+}
+
+PKAtom *pk_atom_array_reduce(Pocket lisp, PKAtomArray *array, PKAtom *function, PKAtom *init) {
+    PKAtom *reducer = init;
+    pk_stack_push(lisp, reducer);
+    for (size_t i = 0; i < array->atoms.count; ++i) {
+        pk_stack_push(lisp, reducer);
+        pk_stack_push(lisp, array->atoms.e[i]);
+        pk_stack_push(lisp, function);
+        pk_funcall(lisp, PK_CALL_FUN, 2);
+        reducer = pk_stack_head_pop(lisp);
+        pk_stack_set(lisp, -1, reducer);
+    }
+    pk_stack_pop(lisp);
+    return reducer;
+}
+
 bool pk_atom_is_array(PKAtom *atom) {
     return atom->header.type == PK_ATOMTY_ARRAY;
 }

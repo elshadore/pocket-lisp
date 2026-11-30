@@ -217,3 +217,19 @@ PKAtomBlob *pk_atom_blob_filter(Pocket lisp, PKAtomBlob *blob, PKAtom *function)
     pk_frame_unwind(lisp);
     return result;
 }
+
+PKAtom *pk_atom_blob_reduce(Pocket lisp, PKAtomBlob *blob, PKAtom *function, PKAtom *init) {
+    PKAtom *reducer = init;
+    pk_stack_push(lisp, reducer);
+    for (size_t i = 0; i < blob->bytes.length; ++i) {
+        PKAtom *element = (PKAtom *)pk_atom_byte(lisp, blob->bytes.e[i]);
+        pk_stack_push(lisp, reducer);
+        pk_stack_push(lisp, element);
+        pk_stack_push(lisp, function);
+        pk_funcall(lisp, PK_CALL_FUN, 2);
+        reducer = pk_stack_head_pop(lisp);
+        pk_stack_set(lisp, -1, reducer);
+    }
+    pk_stack_pop(lisp);
+    return reducer;
+}

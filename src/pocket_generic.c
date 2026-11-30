@@ -389,3 +389,75 @@ PKAtom *pk_generic_properties(Pocket lisp, PKAtom *pobj) {
         }
     }
 }
+
+PKAtom *pk_generic_seq_map(Pocket lisp, PKAtom *atom, PKAtom *function) {
+    switch (atom->header.type) {
+        case PK_ATOMTY_NIL: {
+            return pk_atom_list_map(lisp, atom, function);
+        }
+        case PK_ATOMTY_CONS: {
+            return pk_atom_list_map(lisp, atom, function);
+        }
+        case PK_ATOMTY_STRING: {
+            return (PKAtom *)pk_atom_string_map(lisp, (PKAtomString *)atom, function);
+        }
+        case PK_ATOMTY_BLOB: {
+            return (PKAtom *)pk_atom_blob_map(lisp, (PKAtomBlob *)atom, function);
+        }
+        case PK_ATOMTY_ARRAY: {
+            return (PKAtom *)pk_atom_array_map(lisp, (PKAtomArray *)atom, function);
+        }
+        default: {
+            pk_error_type5(lisp, atom, PK_TYPE_NIL, PK_TYPE_CONS, PK_TYPE_STRING, PK_TYPE_BLOB, PK_TYPE_ARRAY);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
+PKAtom *pk_generic_seq_filter(Pocket lisp, PKAtom *atom, PKAtom *function) {
+    switch (atom->header.type) {
+        case PK_ATOMTY_NIL: {
+            return pk_atom_list_filter(lisp, atom, function);
+        }
+        case PK_ATOMTY_CONS: {
+            return pk_atom_list_filter(lisp, atom, function);
+        }
+        case PK_ATOMTY_STRING: {
+            return (PKAtom *)pk_atom_string_filter(lisp, (PKAtomString *)atom, function);
+        }
+        case PK_ATOMTY_BLOB: {
+            return (PKAtom *)pk_atom_blob_filter(lisp, (PKAtomBlob *)atom, function);
+        }
+        case PK_ATOMTY_ARRAY: {
+            return (PKAtom *)pk_atom_array_filter(lisp, (PKAtomArray *)atom, function);
+        }
+        default: {
+            pk_error_type5(lisp, atom, PK_TYPE_NIL, PK_TYPE_CONS, PK_TYPE_STRING, PK_TYPE_BLOB, PK_TYPE_ARRAY);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
+PKAtom *pk_generic_seq_reduce(Pocket lisp, PKAtom *atom, PKAtom *function, PKAtom *init) {
+    switch (atom->header.type) {
+        case PK_ATOMTY_NIL: {
+            return pk_atom_list_reduce(lisp, atom, function, init);
+        }
+        case PK_ATOMTY_CONS: {
+            return pk_atom_list_reduce(lisp, atom, function, init);
+        }
+        case PK_ATOMTY_STRING: {
+            return pk_atom_string_reduce(lisp, (PKAtomString *)atom, function, init);
+        }
+        case PK_ATOMTY_BLOB: {
+            return pk_atom_blob_reduce(lisp, (PKAtomBlob *)atom, function, init);
+        }
+        case PK_ATOMTY_ARRAY: {
+            return pk_atom_array_reduce(lisp, (PKAtomArray *)atom, function, init);
+        }
+        default: {
+            pk_error_type5(lisp, atom, PK_TYPE_NIL, PK_TYPE_CONS, PK_TYPE_STRING, PK_TYPE_BLOB, PK_TYPE_ARRAY);
+            return &PK_ATOM_NIL;
+        }
+    }
+}

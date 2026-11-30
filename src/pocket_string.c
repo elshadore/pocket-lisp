@@ -247,6 +247,22 @@ PKAtomString *pk_atom_string_filter(Pocket lisp, PKAtomString *string, PKAtom *f
     return result;
 }
 
+PKAtom *pk_atom_string_reduce(Pocket lisp, PKAtomString *string, PKAtom *function, PKAtom *init) {
+    PKAtom *reducer = init;
+    pk_stack_push(lisp, reducer);
+    for (size_t i = 0; i < string->str.length; ++i) {
+        PKAtomString *character = pk_atom_string_char(lisp, string->str.c[i]);
+        pk_stack_push(lisp, reducer);
+        pk_stack_push(lisp, (PKAtom *)character);
+        pk_stack_push(lisp, function);
+        pk_funcall(lisp, PK_CALL_FUN, 2);
+        reducer = pk_stack_head_pop(lisp);
+        pk_stack_set(lisp, -1, reducer);
+    }
+    pk_stack_pop(lisp);
+    return reducer;
+}
+
 size_t pk_atom_string_length(Pocket lisp, PKAtomString *string) {
     (void)lisp;
     return string->str.length;
