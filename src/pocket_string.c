@@ -85,7 +85,7 @@ PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, size_t fro
         return &PK_ATOM_EMPTY_STRING;
     }
     if ((orient.from + 1) == orient.to) {
-        return pk_atom_string_char(lisp, str.c[from]);
+        return pk_atom_string_char(lisp, str.c[orient.from]);
     }
     PKStr slice = pk_slice_orient_str(orient, str);
     if (orient.reverse) {
