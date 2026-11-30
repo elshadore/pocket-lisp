@@ -8,9 +8,7 @@
 #include "../src/pocket_compiler.c"
 #include "../src/pocket_core.c"
 
-#ifdef PK_CFLAG_DEBUG
-    #include "../src/pocket_debug.c"
-#endif // PK_CFLAG_DEBUG
+#include "../src/pocket_debug.c"
 
 #include "../src/pocket_destroy.c"
 #include "../src/pocket_dsb.c"

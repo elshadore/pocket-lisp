@@ -1,6 +1,5 @@
 #include "pocket_internals.h"
 
-#ifdef PK_CFLAG_DEBUG
 void pk_debug_stackdump_stack(Pocket lisp, PKAtom *ident, size_t index, size_t start, size_t finish) {
     pk_writer_fmt(lisp, "[%zu] => ", index);
     pk_writer_atom(lisp, ident);
@@ -154,4 +153,3 @@ void pk_debug_leakcheck(Pocket lisp, const char *tag) {
 
     pk_writer_reset(lisp);
 }
-#endif // PK_CFLAG_DEBUG
