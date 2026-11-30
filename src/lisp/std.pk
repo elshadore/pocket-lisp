@@ -222,6 +222,24 @@
 (defun nor (a b)
     (not (or a b)))
 
+(defun xor (a b)
+    (if a (not b) b))
+
+(defun xnor (a b)
+    (not (xor a b)))
+
+(defun imply (a b)
+    (or (not a) b))
+
+(defun nimply (a b)
+    (and a (not b)))
+
+(defun converse (a b)
+    (or a (not b)))
+
+(defun converse-nimply (a b)
+    (and b (not a)))
+
 (defvar *file-read-mode* 'string)
 
 (document-variable '*file-read-mode*

@@ -2,16 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] Logic Operations
-  - nand
-  - nor
-  - xnor
-  - xor
-  - imply
-  - nimply
-  - converse
-  - converse-nimply
-
 - [ ] More Math Functions
   - `(clamp x min max)`
   - `(wrap x min max)`

@@ -226,6 +226,24 @@
  "(defun nor (a b)\n" \
  "    (not (or a b)))\n" \
  "\n" \
+ "(defun xor (a b)\n" \
+ "    (if a (not b) b))\n" \
+ "\n" \
+ "(defun xnor (a b)\n" \
+ "    (not (xor a b)))\n" \
+ "\n" \
+ "(defun imply (a b)\n" \
+ "    (or (not a) b))\n" \
+ "\n" \
+ "(defun nimply (a b)\n" \
+ "    (and a (not b)))\n" \
+ "\n" \
+ "(defun converse (a b)\n" \
+ "    (or a (not b)))\n" \
+ "\n" \
+ "(defun converse-nimply (a b)\n" \
+ "    (and b (not a)))\n" \
+ "\n" \
  "(defvar *file-read-mode* 'string)\n" \
  "\n" \
  "(document-variable '*file-read-mode*\n" \
