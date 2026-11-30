@@ -2,14 +2,11 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] Build fails without debug flag
-
 - [ ] Create CMake Build
 
 - [ ] Light User Data
   - u64 data for object.
   - id object types.
-
 
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
