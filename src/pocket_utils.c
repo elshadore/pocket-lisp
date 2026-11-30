@@ -1,5 +1,36 @@
 #include "pocket_internals.h"
 
+PKSliceOrient pk_slice_orient_new(size_t from, size_t to, pk_u8 reverse, pk_u8 out_of_bounds) {
+    return (PKSliceOrient) {
+        .to = to,
+        .from = from,
+        .reverse = reverse,
+        .out_of_bounds = out_of_bounds,
+    };
+}
+
+PKSliceOrient pk_slice_orient(size_t length, size_t from, size_t to) {
+    if (from > to) {
+        return pk_slice_orient_new(to, from, PK_TRUE, (from > length));
+    } else {
+        return pk_slice_orient_new(from, to, PK_FALSE, (to > length));
+    }
+}
+
+PKStr pk_slice_orient_str(PKSliceOrient orient, PKStr string) {
+    return (PKStr) {
+        .c = string.c + orient.from,
+        .length = (orient.to - orient.from),
+    };
+}
+
+PKBlob pk_slice_orient_bytes(PKSliceOrient orient, PKBlob bytes) {
+    return (PKBlob) {
+        .e = bytes.e + orient.from,
+        .length = (orient.to - orient.from),
+    };
+}
+
 size_t pk_index_relative(size_t i, size_t length) {
     return length - i - 1;
 }

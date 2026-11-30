@@ -65,6 +65,13 @@ typedef struct PKHashmap_ {
     size_t capacity;
 } PKHashmap;
 
+typedef struct PKSliceOrient_ {
+    size_t from;
+    size_t to;
+    pk_u8 reverse;
+    pk_u8 out_of_bounds;
+} PKSliceOrient;
+
 #define PK_WRITER_EMPTY (PKWriter) {.e = NULL, .count = 0, .capacity = 0}
 
 typedef struct PKWriter_ {
@@ -1029,6 +1036,11 @@ void pk_compile_quasiquote_list(Pocket lisp, PKCompiler *c, PKAtom *list);
 void pk_compile_quasiquote_value(Pocket lisp, PKCompiler *c, PKAtom *value, PKAtom **spliced);
 
 void pk_compile_strsub(Pocket lisp, PKCompiler *c, PKStr string);
+
+PKSliceOrient pk_slice_orient_new(size_t from, size_t to, pk_u8 reverse, pk_u8 out_of_bounds);
+PKSliceOrient pk_slice_orient(size_t length, size_t from, size_t to);
+PKStr pk_slice_orient_str(PKSliceOrient orient, PKStr string);
+PKBlob pk_slice_orient_bytes(PKSliceOrient orient, PKBlob bytes);
 
 PKStr pk_ident_atomty(pk_u8 type);
 PKStr pk_ident_type(PK_TYPE type);

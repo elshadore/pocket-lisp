@@ -76,25 +76,23 @@ PKAtomString *pk_atom_string_reverse(Pocket lisp, PKStr input) {
 
 PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, size_t from, size_t to) {
     PKStr str = string->str;
-    if (from > to) {
-        pk_errors(lisp, pk_str("TODO: reverse string slicing"));
-        return &PK_ATOM_EMPTY_STRING;
-    }
-    if (to > str.length) {
+    PKSliceOrient orient = pk_slice_orient(str.length, from, to);
+    if (orient.out_of_bounds) {
         pk_errorf(lisp, "slice indexing out of bounds, from: %zu, to: %zu, length: %zu", from, to, str.length);
         return &PK_ATOM_EMPTY_STRING;
     }
-    if (from == to) {
+    if (orient.from == orient.to) {
         return &PK_ATOM_EMPTY_STRING;
     }
-    if ((from + 1) == to) {
+    if ((orient.from + 1) == orient.to) {
         return pk_atom_string_char(lisp, str.c[from]);
     }
-    PKStr slice = (PKStr) {
-        .c = str.c + from,
-        .length = (to - from),
-    };
-    return pk_atom_string_nomemcpy(lisp, slice, string, PK_TRUE);
+    PKStr slice = pk_slice_orient_str(orient, str);
+    if (orient.reverse) {
+        return pk_atom_string_reverse(lisp, slice);
+    } else {
+        return pk_atom_string_nomemcpy(lisp, slice, string, PK_TRUE);
+    }
 }
 
 PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pattern) {
