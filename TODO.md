@@ -10,11 +10,6 @@ The todo list for POCKET LISP
   - `(byte+ 255 1) -> 0`
   Basically just wrapping
   
-- [ ] Form of Split that Keeps Blanks
-  - Add array split
-  - `(split "foo  foo   foo " " ") -> "foo" "" "foo" "" "" "foo" ""`
-  - `(split "foo  foo   foo " " " true) -> "foo" "foo" "foo"`
-  
 - [ ] when using the repl the output should be not printed i.e
   - `"foo"`
   - `"foo"`
