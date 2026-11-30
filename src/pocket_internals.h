@@ -320,15 +320,22 @@ typedef struct PKAtomArray_ {
     PKArray atoms;
 } PKAtomArray;
 
+#define PK_OBJECTTY_REFERENCE (0)
+#define PK_OBJECTTY_USER_DATA (1)
+#define PK_OBJECTTY_LIGHT_USER_DATA (2)
+
 typedef struct PKAtomObject_ PKAtomObject;
 struct PKAtomObject_ {
     PKAtomHeader header;
-    pk_u8 reference;
+    pk_u8 type;
     union {
         PKAtomSymbol *type;
         PKAtomObject *reference;
     } as;
-    void *user_data;
+    union {
+        void *ptr;
+        pk_u64 light;
+    } data;
     PKGCFun gc;
     PKHashmap props;
 };
@@ -838,10 +845,12 @@ PK_TYPE pk_atom_typeof(PKAtom *atom);
 bool pk_atom_is_type(PKAtom *atom, PK_TYPE type);
 
 PKAtomObject *pk_atom_object(Pocket lisp, PKAtomSymbol *type, void *user_data, PKGCFun gc);
+PKAtomObject *pk_atom_object_light_user_data(Pocket lisp, PKAtomSymbol *type, pk_u64 light_data);
 PKAtomObject *pk_atom_object_cons(Pocket lisp, PKAtomSymbol *type, void *user_data, PKGCFun gc, PKAtoms init);
 PKAtomObject *pk_atom_object_reference(Pocket lisp, PKAtomObject *original);
 PKAtomObject *pk_atom_object_deref(PKAtomObject *object);
 void *pk_atom_object_data(Pocket lisp, PKAtomObject *object, PKAtom *typecheck);
+pk_u64 pk_atom_object_light_data(Pocket lisp, PKAtomObject *object, PKAtom *typecheck);
 PKAtom *pk_atom_object_put(Pocket lisp, PKAtomObject *object, PKAtom *key, PKAtom *value);
 PKAtom *pk_atom_object_remove(Pocket lisp, PKAtomObject *object, PKAtom *key);
 PKAtom *pk_atom_object_get(Pocket lisp, PKAtomObject *object, PKAtom *key);

@@ -14,3 +14,7 @@ Pocket Lisp in an embeddable Lisp Virtual Machine designed for scripting and aut
 - `all/pocket_all.c`
 
   Simply `#include all/pocket_all.c` into a c source file and compile with your favourite c compiler.
+
+- `CMake`
+  
+  A CMakeLists.txt is provided for building with CMake. Nothing else to say really...

@@ -4,10 +4,23 @@ PKAtomObject *pk_atom_object(Pocket lisp, PKAtomSymbol *type, void *user_data, P
     PKAtomObject *result = (PKAtomObject *)pk_atom_alloc(lisp);
     
     result->header.type = PK_ATOMTY_OBJECT;
-    result->reference = PK_FALSE;
+    result->type = PK_OBJECTTY_USER_DATA;
     result->as.type = type;
-    result->user_data = user_data;
+    result->data.ptr = user_data;
     result->gc = gc;
+    result->props = PK_HASHMAP_EMPTY;
+    
+    return result;
+}
+
+PKAtomObject *pk_atom_object_light_user_data(Pocket lisp, PKAtomSymbol *type, pk_u64 light_data) {
+    PKAtomObject *result = (PKAtomObject *)pk_atom_alloc(lisp);
+    
+    result->header.type = PK_ATOMTY_OBJECT;
+    result->type = PK_OBJECTTY_LIGHT_USER_DATA;
+    result->as.type = type;
+    result->data.light = light_data;
+    result->gc = NULL;
     result->props = PK_HASHMAP_EMPTY;
     
     return result;
@@ -17,9 +30,9 @@ PKAtomObject *pk_atom_object_reference(Pocket lisp, PKAtomObject *original) {
     PKAtomObject *result = (PKAtomObject *)pk_atom_alloc(lisp);
     
     result->header.type = PK_ATOMTY_OBJECT;
-    result->reference = PK_TRUE;
+    result->type = PK_OBJECTTY_REFERENCE;
     result->as.reference = original;
-    result->user_data = NULL;
+    result->data.ptr = NULL;
     result->gc = NULL;
     result->props = PK_HASHMAP_EMPTY;
     
@@ -27,7 +40,7 @@ PKAtomObject *pk_atom_object_reference(Pocket lisp, PKAtomObject *original) {
 }
 
 PKAtomObject *pk_atom_object_deref(PKAtomObject *object) {
-    if (object->reference == PK_TRUE) {
+    if (object->type == PK_OBJECTTY_REFERENCE) {
         return object->as.reference;
     } else {
         return object;
@@ -58,10 +71,24 @@ void *pk_atom_object_data(Pocket lisp, PKAtomObject *object, PKAtom *typecheck) 
             pk_errors(lisp, pk_str("object typecheck failed"));
         }
     }
-    if (deref->user_data == NULL) {
+    if ((deref->type != PK_OBJECTTY_USER_DATA) || (deref->data.ptr == NULL)) {
         pk_errors(lisp, pk_str("object has no userdata"));
     }
-    return deref->user_data;
+    return deref->data.ptr;
+}
+
+pk_u64 pk_atom_object_light_data(Pocket lisp, PKAtomObject *object, PKAtom *typecheck) {
+    PKAtomObject *deref = pk_atom_object_deref(object);
+    if (!pk_atom_is_nil(typecheck)) {
+        PKAtomSymbol *type = pk_atom_assert_symbol(lisp, typecheck);
+        if (type != deref->as.type) {
+            pk_errors(lisp, pk_str("object typecheck failed"));
+        }
+    }
+    if (deref->type != PK_OBJECTTY_LIGHT_USER_DATA) {
+        pk_errors(lisp, pk_str("object is not a light user data object"));
+    }
+    return deref->data.light;
 }
 
 PKAtom *pk_atom_object_put(Pocket lisp, PKAtomObject *object, PKAtom *key, PKAtom *value) {

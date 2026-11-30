@@ -139,6 +139,8 @@ PK_API void pk_push_function(Pocket lisp, void *user_closure, PKFun fun, PKFunAr
 PK_API void pk_push_macro(Pocket lisp, void *user_closure, PKFun fun, PKFunArgs *args);
 PK_API void pk_push_array(Pocket lisp);
 PK_API void pk_push_blob(Pocket lisp, PKBlob bytes);
+PK_API void pk_push_object(Pocket lisp, void *object_data, PKGCFun gc, int type, int properties);
+PK_API void pk_push_light_user_data(Pocket lisp, pk_u64 light_data, int type, int properties);
 
 PK_API void pk_destroy(Pocket lisp, int atom);
 
@@ -220,8 +222,8 @@ PK_API void pk_type_check2(Pocket lisp, int stack_pointer, PK_TYPE a, PK_TYPE b)
 PK_API void pk_type_check3(Pocket lisp, int stack_pointer, PK_TYPE a, PK_TYPE b, PK_TYPE c);
 PK_API void pk_type_check4(Pocket lisp, int stack_pointer, PK_TYPE a, PK_TYPE b, PK_TYPE c, PK_TYPE d);
 
-PK_API void pk_object(Pocket lisp, void *object_data, PKGCFun gc, int type, int properties);
 PK_API void *pk_object_data(Pocket lisp, int object, int type);
+PK_API pk_u64 pk_object_light_data(Pocket lisp, int object, int type);
 PK_API void pk_object_type(Pocket lisp, int object);
 
 PK_API void pk_properties(Pocket lisp, int stack_pointer);

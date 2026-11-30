@@ -34,9 +34,9 @@ void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
         }
         case PK_ATOMTY_OBJECT: {
             PKAtomObject *object = (PKAtomObject *)atom;
-            if (object->gc != NULL) {
-                (object->gc)(object->user_data);
-                object->user_data = NULL;
+            if ((object->type == PK_OBJECTTY_USER_DATA) && (object->gc != NULL)) {
+                (object->gc)(object->data.ptr);
+                object->data.ptr = NULL;
             }
             pk_hashmap_deinit(lisp, &object->props);
             break;

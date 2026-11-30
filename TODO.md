@@ -2,8 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] Create CMake Build
-
 - [ ] Light User Data
   - u64 data for object.
   - id object types.

@@ -104,12 +104,27 @@ PKAtom *pk_atom_clone_recursive(Pocket lisp, PKAtom *atom) {
         case PK_ATOMTY_OBJECT: {
             PKAtomObject *original = (PKAtomObject *)atom;
             PKAtomObject *result = NULL;
-            if (original->reference == PK_TRUE) {
-                result = pk_atom_object_reference(lisp, original->as.reference);
-            } else if (original->user_data != NULL) {
-                result = pk_atom_object_reference(lisp, original);
-            } else {
-                result = pk_atom_object(lisp, original->as.type, NULL, NULL);
+            switch (original->type) {
+                case PK_OBJECTTY_REFERENCE: {
+                    result = pk_atom_object_reference(lisp, original->as.reference);
+                    break;
+                }
+                case PK_OBJECTTY_USER_DATA: {
+                    if (original->data.ptr != NULL) {
+                        result = pk_atom_object_reference(lisp, original);
+                    } else {
+                        result = pk_atom_object(lisp, original->as.type, NULL, NULL);
+                    }
+                    break;
+                }
+                case PK_OBJECTTY_LIGHT_USER_DATA: {
+                    result = pk_atom_object_reference(lisp, original);
+                    break;
+                }
+                default: {
+                    pk_errors(lisp, pk_str("malformed object data"));
+                    break;
+                }
             }
             pk_hashmap_insert(lisp, &lisp->cloner, atom, (PKAtom *)result, PK_HASHMAP_INSERT_NORMAL);
             PKHashmap *props = &original->props;

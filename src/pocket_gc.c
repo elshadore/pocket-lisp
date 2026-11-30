@@ -98,7 +98,7 @@ void pk_gc_mark(Pocket lisp, PKAtom *atom) {
         }
         case PK_ATOMTY_OBJECT: {
             PKAtomObject *object = (PKAtomObject *)atom;
-            if (object->reference == PK_TRUE) {
+            if (object->type == PK_OBJECTTY_REFERENCE) {
                 pk_gc_mark(lisp, (PKAtom *)object->as.reference);
             } else {
                 pk_gc_mark(lisp, (PKAtom *)object->as.type);
