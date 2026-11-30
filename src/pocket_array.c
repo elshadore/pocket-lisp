@@ -60,6 +60,31 @@ size_t pk_atom_array_length(Pocket lisp, PKAtomArray *array) {
     return array->atoms.count;
 }
 
+PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, size_t to) {
+    PKSliceOrient orient = pk_slice_orient(array->atoms.count, from, to);
+    if (orient.out_of_bounds) {
+        pk_errorf(lisp, "slice indexing out of bounds, from: %zu, to: %zu, length: %zu", from, to, array->atoms.count);
+        return pk_atom_array(lisp, PK_ATOMS_EMPTY);
+    }
+    if (orient.from == orient.to) {
+        return pk_atom_array(lisp, PK_ATOMS_EMPTY);
+    }
+    if (orient.reverse) {
+        PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
+        pk_stack_push(lisp, (PKAtom *)result);
+        for (size_t i = orient.to; i > orient.from; --i) {
+            pk_atom_array_append(lisp, result, array->atoms.e[i - 1]);
+        }
+        pk_stack_pop(lisp);
+        return result;
+    }
+    PKAtoms sub = {
+        .e = array->atoms.e + orient.from,
+        .length = orient.to - orient.from,
+    };
+    return pk_atom_array(lisp, sub);
+}
+
 bool pk_atom_is_array(PKAtom *atom) {
     return atom->header.type == PK_ATOMTY_ARRAY;
 }

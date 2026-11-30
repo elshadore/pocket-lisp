@@ -796,6 +796,7 @@ void pk_atom_array_append_many(Pocket lisp, PKAtomArray *array, PKAtoms atoms);
 PKAtom *pk_atom_array_el(Pocket lisp, PKAtomArray *array, size_t index);
 bool pk_atom_array_is_element(Pocket lisp, PKAtomArray *array, PKAtom *element);
 size_t pk_atom_array_length(Pocket lisp, PKAtomArray *array);
+PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, size_t to);
 PKAtom *pk_atom_array_to_list(Pocket lisp, PKAtomArray *array);
 
 PKAtom *pk_env_set(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value);
