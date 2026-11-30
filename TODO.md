@@ -8,7 +8,7 @@ The todo list for POCKET LISP
   
 - [ ] Environment Letting (with Objects)
   - `(let-environment (var-object fun-object) ...)`
-
+  
 - [ ] `unwind-protect`
 
 - [ ] keyword arguments
@@ -24,6 +24,10 @@ The todo list for POCKET LISP
 - [ ] Lock Special Form Symbols
   - Cannot Set the Function
   - Object on Function &<Object:Special-Form-Marker::(:doc "This is quote o algo.")>
+  
+- [ ] Light User Data
+  - u64 data for object.
+  - id object types.
 
 - [ ] Create CMake Build
 
@@ -37,6 +41,8 @@ The todo list for POCKET LISP
   - gc enabled
   - pretty printing
   
+- [ ] `let-if` `let-when`
+
 - [ ] Logic Operations
   - nand
   - nor
@@ -53,6 +59,7 @@ The todo list for POCKET LISP
   - first
   - second
   - third
+  - last
   - rest
   
 - [ ] array-map, array-filter
@@ -74,10 +81,12 @@ The todo list for POCKET LISP
   - `(split "foo  foo   foo " " ") -> "foo" "" "foo" "" "" "foo" ""`
   - `(split "foo  foo   foo " " " true) -> "foo" "foo" "foo"`
   
-- [ ] String Slices
-  - atom type
-- [ ] Blob Slices
-  - atom type
+- [ ] Slice Types
+  we will need to update a lot of the codebase that uses string->str, or blob->bytes
+  - [ ] String Slices
+    - atom type
+  - [ ] Blob Slices
+    - atom type
 
 - [ ] Small, Big, Symbol, Pools
   
@@ -116,6 +125,7 @@ The todo list for POCKET LISP
 - [ ] Immutable Vector Update
   - Move from cons cells to immutable vectors.
 - [ ] Interpretter Objects
+- [ ] Stream Objects
 - [ ] STD Filesystem API
   - Files
     - read / write
