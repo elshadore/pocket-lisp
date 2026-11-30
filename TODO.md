@@ -2,9 +2,12 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] Light User Data
-  - u64 data for object.
-  - id object types.
+- [ ] `pk_push_object`
+  implement property adding on or whatever
+  - put-plist
+  - put-alist
+  - properties->alist
+  - clear-properties
 
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
@@ -65,6 +68,8 @@ The todo list for POCKET LISP
    - review `mlua` rust package
    
 ## V2
+- [ ] better wrap function
+
 - [ ] `let-if` `let-when`
 
 - [ ] Testing Suite
