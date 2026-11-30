@@ -124,17 +124,17 @@ PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, size_t from, size_t to) {
     }
 }
     
-PKAtom *pk_generic_split(Pocket lisp, PKAtom *atom, PKAtom *pattern) {
+PKAtom *pk_generic_split(Pocket lisp, PKAtom *atom, PKAtom *pattern, bool trim) {
     switch (atom->header.type) {
         case PK_ATOMTY_NIL:
         case PK_ATOMTY_CONS: {
-            return pk_atom_list_split(lisp, atom, pattern);
+            return pk_atom_list_split(lisp, atom, pattern, trim);
         }
         case PK_ATOMTY_STRING: {
-            return pk_atom_string_split(lisp, pk_atom_assert_string(lisp, atom), pk_atom_assert_string(lisp, pattern));
+            return pk_atom_string_split(lisp, pk_atom_assert_string(lisp, atom), pk_atom_assert_string(lisp, pattern), trim);
         }
         case PK_ATOMTY_BLOB: {
-            return pk_atom_blob_split(lisp, (PKAtomBlob *)atom, pattern);
+            return pk_atom_blob_split(lisp, (PKAtomBlob *)atom, pattern, trim);
         }
         default: {
             pk_error_type4(lisp, atom, PK_TYPE_NIL, PK_TYPE_CONS, PK_TYPE_STRING, PK_TYPE_BLOB);

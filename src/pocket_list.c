@@ -426,14 +426,14 @@ bool pk_atom_list_is_element(Pocket lisp, PKAtom *list, PKAtom *key) {
     return false;
 }
 
-PKAtom *pk_atom_list_split(Pocket lisp, PKAtom *list, PKAtom *pattern) {
+PKAtom *pk_atom_list_split(Pocket lisp, PKAtom *list, PKAtom *pattern, bool trim) {
     PKAccum acc = pk_accum_new(lisp);
     PKAccum chunk = pk_accum_new(lisp);
     PKAtom *iter = list;
 
     while (pk_atom_is_cons(iter)) {
         if (pk_atom_eq(lisp, iter->cons.car, pattern)) {
-            if (!pk_atom_is_nil(chunk.head)) {
+            if (!trim || !pk_atom_is_nil(chunk.head)) {
                 pk_accum_push(&acc, chunk.head);
                 chunk = pk_accum_new(lisp);
             }
@@ -443,7 +443,7 @@ PKAtom *pk_atom_list_split(Pocket lisp, PKAtom *list, PKAtom *pattern) {
         iter = iter->cons.cdr;
     }
 
-    if (!pk_atom_is_nil(chunk.head)) {
+    if (!trim || !pk_atom_is_nil(chunk.head)) {
         pk_accum_push(&acc, chunk.head);
     }
 

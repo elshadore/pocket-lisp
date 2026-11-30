@@ -95,7 +95,7 @@ PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, size_t fro
     }
 }
 
-PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pattern) {
+PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pattern, bool trim) {
     PKStr source = string->str;
     PKStr sep = pattern->str;
     if (sep.length == 0) {
@@ -112,7 +112,7 @@ PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pa
             .length = sep.length,
         };
         if (pk_str_eq(window, sep)) {
-            if (i > start) {
+            if (!trim || i > start) {
                 pk_accum_push(&acc, (PKAtom *)pk_atom_string_slice(lisp, string, start, i));
             }
             i += sep.length;
@@ -122,7 +122,7 @@ PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pa
         }
     }
 
-    if (start < source.length) {
+    if (!trim || start < source.length) {
         pk_accum_push(&acc, (PKAtom *)pk_atom_string_slice(lisp, string, start, source.length));
     }
 

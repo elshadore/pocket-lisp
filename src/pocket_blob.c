@@ -115,7 +115,7 @@ PKBlob pk_blob_from_empty_if_nil(Pocket lisp, PKAtom *atom) {
     }
 }
 
-PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern) {
+PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern, bool trim) {
     PKBlob source = blob->bytes;
     PKBlob sep = pk_blob_from(lisp, pattern);
     
@@ -133,7 +133,7 @@ PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern) {
             .length = sep.length,
         };
         if (pk_blob_eq(window, sep)) {
-            if (i > start) {
+            if (!trim || i > start) {
                 pk_accum_push(&acc, (PKAtom *)pk_atom_blob_slice(lisp, blob, start, i));
             }
             i += sep.length;
@@ -143,7 +143,7 @@ PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern) {
         }
     }
 
-    if (start < source.length) {
+    if (!trim || start < source.length) {
         pk_accum_push(&acc, (PKAtom *)pk_atom_blob_slice(lisp, blob, start, source.length));
     }
 
