@@ -234,3 +234,27 @@
         (if (= mode 'bytes)
             (file-read-bytes file)
             (error $"invalid file read mode: {mode}, expected: string, or bytes"))))
+
+(defun first (seq)
+   (el seq 0))
+   
+(defun second (seq)
+   (el seq 1))
+   
+(defun third (seq)
+   (el seq 2))
+
+(defun rest (seq)
+   (if (list? seq)
+       (cdr seq)
+       (progn
+           (var length (length seq)))
+           (if (= length 0)
+               nil
+               (slice seq 1 length))))
+
+(defun last (seq)
+   (var length (length seq))
+   (when (= length 0)
+       (error "sequence is empty"))
+   (el seq (- length 1)))

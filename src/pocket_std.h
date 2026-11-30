@@ -237,6 +237,30 @@
  "        (file-read-string file)\n" \
  "        (if (= mode 'bytes)\n" \
  "            (file-read-bytes file)\n" \
- "            (error $\"invalid file read mode: {mode}, expected: string, or bytes\"))))\n"
+ "            (error $\"invalid file read mode: {mode}, expected: string, or bytes\"))))\n" \
+ "\n" \
+ "(defun first (seq)\n" \
+ "   (el seq 0))\n" \
+ "   \n" \
+ "(defun second (seq)\n" \
+ "   (el seq 1))\n" \
+ "   \n" \
+ "(defun third (seq)\n" \
+ "   (el seq 2))\n" \
+ "\n" \
+ "(defun rest (seq)\n" \
+ "   (if (list? seq)\n" \
+ "       (cdr seq)\n" \
+ "       (progn\n" \
+ "           (var length (length seq)))\n" \
+ "           (if (= length 0)\n" \
+ "               nil\n" \
+ "               (slice seq 1 length))))\n" \
+ "\n" \
+ "(defun last (seq)\n" \
+ "   (var length (length seq))\n" \
+ "   (when (= length 0)\n" \
+ "       (error \"sequence is empty\"))\n" \
+ "   (el seq (- length 1)))\n"
 
 #endif // POCKET_STD_H

@@ -2,22 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] Slice Types
-  we will need to update a lot of the codebase that uses string->str, or blob->bytes
-  - [ ] String Slices
-    - atom type
-  - [ ] Blob Slices
-    - atom type
-    
-- [ ] Generic Slice Functions
-  list, array, string, blob
-  - slice
-  - first
-  - second
-  - third
-  - last
-  - rest
-  
 - [ ] array-map, array-filter
   - seq-map, seq-filter, seq-reduce
   
