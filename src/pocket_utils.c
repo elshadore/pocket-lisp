@@ -108,6 +108,17 @@ pk_u8 pk_blob_to_byte(Pocket lisp, PKBlob blob) {
     return blob.e[0];
 }
 
+pk_u16 pk_bytes_read_u16(pk_u8 *bytes, size_t i) {
+    return (pk_u32)bytes[i] | ((pk_u32)bytes[i + 1] << 8);
+}
+
+pk_u32 pk_bytes_read_u32(pk_u8 *bytes, size_t i) {
+    return (pk_u32)bytes[i]
+        | ((pk_u32)bytes[i + 1] << 8)
+        | ((pk_u32)bytes[i + 2] << 16)
+        | ((pk_u32)bytes[i + 3] << 24);
+}
+
 void pk_blob_reverse_mut(PKBlob blob) {
     if (blob.length <= 1) return;
     

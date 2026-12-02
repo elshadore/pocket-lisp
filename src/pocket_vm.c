@@ -22,7 +22,40 @@ void pk_vm_inc(Pocket lisp, PKVM *vm) {
     vm->op = vm->lfun->lfun.bc.e[vm->curr];
 }
 
-void pk_vm_jmp(Pocket lisp, PKVM *vm, pk_u8 jmp) {
+size_t pk_vm_read_u16(Pocket lisp, PKVM *vm) {
+    if (vm->curr + 2 >= vm->lfun->lfun.bc.length) {
+        pk_errors(lisp, pk_str("vm out of bounds"));
+        return 0;
+    }
+    size_t v = pk_bytes_read_u16(vm->lfun->lfun.bc.e, vm->curr + 1);
+    vm->curr += 2;
+    vm->op = vm->lfun->lfun.bc.e[vm->curr];
+    return v;
+}
+
+size_t pk_vm_read_u32(Pocket lisp, PKVM *vm) {
+    if (vm->curr + 4 >= vm->lfun->lfun.bc.length) {
+        pk_errors(lisp, pk_str("vm out of bounds"));
+        return 0;
+    }
+    size_t v = pk_bytes_read_u32(vm->lfun->lfun.bc.e, vm->curr + 1);
+    vm->curr += 4;
+    vm->op = vm->lfun->lfun.bc.e[vm->curr];
+    return v;
+}
+
+size_t pk_vm_read_operand(Pocket lisp, PKVM *vm, size_t width) {
+    if (width == 1) {
+        pk_vm_inc(lisp, vm);
+        return (size_t)pk_vat(vm);
+    } else if (width == 2) {
+        return pk_vm_read_u16(lisp, vm);
+    } else {
+        return pk_vm_read_u32(lisp, vm);
+    }
+}
+
+void pk_vm_jmp(Pocket lisp, PKVM *vm, size_t jmp) {
     vm->curr += jmp;
     if (vm->curr >= vm->lfun->lfun.bc.length) {
         vm->op = PK_OP_ILLEGAL;
@@ -31,7 +64,7 @@ void pk_vm_jmp(Pocket lisp, PKVM *vm, pk_u8 jmp) {
     vm->op = vm->lfun->lfun.bc.e[vm->curr];
 }
 
-void pk_vm_jmp_back(Pocket lisp, PKVM *vm, pk_u8 jmp) {
+void pk_vm_jmp_back(Pocket lisp, PKVM *vm, size_t jmp) {
     if (jmp > vm->curr) {
         vm->op = PK_OP_ILLEGAL;
         pk_errors(lisp, pk_str("vm out of bounds"));
@@ -41,7 +74,7 @@ void pk_vm_jmp_back(Pocket lisp, PKVM *vm, pk_u8 jmp) {
     vm->op = vm->lfun->lfun.bc.e[vm->curr];
 }
 
-PKAtom *pk_vm_get_atom(Pocket lisp, PKVM *vm, pk_u8 byte) {
+PKAtom *pk_vm_get_atom(Pocket lisp, PKVM *vm, size_t byte) {
     if (byte >= vm->lfun->lfun.atoms.length) {
         pk_errors(lisp, pk_str("bad atom index"));
         return &PK_ATOM_NIL;
@@ -49,11 +82,10 @@ PKAtom *pk_vm_get_atom(Pocket lisp, PKVM *vm, pk_u8 byte) {
     return vm->lfun->lfun.atoms.e[byte];
 }
 
-void pk_vm_op_let(Pocket lisp, PKVM *vm, PK_ENV env) {
-    pk_vm_inc(lisp, vm);
+void pk_vm_op_let(Pocket lisp, PKVM *vm, PK_ENV env, size_t width) {
+    size_t offset = pk_vm_read_operand(lisp, vm, width) + 1;
     
     PKAtoms slice = pk_stack_slice(lisp);
-    size_t offset = (size_t)pk_vat(vm) + 1;
     if (offset >= slice.length) {
         pk_errors(lisp, pk_str("stack let underflow"));
         return;
@@ -68,12 +100,10 @@ void pk_vm_op_let(Pocket lisp, PKVM *vm, PK_ENV env) {
     pk_vm_inc(lisp, vm);
 }
 
-void pk_vm_op_get(Pocket lisp, PKVM *vm, PK_ENV env) {
-    pk_vm_inc(lisp, vm);
-
-    PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, pk_vm_get_atom(lisp, vm, pk_vat(vm)));
+void pk_vm_op_get(Pocket lisp, PKVM *vm, PK_ENV env, size_t width) {
+    size_t idx = pk_vm_read_operand(lisp, vm, width);
+    PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, pk_vm_get_atom(lisp, vm, idx));
     pk_stack_push(lisp, pk_env_fetch(lisp, env, symbol));
-
     pk_vm_inc(lisp, vm);
 }
 
@@ -100,10 +130,12 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_LOAD: {
-            pk_vm_inc(lisp, vm);
-            // So we cannot mutate the data stored in the bytecode.
-            PKAtom *new = pk_atom_clone(lisp, pk_vm_get_atom(lisp, vm, pk_vat(vm)));
+        case PK_OP_LOAD:
+        case PK_OP_LOAD_U8:
+        case PK_OP_LOAD_U16:
+        case PK_OP_LOAD_U32: {
+            size_t idx = pk_vm_read_operand(lisp, vm, pk_opcode_operand_size(vm->op));
+            PKAtom *new = pk_atom_clone(lisp, pk_vm_get_atom(lisp, vm, idx));
             pk_stack_push(lisp, new);
             pk_vm_inc(lisp, vm);
             return;
@@ -118,15 +150,19 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_LOAD_NUMBER: {
+        case PK_OP_LOAD_NUMBER:
+        case PK_OP_LOAD_NUMBER_U8: {
             pk_vm_inc(lisp, vm);
             pk_stack_push(lisp, (PKAtom *)pk_atom_byte(lisp, pk_vat(vm)));
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_CALL: {
-            pk_vm_inc(lisp, vm);
-            (void)pk_funcall(lisp, PK_CALL_FUN, pk_vat(vm));
+        case PK_OP_CALL:
+        case PK_OP_CALL_U8:
+        case PK_OP_CALL_U16:
+        case PK_OP_CALL_U32: {
+            size_t nargs = pk_vm_read_operand(lisp, vm, pk_opcode_operand_size(vm->op));
+            (void)pk_funcall(lisp, PK_CALL_FUN, nargs);
             pk_vm_inc(lisp, vm);
             return;
         }
@@ -150,50 +186,78 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_JMP_UNLESS: {
-            pk_vm_inc(lisp, vm);
+        case PK_OP_JMP_UNLESS:
+        case PK_OP_JMP_UNLESS_U8:
+        case PK_OP_JMP_UNLESS_U16:
+        case PK_OP_JMP_UNLESS_U32: {
+            size_t width = pk_opcode_operand_size(vm->op);
+            size_t jmp = pk_vm_read_operand(lisp, vm, width);
             PKAtom *atom = pk_stack_head(lisp);
             if (pk_atom_is_nil(atom)) {
-                pk_vm_jmp(lisp, vm, pk_vat(vm));
+                pk_vm_jmp(lisp, vm, jmp - (width - 1));
             } else {
                 pk_vm_inc(lisp, vm);
             }
             return;
         }
-        case PK_OP_JMP_WHEN: {
-            pk_vm_inc(lisp, vm);
+        case PK_OP_JMP_WHEN:
+        case PK_OP_JMP_WHEN_U8:
+        case PK_OP_JMP_WHEN_U16:
+        case PK_OP_JMP_WHEN_U32: {
+            size_t width = pk_opcode_operand_size(vm->op);
+            size_t jmp = pk_vm_read_operand(lisp, vm, width);
             PKAtom *atom = pk_stack_head(lisp);
             if (!pk_atom_is_nil(atom)) {
-                pk_vm_jmp(lisp, vm, pk_vat(vm));
+                pk_vm_jmp(lisp, vm, jmp - (width - 1));
             } else {
                 pk_vm_inc(lisp, vm);
             }
             return;
         }
-        case PK_OP_JMP: {
-            pk_vm_inc(lisp, vm);
-            pk_vm_jmp(lisp, vm, pk_vat(vm));
+        case PK_OP_JMP:
+        case PK_OP_JMP_U8:
+        case PK_OP_JMP_U16:
+        case PK_OP_JMP_U32: {
+            size_t width = pk_opcode_operand_size(vm->op);
+            size_t jmp = pk_vm_read_operand(lisp, vm, width);
+            pk_vm_jmp(lisp, vm, jmp - (width - 1));
             return;
         }
-        case PK_OP_JMP_BACK: {
-            pk_vm_inc(lisp, vm);
-            pk_vm_jmp_back(lisp, vm, pk_vat(vm));
+        case PK_OP_JMP_BACK:
+        case PK_OP_JMP_BACK_U8:
+        case PK_OP_JMP_BACK_U16:
+        case PK_OP_JMP_BACK_U32: {
+            size_t width = pk_opcode_operand_size(vm->op);
+            size_t jmp = pk_vm_read_operand(lisp, vm, width);
+            pk_vm_jmp_back(lisp, vm, jmp + (width - 1));
             return;
         }
-        case PK_OP_LET: {
-            pk_vm_op_let(lisp, vm, PK_ENV_VAR);
+        case PK_OP_LET:
+        case PK_OP_LET_U8:
+        case PK_OP_LET_U16:
+        case PK_OP_LET_U32: {
+            pk_vm_op_let(lisp, vm, PK_ENV_VAR, pk_opcode_operand_size(vm->op));
             return;
         }
-        case PK_OP_FLET: {
-            pk_vm_op_let(lisp, vm, PK_ENV_FUN);
+        case PK_OP_FLET:
+        case PK_OP_FLET_U8:
+        case PK_OP_FLET_U16:
+        case PK_OP_FLET_U32: {
+            pk_vm_op_let(lisp, vm, PK_ENV_FUN, pk_opcode_operand_size(vm->op));
             return;
         }
-        case PK_OP_FETCH: {
-            pk_vm_op_get(lisp, vm, PK_ENV_VAR);
+        case PK_OP_FETCH:
+        case PK_OP_FETCH_U8:
+        case PK_OP_FETCH_U16:
+        case PK_OP_FETCH_U32: {
+            pk_vm_op_get(lisp, vm, PK_ENV_VAR, pk_opcode_operand_size(vm->op));
             return;
         }
-        case PK_OP_FFETCH: {
-            pk_vm_op_get(lisp, vm, PK_ENV_FUN);
+        case PK_OP_FFETCH:
+        case PK_OP_FFETCH_U8:
+        case PK_OP_FFETCH_U16:
+        case PK_OP_FFETCH_U32: {
+            pk_vm_op_get(lisp, vm, PK_ENV_FUN, pk_opcode_operand_size(vm->op));
             return;
         }
         case PK_OP_SET_VAR: {
@@ -204,33 +268,48 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_op_set(lisp, vm, PK_ENV_FUN);
             return;
         }
-        case PK_OP_MAKE_LIST: {
-            pk_vm_inc(lisp, vm);
-            pk_stack_op_list(lisp, pk_vat(vm));
-            pk_vm_inc(lisp, vm);
-            return;
-        }
-        case PK_OP_MAKE_LIST_PACKED: {
-            pk_vm_inc(lisp, vm);
-            pk_stack_op_list_packed(lisp, pk_vat(vm));
+        case PK_OP_MAKE_LIST:
+        case PK_OP_MAKE_LIST_U8:
+        case PK_OP_MAKE_LIST_U16:
+        case PK_OP_MAKE_LIST_U32: {
+            size_t n = pk_vm_read_operand(lisp, vm, pk_opcode_operand_size(vm->op));
+            pk_stack_op_list(lisp, n);
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_MERGE_LISTS: {
-            pk_vm_inc(lisp, vm);
-            pk_stack_op_list_merge(lisp, pk_vat(vm));
-            pk_vm_inc(lisp, vm);
-            return;
-        }
-        case PK_OP_STRCAT: {
-            pk_vm_inc(lisp, vm);
-            pk_stack_op_strcat(lisp, pk_vat(vm));
+        case PK_OP_MAKE_LIST_PACKED:
+        case PK_OP_MAKE_LIST_PACKED_U8:
+        case PK_OP_MAKE_LIST_PACKED_U16:
+        case PK_OP_MAKE_LIST_PACKED_U32: {
+            size_t n = pk_vm_read_operand(lisp, vm, pk_opcode_operand_size(vm->op));
+            pk_stack_op_list_packed(lisp, n);
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_DUPE: {
+        case PK_OP_MERGE_LISTS:
+        case PK_OP_MERGE_LISTS_U8:
+        case PK_OP_MERGE_LISTS_U16:
+        case PK_OP_MERGE_LISTS_U32: {
+            size_t n = pk_vm_read_operand(lisp, vm, pk_opcode_operand_size(vm->op));
+            pk_stack_op_list_merge(lisp, n);
             pk_vm_inc(lisp, vm);
-            pk_stack_op_dupe(lisp, pk_vat(vm));
+            return;
+        }
+        case PK_OP_STRCAT:
+        case PK_OP_STRCAT_U8:
+        case PK_OP_STRCAT_U16:
+        case PK_OP_STRCAT_U32: {
+            size_t n = pk_vm_read_operand(lisp, vm, pk_opcode_operand_size(vm->op));
+            pk_stack_op_strcat(lisp, n);
+            pk_vm_inc(lisp, vm);
+            return;
+        }
+        case PK_OP_DUPE:
+        case PK_OP_DUPE_U8:
+        case PK_OP_DUPE_U16:
+        case PK_OP_DUPE_U32: {
+            size_t n = pk_vm_read_operand(lisp, vm, pk_opcode_operand_size(vm->op));
+            pk_stack_op_dupe(lisp, n);
             pk_vm_inc(lisp, vm);
             return;
         }
@@ -274,9 +353,11 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_POPN: {
-            pk_vm_inc(lisp, vm);
-            size_t n = (size_t)pk_vat(vm);
+        case PK_OP_POPN:
+        case PK_OP_POPN_U8:
+        case PK_OP_POPN_U16:
+        case PK_OP_POPN_U32: {
+            size_t n = pk_vm_read_operand(lisp, vm, pk_opcode_operand_size(vm->op));
             pk_popn(lisp, n);
             pk_vm_inc(lisp, vm);
             return;

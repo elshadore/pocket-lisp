@@ -109,7 +109,7 @@ struct PKCompiler_ {
     PKBytes bc;
     PKArray atoms;
     PK_CALL type;
-    pk_u8 addr;
+    size_t addr;
     bool transferred;
     PKCompiler *next;
 };
@@ -354,9 +354,9 @@ typedef struct PKAtomCFun_ {
 typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_NORMAL = 0,
     PK_OPCODE_TY_LOAD,
-    PK_OPCODE_TY_LIT,
     PK_OPCODE_TY_LOAD_U16,
     PK_OPCODE_TY_LOAD_U32,
+    PK_OPCODE_TY_LIT,
     PK_OPCODE_TY_LIT_U16,
     PK_OPCODE_TY_LIT_U32
 } PK_OPCODE_TY;
@@ -1035,6 +1035,7 @@ size_t pk_writer_save(Pocket lisp);
 void pk_writer_restore(Pocket lisp, size_t save);
 void pk_writer_char(Pocket lisp, char c);
 void pk_writer_byte(Pocket lisp, pk_u8 byte);
+void pk_writer_u32(Pocket lisp, pk_u32 value);
 void pk_writer_bytes(Pocket lisp, PKBlob bytes);
 void pk_writer_cstr(Pocket lisp, const char *cstr);
 void pk_writer_string(Pocket lisp, PKStr string);
@@ -1085,6 +1086,9 @@ void pk_blob_free(Pocket lisp, PKBlob *blob);
 pk_u8 pk_blob_to_byte(Pocket lisp, PKBlob blob);
 void pk_blob_reverse_mut(PKBlob blob);
     
+pk_u16 pk_bytes_read_u16(pk_u8 *bytes, size_t i);
+pk_u32 pk_bytes_read_u32(pk_u8 *bytes, size_t i);
+
 PKAccum pk_accum_new(Pocket lisp);
 PKAccum pk_accum_new_with(Pocket lisp, PKAtom *init);
 void pk_accum_push(PKAccum *acc, PKAtom *atom);
@@ -1122,12 +1126,16 @@ size_t pk_hash_pointer(void *ptr);
 bool pk_float_is_whole(float floater, int *integer);
 
 void pk_cmp_push_byte(Pocket lisp, PKCompiler *c, pk_u8 byte);
+void pk_cmp_push_u16(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_u32(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_operand(Pocket lisp, PKCompiler *c, size_t value);
 void pk_cmp_push_any(Pocket lisp, PKCompiler *c, size_t value);
 void pk_cmp_push_atom(Pocket lisp, PKCompiler *c, PKAtom *atom);
 void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom);
 void pk_cmp_load_nil(Pocket lisp, PKCompiler *c);
 void pk_cmp_load_true(Pocket lisp, PKCompiler *c);
-void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, pk_u8 addr, pk_u8 byte);
+void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, size_t addr, pk_u8 byte);
+void pk_cmp_patch_u32(Pocket lisp, PKCompiler *c, size_t addr, size_t value);
 void pk_cmp_lookup(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PK_ENV env);
 void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env);
 void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_offset, PK_ENV env);
@@ -1158,6 +1166,7 @@ PKStr pk_ident_opcode(pk_u8 op);
 PKStr pk_ident_arity(pk_u8 arity);
 PKStr pk_ident_env(PK_ENV env);
 PK_OPCODE_TY pk_opcode_ty(pk_u8 op);
+size_t pk_opcode_operand_size(pk_u8 op);
     
 PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, size_t args);
 PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, size_t args, PKAtom *frame);

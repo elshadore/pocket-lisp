@@ -137,35 +137,36 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
         pk_writer_string(lisp, ident);
         
         PK_OPCODE_TY ty = pk_opcode_ty(byte);
-        
-        switch (ty) {
-            case PK_OPCODE_TY_LOAD: {
-                i++;
-                if (i >= lfun->bc.length) {
-                    pk_errorf(lisp, "pk_lfun_hexdump_: bytecode truncated, operand missing at offset %zu of %zu",
-                        i, lfun->bc.length);
+        size_t osz = pk_opcode_operand_size(byte);
+
+        if (osz > 0) {
+            if (i + osz >= lfun->bc.length) {
+                pk_errorf(lisp, "pk_lfun_hexdump_: bytecode truncated, operand missing at offset %zu of %zu",
+                    i, lfun->bc.length);
+                return &PK_ATOM_EMPTY_STRING;
+            }
+            size_t data = 0;
+            if (osz == 1) {
+                data = lfun->bc.e[i + 1];
+            } else if (osz == 2) {
+                data = pk_bytes_read_u16(lfun->bc.e, i + 1);
+            } else {
+                data = pk_bytes_read_u32(lfun->bc.e, i + 1);
+            }
+            i += osz;
+
+            if (ty == PK_OPCODE_TY_LOAD || ty == PK_OPCODE_TY_LOAD_U16 || ty == PK_OPCODE_TY_LOAD_U32) {
+                if (data >= lfun->atoms.length) {
+                    pk_errorf(lisp, "pk_lfun_hexdump_: bad atom index %zu", data);
                     return &PK_ATOM_EMPTY_STRING;
                 }
-                pk_u8 data = lfun->bc.e[i];
                 PKAtom *atom = lfun->atoms.e[data];
                 pk_writer_string(lisp, pk_str(" => "));
                 pk_writer_atom(lisp, atom);
-                break;
-            }
-            case PK_OPCODE_TY_LIT: {
-                i++;
-                if (i >= lfun->bc.length) {
-                    pk_errorf(lisp, "pk_lfun_hexdump_: bytecode truncated, operand missing at offset %zu of %zu",
-                        i, lfun->bc.length);
-                    return &PK_ATOM_EMPTY_STRING;
-                }
-                pk_u8 data = lfun->bc.e[i];
-                
+            } else {
                 pk_writer_string(lisp, pk_str(" => "));
-                pk_writer_fmt(lisp, "%u", data);
-                break;
+                pk_writer_fmt(lisp, "%zu", data);
             }
-            default: break;
         }
         pk_writer_newline(lisp);
     }

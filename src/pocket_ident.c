@@ -235,3 +235,19 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
         default: return PK_OPCODE_TY_NORMAL;
     }
 }
+
+size_t pk_opcode_operand_size(pk_u8 op) {
+    switch (pk_opcode_ty(op)) {
+        case PK_OPCODE_TY_LOAD:
+        case PK_OPCODE_TY_LIT:
+            return 1;
+        case PK_OPCODE_TY_LOAD_U16:
+        case PK_OPCODE_TY_LIT_U16:
+            return 2;
+        case PK_OPCODE_TY_LOAD_U32:
+        case PK_OPCODE_TY_LIT_U32:
+            return 4;
+        default:
+            return 0;
+    }
+}

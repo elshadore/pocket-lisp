@@ -13,46 +13,121 @@ PKCompiler pk_cmp_new(PK_CALL type) {
 
 #define pk_cmp_addr(c_) ((c_)->addr)
 
-void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, pk_u8 addr, pk_u8 byte) {
+void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, size_t addr, pk_u8 byte) {
     if (addr >= c->bc.count) {
         pk_errors(lisp, pk_str("bad byte address"));
     }
     c->bc.e[addr] = byte;
 }
 
-void pk_cmp_push_byte(Pocket lisp, PKCompiler *c, pk_u8 byte) {
-    if (c->bc.count >= UINT8_MAX) {
-        pk_errors(lisp, pk_str("bytecode too big"));
+void pk_cmp_patch_u32(Pocket lisp, PKCompiler *c, size_t addr, size_t value) {
+    if (addr + 4 > c->bc.count) {
+        pk_errors(lisp, pk_str("bad byte address"));
     }
+    if (value > UINT32_MAX) {
+        pk_errors(lisp, pk_str("cannot accept bytecode values greater than u32"));
+    }
+    pk_u32 v = (pk_u32)value;
+    c->bc.e[addr + 0] = (pk_u8)(v & 0xFF);
+    c->bc.e[addr + 1] = (pk_u8)((v >> 8) & 0xFF);
+    c->bc.e[addr + 2] = (pk_u8)((v >> 16) & 0xFF);
+    c->bc.e[addr + 3] = (pk_u8)((v >> 24) & 0xFF);
+}
 
-    c->addr = (pk_u8)c->bc.count;
-
+void pk_cmp_push_byte(Pocket lisp, PKCompiler *c, pk_u8 byte) {
+    c->addr = c->bc.count;
     pk_bytes_push(lisp, &c->bc, byte, 8);
 }
 
-void pk_cmp_push_any(Pocket lisp, PKCompiler *c, size_t value) {
-    if (value > UINT8_MAX) {
-        pk_errors(lisp, pk_str("address too big"));
+void pk_cmp_push_u16(Pocket lisp, PKCompiler *c, size_t value) {
+    if (value > UINT16_MAX) {
+        pk_errors(lisp, pk_str("u16 operand too big"));
     }
+    pk_u16 v = (pk_u16)value;
+    pk_cmp_push_byte(lisp, c, (pk_u8)(v & 0xFF));
+    pk_cmp_push_byte(lisp, c, (pk_u8)((v >> 8) & 0xFF));
+}
 
-    pk_cmp_push_byte(lisp, c, (pk_u8)value);
+void pk_cmp_push_u32(Pocket lisp, PKCompiler *c, size_t value) {
+    pk_u32 v = (pk_u32)value;
+    pk_cmp_push_byte(lisp, c, (pk_u8)(v & 0xFF));
+    pk_cmp_push_byte(lisp, c, (pk_u8)((v >> 8) & 0xFF));
+    pk_cmp_push_byte(lisp, c, (pk_u8)((v >> 16) & 0xFF));
+    pk_cmp_push_byte(lisp, c, (pk_u8)((v >> 24) & 0xFF));
+}
+
+void pk_cmp_push_operand(Pocket lisp, PKCompiler *c, size_t value) {
+    if (value <= UINT8_MAX) {
+        pk_cmp_push_byte(lisp, c, (pk_u8)value);
+    } else if (value <= UINT16_MAX) {
+        pk_cmp_push_u16(lisp, c, value);
+    } else if (value <= UINT32_MAX) {
+        pk_cmp_push_u32(lisp, c, value);
+    } else {
+        pk_errors(lisp, pk_str("cannot accept bytecode values greater than u32"));
+    }
+}
+
+void pk_cmp_push_any(Pocket lisp, PKCompiler *c, size_t value) {
+    pk_cmp_push_operand(lisp, c, value);
 }
 
 void pk_cmp_push_atom(Pocket lisp, PKCompiler *c, PKAtom *atom) {
-    if (c->atoms.count >= UINT8_MAX) {
-        pk_errors(lisp, pk_str("too many atoms"));
-    }
-
     for (size_t i = 0; i < c->atoms.count; ++i) {
         PKAtom *cmp = c->atoms.e[i];
         if (pk_atom_eq(lisp, atom, cmp)) {
-            c->addr = (pk_u8)i;
+            c->addr = i;
             return;
         }
     }
 
-    c->addr = (pk_u8)c->atoms.count;
+    c->addr = c->atoms.count;
     pk_array_push(lisp, &c->atoms, atom, 8);
+}
+
+pk_u8 pk_cmp_op_variant(pk_u8 base, size_t width) {
+    switch (base) {
+        case PK_OP_LOAD: return width == 1 ? PK_OP_LOAD : width == 2 ? PK_OP_LOAD_U16 : PK_OP_LOAD_U32;
+        case PK_OP_LOAD_NUMBER: return PK_OP_LOAD_NUMBER;
+        case PK_OP_FETCH: return width == 1 ? PK_OP_FETCH : width == 2 ? PK_OP_FETCH_U16 : PK_OP_FETCH_U32;
+        case PK_OP_FFETCH: return width == 1 ? PK_OP_FFETCH : width == 2 ? PK_OP_FFETCH_U16 : PK_OP_FFETCH_U32;
+        case PK_OP_CALL: return width == 1 ? PK_OP_CALL : width == 2 ? PK_OP_CALL_U16 : PK_OP_CALL_U32;
+        case PK_OP_JMP_UNLESS: return width == 1 ? PK_OP_JMP_UNLESS : width == 2 ? PK_OP_JMP_UNLESS_U16 : PK_OP_JMP_UNLESS_U32;
+        case PK_OP_JMP_WHEN: return width == 1 ? PK_OP_JMP_WHEN : width == 2 ? PK_OP_JMP_WHEN_U16 : PK_OP_JMP_WHEN_U32;
+        case PK_OP_JMP: return width == 1 ? PK_OP_JMP : width == 2 ? PK_OP_JMP_U16 : PK_OP_JMP_U32;
+        case PK_OP_JMP_BACK: return width == 1 ? PK_OP_JMP_BACK : width == 2 ? PK_OP_JMP_BACK_U16 : PK_OP_JMP_BACK_U32;
+        case PK_OP_LET: return width == 1 ? PK_OP_LET : width == 2 ? PK_OP_LET_U16 : PK_OP_LET_U32;
+        case PK_OP_FLET: return width == 1 ? PK_OP_FLET : width == 2 ? PK_OP_FLET_U16 : PK_OP_FLET_U32;
+        case PK_OP_MAKE_LIST: return width == 1 ? PK_OP_MAKE_LIST : width == 2 ? PK_OP_MAKE_LIST_U16 : PK_OP_MAKE_LIST_U32;
+        case PK_OP_MAKE_LIST_PACKED: return width == 1 ? PK_OP_MAKE_LIST_PACKED : width == 2 ? PK_OP_MAKE_LIST_PACKED_U16 : PK_OP_MAKE_LIST_PACKED_U32;
+        case PK_OP_MERGE_LISTS: return width == 1 ? PK_OP_MERGE_LISTS : width == 2 ? PK_OP_MERGE_LISTS_U16 : PK_OP_MERGE_LISTS_U32;
+        case PK_OP_STRCAT: return width == 1 ? PK_OP_STRCAT : width == 2 ? PK_OP_STRCAT_U16 : PK_OP_STRCAT_U32;
+        case PK_OP_DUPE: return width == 1 ? PK_OP_DUPE : width == 2 ? PK_OP_DUPE_U16 : PK_OP_DUPE_U32;
+        case PK_OP_POPN: return width == 1 ? PK_OP_POPN : width == 2 ? PK_OP_POPN_U16 : PK_OP_POPN_U32;
+        default: return base;
+    }
+}
+
+size_t pk_cmp_operand_width(size_t value) {
+    if (value <= UINT8_MAX) return 1;
+    if (value <= UINT16_MAX) return 2;
+    return 4;
+}
+
+void pk_cmp_emit(Pocket lisp, PKCompiler *c, pk_u8 base, size_t value) {
+    size_t width = pk_cmp_operand_width(value);
+    pk_u8 op = pk_cmp_op_variant(base, width);
+    if (base == PK_OP_LOAD_NUMBER && value > UINT8_MAX) {
+        pk_errors(lisp, pk_str("number literal too big for LOAD_NUMBER"));
+    }
+    pk_cmp_push_byte(lisp, c, op);
+    if (width == 1) {
+        pk_cmp_push_byte(lisp, c, (pk_u8)value);
+    } else if (width == 2) {
+        pk_cmp_push_u16(lisp, c, value);
+    } else {
+        pk_cmp_push_u32(lisp, c, value);
+    }
 }
 
 void pk_cmp_load_nil(Pocket lisp, PKCompiler *c) {
@@ -81,28 +156,24 @@ void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom) {
     }
 
     pk_cmp_push_atom(lisp, c, atom);
-    pk_u8 addr = pk_cmp_addr(c);
-
-    pk_cmp_push_byte(lisp, c, PK_OP_LOAD);
-    pk_cmp_push_byte(lisp, c, addr);
+    size_t addr = pk_cmp_addr(c);
+    pk_cmp_emit(lisp, c, PK_OP_LOAD, addr);
 }
 
 void pk_cmp_lookup(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PK_ENV env) {
     pk_cmp_push_atom(lisp, c, (PKAtom *)symbol);
-    pk_u8 addr = pk_cmp_addr(c);
+    size_t addr = pk_cmp_addr(c);
 
     switch (env) {
         case PK_ENV_VAR: {
-            pk_cmp_push_byte(lisp, c, PK_OP_FETCH);
+            pk_cmp_emit(lisp, c, PK_OP_FETCH, addr);
             break;
         }
         case PK_ENV_FUN: {
-            pk_cmp_push_byte(lisp, c, PK_OP_FFETCH);
+            pk_cmp_emit(lisp, c, PK_OP_FFETCH, addr);
             break;
         }
     }
-
-    pk_cmp_push_byte(lisp, c, addr);
 }
 
 void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env) {
@@ -113,16 +184,14 @@ void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env) {
 void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_offset, PK_ENV env) {
     pk_cmp_load(lisp, c, symbol);
     if (env == PK_ENV_VAR) {
-        pk_cmp_push_byte(lisp, c, PK_OP_LET);
+        pk_cmp_emit(lisp, c, PK_OP_LET, stack_offset);
     } else {
-        pk_cmp_push_byte(lisp, c, PK_OP_FLET);
+        pk_cmp_emit(lisp, c, PK_OP_FLET, stack_offset);
     }
-    pk_cmp_push_byte(lisp, c, stack_offset);
 }
 
 void pk_cmp_dupe(Pocket lisp, PKCompiler *c, size_t stack_offset) {
-    pk_cmp_push_byte(lisp, c, PK_OP_DUPE);
-    pk_cmp_push_any(lisp, c, stack_offset);
+    pk_cmp_emit(lisp, c, PK_OP_DUPE, stack_offset);
 }
 
 void pk_cmp_deinit(Pocket lisp, PKCompiler *c) {
@@ -150,8 +219,7 @@ void pk_compile_quasiquote_value(Pocket lisp, PKCompiler *c, PKAtom *value, PKAt
             (void)pk_atom_assert_nil(lisp, quoted->cdr);
             pk_cmp_load(lisp, c, (PKAtom *)lisp->cache.quote);
             pk_compile_quasiquote_value(lisp, c, quoted->car, spliced);
-            pk_cmp_push_byte(lisp, c, PK_OP_MAKE_LIST);
-            pk_cmp_push_byte(lisp, c, 2);
+            pk_cmp_emit(lisp, c, PK_OP_MAKE_LIST, 2);
             return;
         }
 
@@ -182,11 +250,10 @@ void pk_compile_quasiquote_value(Pocket lisp, PKCompiler *c, PKAtom *value, PKAt
 
 void pk_compile_qqlist(Pocket lisp, PKCompiler *c, PKQQ *qq) {
     if (qq->packed_cons) {
-        pk_cmp_push_byte(lisp, c, PK_OP_MAKE_LIST_PACKED);
+        pk_cmp_emit(lisp, c, PK_OP_MAKE_LIST_PACKED, qq->count);
     } else {
-        pk_cmp_push_byte(lisp, c, PK_OP_MAKE_LIST);
+        pk_cmp_emit(lisp, c, PK_OP_MAKE_LIST, qq->count);
     }
-    pk_cmp_push_any(lisp, c, qq->count);
 
     qq->packed_cons = false;
     qq->count = 0;
@@ -227,8 +294,7 @@ void pk_compile_quasiquote_list(Pocket lisp, PKCompiler *c, PKAtom *list) {
     }
 
     if (qq.spliced) {
-        pk_cmp_push_byte(lisp, c, PK_OP_MERGE_LISTS);
-        pk_cmp_push_any(lisp, c, qq.spliced_count + 1);
+        pk_cmp_emit(lisp, c, PK_OP_MERGE_LISTS, qq.spliced_count + 1);
     }
 }
 
@@ -259,8 +325,7 @@ void pk_compile_protect_evlist(Pocket lisp, PKCompiler *c, PKAtom *args) {
     while (pk_atom_is_cons(iter)) {
         PKAtom *lfun = pk_atom_compile(lisp, PK_CALL_FUN, iter->cons.car, PK_MODE_EXPRESSION);
         pk_cmp_load(lisp, c, lfun);
-        pk_cmp_push_byte(lisp, c, PK_OP_CALL);
-        pk_cmp_push_byte(lisp, c, 0);
+        pk_cmp_emit(lisp, c, PK_OP_CALL, 0);
         iter = iter->cons.cdr;
     }
 }
@@ -286,9 +351,10 @@ void pk_compile_jmp_rec(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op) {
         return;
     }
 
-    pk_cmp_push_byte(lisp, c, op);
-    pk_cmp_push_byte(lisp, c, 0);
-    pk_writer_byte(lisp, pk_cmp_addr(c));
+    pk_cmp_push_byte(lisp, c, pk_cmp_op_variant(op, 4));
+    size_t patch = c->bc.count;
+    pk_cmp_push_u32(lisp, c, 0);
+    pk_writer_u32(lisp, (pk_u32)patch);
 
     pk_compile_jmp_rec(lisp, c, args->cons.cdr, op);
 }
@@ -312,10 +378,11 @@ void pk_compile_jmp(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, pk_u8 em
     pk_compile_jmp_rec(lisp, c, args, op);
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
 
-    pk_u8 end = pk_cmp_addr(c);
+    size_t end = pk_cmp_addr(c);
     PKBlob patches = pk_writer_slice_from(lisp, mark);
-    for (size_t i = 0; i < patches.length; ++i) {
-        pk_cmp_patch_byte(lisp, c, patches.e[i], end - patches.e[i]);
+    for (size_t i = 0; i + 4 <= patches.length; i += 4) {
+        size_t patch = pk_bytes_read_u32(patches.e, i);
+        pk_cmp_patch_u32(lisp, c, patch, end - patch);
     }
 
     pk_writer_restore(lisp, mark);
@@ -380,18 +447,18 @@ void pk_compile_special_while(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_CLEAR);
 
-    pk_u8 start = pk_cmp_addr(c);
+    size_t start = pk_cmp_addr(c);
 
     pk_compile_value(lisp, c, predicate);
-    pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
-    pk_cmp_push_byte(lisp, c, 0);
-
-    pk_u8 patch = pk_cmp_addr(c);
+    pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS_U32);
+    size_t patch = c->bc.count;
+    pk_cmp_push_u32(lisp, c, 0);
 
     pk_compile_evlist(lisp, c, body);
-    pk_cmp_push_byte(lisp, c, PK_OP_JMP_BACK);
-    pk_cmp_push_byte(lisp, c, pk_cmp_addr(c) - start + 1);
-    pk_cmp_patch_byte(lisp, c, patch, pk_cmp_addr(c) + 1 - patch);
+    pk_cmp_push_byte(lisp, c, PK_OP_JMP_BACK_U32);
+    size_t back_operand = c->bc.count;
+    pk_cmp_push_u32(lisp, c, back_operand - start);
+    pk_cmp_patch_u32(lisp, c, patch, (back_operand + 4) - patch);
 
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
 }
@@ -408,23 +475,20 @@ void pk_compile_special_if(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_BEGIN);
     pk_compile_value(lisp, c, value);
 
-    pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
-    pk_cmp_push_byte(lisp, c, 0);
-    pk_u8 patch_1 = pk_cmp_addr(c);
+    pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS_U32);
+    size_t patch_1 = c->bc.count;
+    pk_cmp_push_u32(lisp, c, 0);
 
     pk_compile_value(lisp, c, clause_t);
-    pk_cmp_push_byte(lisp, c, PK_OP_JMP);
-    pk_cmp_push_byte(lisp, c, 0);
-    pk_u8 patch_2 = pk_cmp_addr(c);
+    pk_cmp_push_byte(lisp, c, PK_OP_JMP_U32);
+    size_t patch_2 = c->bc.count;
+    pk_cmp_push_u32(lisp, c, 0);
 
-    pk_u8 jump_to_f = patch_2 + 1 - patch_1;
+    pk_cmp_patch_u32(lisp, c, patch_1, (patch_2 + 4) - patch_1);
     pk_compile_value(lisp, c, clause_f);
-    pk_u8 jump_from_t = pk_cmp_addr(c) + 1 - patch_2;
+    pk_cmp_patch_u32(lisp, c, patch_2, c->bc.count - patch_2);
 
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
-
-    pk_cmp_patch_byte(lisp, c, patch_1, jump_to_f);
-    pk_cmp_patch_byte(lisp, c, patch_2, jump_from_t);
 }
 
 void pk_compile_special_quasiquote(Pocket lisp, PKCompiler *c, PKAtom *args) {
@@ -524,14 +588,9 @@ void pk_compile_expression(Pocket lisp, PKCompiler *c, PKAtom *expr) {
         }
     }
 
-    if (acc >= UINT8_MAX) {
-        pk_errors(lisp, pk_str("too many expressions"));
-    }
-
     pk_cmp_load(lisp, c, (PKAtom *)symbol);
 
-    pk_cmp_push_byte(lisp, c, PK_OP_CALL);
-    pk_cmp_push_byte(lisp, c, (pk_u8)acc);
+    pk_cmp_emit(lisp, c, PK_OP_CALL, acc);
 }
 
 void pk_compile_value(Pocket lisp, PKCompiler *c, PKAtom *value) {

@@ -35,6 +35,13 @@ void pk_writer_byte(Pocket lisp, pk_u8 byte) {
     lisp->writer.e[lisp->writer.count++] = byte;
 }
 
+void pk_writer_u32(Pocket lisp, pk_u32 value) {
+    pk_writer_byte(lisp, (pk_u8)(value & 0xFF));
+    pk_writer_byte(lisp, (pk_u8)((value >> 8) & 0xFF));
+    pk_writer_byte(lisp, (pk_u8)((value >> 16) & 0xFF));
+    pk_writer_byte(lisp, (pk_u8)((value >> 24) & 0xFF));
+}
+
 void pk_writer_char(Pocket lisp, char c) {
     pk_writer_byte(lisp, (pk_u8)c);
 }
