@@ -59,6 +59,10 @@ PKAtom *pk_atom_symbol_get(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key) {
     return pk_atom_property_get(lisp, &symbol->props, key);
 }
 
+PKAtom *pk_atom_symbol_get_or(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key, PKAtom *or) {
+    return pk_atom_property_get_or(lisp, &symbol->props, key, or);
+}
+
 bool pk_atom_symbol_is_property(Pocket lisp, PKAtomSymbol *symbol, PKAtom *key) {
     return pk_atom_property_is_property(lisp, &symbol->props, key);
 }

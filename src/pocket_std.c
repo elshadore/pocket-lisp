@@ -933,6 +933,11 @@ void pk_fun_get(void *user_closure, Pocket lisp) {
     pk_get(lisp, 1, 2);
 }
 
+void pk_fun_get_or(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_get_or(lisp, 1, 2, 3);
+}
+
 void pk_fun_remove(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_remove(lisp, 1, 2);
@@ -1158,6 +1163,7 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("object-type"), .fun = pk_fun_object_type, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("put"), .fun = pk_fun_put, .args = 3, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("get"), .fun = pk_fun_get, .args = 2, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("get-or"), .fun = pk_fun_get_or, .args = 3, .arity = PK_ARITY_OPTIONAL, .options = 1},
         {.symbol = pk_str("remove"), .fun = pk_fun_remove, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("property?"), .fun = pk_fun_is_property, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("properties"), .fun = pk_fun_properties, .args = 1, .arity = PK_ARITY_NORMAL},

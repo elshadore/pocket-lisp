@@ -309,6 +309,33 @@ PKAtom *pk_generic_property_get(Pocket lisp, PKAtom *pobj, PKAtom *key) {
     }
 }
 
+PKAtom *pk_generic_property_get_or(Pocket lisp, PKAtom *pobj, PKAtom *key, PKAtom *or) {
+    switch (pobj->header.type) {
+        case PK_ATOMTY_SYMBOL: {
+            return pk_atom_symbol_get_or(lisp, (PKAtomSymbol *)pobj, key, or);
+        }
+        case PK_ATOMTY_CFUN: {
+            return pk_atom_cfun_get_or(lisp, (PKAtomCFun *)pobj, key, or);
+        }
+        case PK_ATOMTY_CMACRO: {
+            return pk_atom_cfun_get_or(lisp, (PKAtomCFun *)pobj, key, or);
+        }
+        case PK_ATOMTY_LFUN: {
+            return pk_atom_lfun_get_or(lisp, (PKAtomLFun *)pobj, key, or);
+        }
+        case PK_ATOMTY_LMACRO: {
+            return pk_atom_lfun_get_or(lisp, (PKAtomLFun *)pobj, key, or);
+        }
+        case PK_ATOMTY_OBJECT: {
+            return pk_atom_object_get_or(lisp, (PKAtomObject *)pobj, key, or);
+        }
+        default: {
+            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
 PKAtom *pk_generic_property_remove(Pocket lisp, PKAtom *pobj, PKAtom *key) {
     switch (pobj->header.type) {
         case PK_ATOMTY_SYMBOL: {

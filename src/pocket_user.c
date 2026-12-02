@@ -524,6 +524,13 @@ void pk_get(Pocket lisp, int object, int key) {
     pk_stack_push(lisp, pk_generic_property_get(lisp, aobject, akey));
 }
 
+void pk_get_or(Pocket lisp, int object, int key, int or) {
+    PKAtom *aobject = pk_stack_get(lisp, object);
+    PKAtom *akey = pk_stack_get(lisp, key);
+    PKAtom *aor = pk_stack_get(lisp, or);
+    pk_stack_push(lisp, pk_generic_property_get_or(lisp, aobject, akey, aor));
+}
+
 void pk_remove(Pocket lisp, int object, int key) {
     PKAtom *aobject = pk_stack_get(lisp, object);
     PKAtom *akey = pk_stack_get(lisp, key);

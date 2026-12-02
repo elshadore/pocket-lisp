@@ -103,6 +103,10 @@ PKAtom *pk_atom_object_get(Pocket lisp, PKAtomObject *object, PKAtom *key) {
     return pk_atom_property_get(lisp, &object->props, key);
 }
 
+PKAtom *pk_atom_object_get_or(Pocket lisp, PKAtomObject *object, PKAtom *key, PKAtom *or) {
+    return pk_atom_property_get_or(lisp, &object->props, key, or);
+}
+
 bool pk_atom_object_is_property(Pocket lisp, PKAtomObject *object, PKAtom *key) {
     return pk_atom_property_is_property(lisp, &object->props, key);
 }

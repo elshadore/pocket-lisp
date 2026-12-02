@@ -44,6 +44,10 @@ PKAtom *pk_atom_cfun_get(Pocket lisp, PKAtomCFun *cfun, PKAtom *key) {
     return pk_atom_property_get(lisp, &cfun->props, key);
 }
 
+PKAtom *pk_atom_cfun_get_or(Pocket lisp, PKAtomCFun *cfun, PKAtom *key, PKAtom *or) {
+    return pk_atom_property_get_or(lisp, &cfun->props, key, or);
+}
+
 bool pk_atom_cfun_is_property(Pocket lisp, PKAtomCFun *cfun, PKAtom *key) {
     return pk_atom_property_is_property(lisp, &cfun->props, key);
 }
@@ -87,6 +91,10 @@ PKAtom *pk_atom_lfun_remove(Pocket lisp, PKAtomLFun *lfun, PKAtom *key) {
 
 PKAtom *pk_atom_lfun_get(Pocket lisp, PKAtomLFun *lfun, PKAtom *key) {
     return pk_atom_property_get(lisp, &lfun->props, key);
+}
+
+PKAtom *pk_atom_lfun_get_or(Pocket lisp, PKAtomLFun *lfun, PKAtom *key, PKAtom *or) {
+    return pk_atom_property_get_or(lisp, &lfun->props, key, or);
 }
 
 bool pk_atom_lfun_is_property(Pocket lisp, PKAtomLFun *lfun, PKAtom *key) {
