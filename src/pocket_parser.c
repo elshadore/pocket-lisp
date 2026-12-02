@@ -252,6 +252,11 @@ PKNum pk_parse_num(Pocket lisp, PKParser *r) {
         pk_parser_ince(lisp, r);
     }
 
+    unsigned int limit = (unsigned int)INT_MAX;
+    if (negetive) {
+        limit = (unsigned int)INT_MAX + 1u;
+    }
+
     int base = 0;
     char prefix = '\0';
     if (pk_pat(r) == '0' && pk_parser_peek(r, &prefix)) {
@@ -272,16 +277,24 @@ PKNum pk_parse_num(Pocket lisp, PKParser *r) {
             return pk_num_int(0);
         }
 
-        int acc = 0;
+        unsigned int acc = 0;
         do {
-            acc = (acc * base) + pk_char_to_hex(pk_pat(r));
+            unsigned int digit = (unsigned int)pk_char_to_hex(pk_pat(r));
+            if (acc > (limit - digit) / (unsigned int)base) {
+                pk_parser_error(lisp, r, pk_str("integer literal overflows"));
+                return pk_num_int(0);
+            }
+            acc = (acc * (unsigned int)base) + digit;
         } while (pk_parser_inc(r) && pk_parser_is_base_digit(pk_pat(r), base));
 
         if (negetive) {
-            acc = -acc;
+            if (acc == (unsigned int)INT_MAX + 1u) {
+                return pk_num_int(INT_MIN);
+            }
+            return pk_num_int(-(int)acc);
         }
 
-        return pk_num_int(acc);
+        return pk_num_int((int)acc);
     }
     
     if (!pk_char_is_digit(pk_pat(r))) {
@@ -289,12 +302,15 @@ PKNum pk_parse_num(Pocket lisp, PKParser *r) {
         return pk_num_int(0);
     }
     
-    int acc = pk_char_to_digit(pk_pat(r));
+    unsigned int acc = (unsigned int)pk_char_to_digit(pk_pat(r));
     
     while (pk_parser_inc(r) && pk_char_is_digit(pk_pat(r))) {
-        int a = pk_char_to_digit(pk_pat(r));
-        acc *= 10;
-        acc += a;
+        unsigned int a = (unsigned int)pk_char_to_digit(pk_pat(r));
+        if (acc > (limit - a) / 10u) {
+            pk_parser_error(lisp, r, pk_str("integer literal overflows"));
+            return pk_num_int(0);
+        }
+        acc = (acc * 10u) + a;
     }
 
     if (pk_pat(r) == '.') {
@@ -306,12 +322,12 @@ PKNum pk_parse_num(Pocket lisp, PKParser *r) {
 
         pk_parser_ince(lisp, r);
 
-        double dbl = acc;
+        double dbl = (double)acc;
         double divisor = 1;
 
         do {
-            dbl = (dbl * 10) + pk_char_to_digit(pk_pat(r));
-            divisor *= 10;
+            dbl = (dbl * 10.0) + (double)pk_char_to_digit(pk_pat(r));
+            divisor *= 10.0;
         } while (pk_parser_inc(r) && pk_char_is_digit(pk_pat(r)));
 
         dbl /= divisor;
@@ -324,10 +340,13 @@ PKNum pk_parse_num(Pocket lisp, PKParser *r) {
     }
 
     if (negetive) {
-        acc = -acc;
+        if (acc == (unsigned int)INT_MAX + 1u) {
+            return pk_num_int(INT_MIN);
+        }
+        return pk_num_int(-(int)acc);
     }
 
-    return pk_num_int(acc);
+    return pk_num_int((int)acc);
 }
 
 PKAtom *pk_parse_atom_number(Pocket lisp, PKParser *r) {
