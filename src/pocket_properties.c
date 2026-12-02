@@ -17,7 +17,20 @@ PKAtom *pk_atom_property_remove(Pocket lisp, PKHashmap *props, PKAtom *key) {
 PKAtom *pk_atom_property_get(Pocket lisp, PKHashmap *props, PKAtom *key) {
     PKAtom *result = pk_hashmap_get(lisp, props, key);
     if (pk_atom_is_undefined(result)) {
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("undefined property: "));
+        pk_writer_atom(lisp, (PKAtom *)key);
+        pk_error_writer(lisp);
         return &PK_ATOM_NIL;
+    } else {
+        return result;
+    }
+}
+
+PKAtom *pk_atom_property_get_or(Pocket lisp, PKHashmap *props, PKAtom *key, PKAtom *or) {
+    PKAtom *result = pk_hashmap_get(lisp, props, key);
+    if (pk_atom_is_undefined(result)) {
+        return or;
     } else {
         return result;
     }

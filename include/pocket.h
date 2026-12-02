@@ -180,6 +180,7 @@ PK_API void pk_mod(Pocket lisp, int lhs, int rhs);
 PK_API void pk_let(Pocket lisp, PK_ENV env, int symbol, int value);
 PK_API void pk_set(Pocket lisp, PK_ENV env, int symbol, int value);
 PK_API void pk_fetch(Pocket lisp, PK_ENV env, int symbol);
+PK_API void pk_fetch_or(Pocket lisp, PK_ENV env, int symbol, int or);
 PK_API bool pk_is_bound(Pocket lisp, PK_ENV env, int symbol);
 PK_API void pk_unbind(Pocket lisp, PK_ENV env, int symbol);
 
@@ -230,6 +231,7 @@ PK_API void pk_properties(Pocket lisp, int stack_pointer);
 PK_API void pk_set_props(Pocket lisp, int stack_pointer, int props);
 PK_API void pk_put(Pocket lisp, int object, int key, int value);
 PK_API void pk_get(Pocket lisp, int object, int key);
+PK_API void pk_get_or(Pocket lisp, int object, int key, int or);
 PK_API bool pk_is_property(Pocket lisp, int object, int key);
 PK_API void pk_remove(Pocket lisp, int object, int key);
 

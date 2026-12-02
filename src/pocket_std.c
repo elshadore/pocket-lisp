@@ -930,7 +930,7 @@ void pk_fun_remove(void *user_closure, Pocket lisp) {
 
 void pk_fun_is_property(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    pk_get(lisp, 1, 2);
+    pk_push_bool(lisp, pk_is_property(lisp, 1, 2));
 }
 
 void pk_fun_properties(void *user_closure, Pocket lisp) {
