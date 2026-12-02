@@ -111,6 +111,11 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
         case PK_OP_LOAD: return PK_OPCODE_TY_LOAD;
         case PK_OP_LOAD_NIL: return PK_OPCODE_TY_NORMAL;
         case PK_OP_LOAD_TRUE: return PK_OPCODE_TY_NORMAL;
+        case PK_OP_LOAD_BYTE: return PK_OPCODE_TY_LIT;
+            
+        case PK_OP_SET_VAR: return PK_OPCODE_TY_NORMAL;
+        case PK_OP_SET_FUN: return PK_OPCODE_TY_NORMAL;
+
         case PK_OP_FETCH: return PK_OPCODE_TY_LOAD;
         case PK_OP_FFETCH: return PK_OPCODE_TY_LOAD;
 
@@ -125,12 +130,9 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
         case PK_OP_MAKE_LIST_PACKED: return PK_OPCODE_TY_LIT;
         case PK_OP_MERGE_LISTS: return PK_OPCODE_TY_LIT;
         case PK_OP_STRCAT: return PK_OPCODE_TY_LIT;
-        case PK_OP_SET_VAR: return PK_OPCODE_TY_NORMAL;
-        case PK_OP_SET_FUN: return PK_OPCODE_TY_NORMAL;
         case PK_OP_DUPE: return PK_OPCODE_TY_LIT;
         case PK_OP_POPN: return PK_OPCODE_TY_LIT;
-        case PK_OP_LOAD_BYTE: return PK_OPCODE_TY_LIT;
-        
+            
         default: return PK_OPCODE_TY_NORMAL;
     }
 }
