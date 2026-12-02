@@ -156,9 +156,9 @@ typedef enum PK_FUNTY_ {
 #define PK_CALLCONV_EMPTY (PKCallConv){.args = 0, .variadic_count = 0, .extra_nils = 0}
 
 typedef struct PKCallConv_ {
-    pk_u8 args;
-    pk_u8 variadic_count;
-    pk_u8 extra_nils;
+    pk_u32 args;
+    pk_u32 variadic_count;
+    pk_u32 extra_nils;
 } PKCallConv;
 
 #define PK_ATOMTY_ILLEGAL (0)
@@ -1043,7 +1043,7 @@ void pk_writer_string_escaped(Pocket lisp, PKStr string);
 void pk_writer_vfmt(Pocket lisp, const char *fmt, va_list args);
 PK_PRINTF_FMT(2, 3) void pk_writer_fmt(Pocket lisp, const char *fmt, ...);
 void pk_writer_int(Pocket lisp, int integer);
-void pk_writer_address(Pocket lisp, pk_u32 address);
+void pk_writer_address(Pocket lisp, size_t address);
 void pk_writer_newline(Pocket lisp);
 PKBlob pk_writer_slice(Pocket lisp);
 PKBlob pk_writer_slice_from(Pocket lisp, pk_u32 save);

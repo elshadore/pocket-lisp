@@ -150,11 +150,11 @@ void pk_writer_int(Pocket lisp, int integer) {
     pk_str_reverse_mut(str);
 }
 
-void pk_writer_address(Pocket lisp, pk_u32 address) {
+void pk_writer_address(Pocket lisp, size_t address) {
     int i = 0;
     pk_writer_string(lisp, pk_str("0x"));
     
-    for (i = (int)(sizeof(pk_u32) * 2) - 1; i >= 0; i--) {
+    for (i = (int)(sizeof(size_t) * 2) - 1; i >= 0; i--) {
         pk_u8 nibble = (pk_u8)((address >> (i * 4)) & 0xf);
         pk_writer_char(lisp, pk_char_from_hex(nibble));
     }

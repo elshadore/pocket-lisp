@@ -118,7 +118,7 @@ pk_u8 pk_blob_to_byte(Pocket lisp, PKBlob blob) {
 }
 
 pk_u16 pk_bytes_read_u16(pk_u8 *bytes, pk_u32 i) {
-    return (pk_u16)bytes[i] | ((pk_u16)bytes[i + 1] << 8);
+    return (pk_u16)((pk_u16)bytes[i] | ((pk_u16)bytes[i + 1] << 8));
 }
 
 pk_u32 pk_bytes_read_u32(pk_u8 *bytes, pk_u32 i) {

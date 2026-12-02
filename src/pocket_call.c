@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u8 args, PKArity arity) {
+PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) {
     switch (arity.type) {
         case PK_INT_ARITY_NORMAL: {
             if (args != arity.args) {
@@ -75,7 +75,7 @@ PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u8 args, PKArity arity) {
     }
 }
 
-PKCallConv pk_callconv(Pocket lisp, PKAtom *function, pk_u8 args) {
+PKCallConv pk_callconv(Pocket lisp, PKAtom *function, pk_u32 args) {
     switch (function->header.type) {
         case PK_ATOMTY_CFUN: return pk_callconv_(lisp, PK_FUNTY_C, args, function->cfun.arity);
         case PK_ATOMTY_LFUN: return pk_callconv_(lisp, PK_FUNTY_LISP, args, function->lfun.arity);
