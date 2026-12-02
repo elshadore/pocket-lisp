@@ -2,19 +2,14 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] `unwind-protect`
-
-- [ ] All `errorf` removed and replaced with `error_writer`
-
-- [ ] keyword arguments
-  `(def foo (a b :key c d e)
-      (print $"{a}, {b}, {c}, {d}, {e}"))`
-
-- [ ] Environment Letting (with Objects)
-  - `(let-environment (var-object fun-object) ...)`
+- [ ] number printing
+  - [ ] hex
+  - [ ] octal
+  - [ ] binary
+  - for int and byte
   
-- [ ] User Review of Compiler
-  - in particular, destructuring bind.
+- [ ] does parse num overflow?
+
 - [ ] User Review of Macro
 - [ ] User Review of wether we are allocating too much on the stack in the bytecode VM
    - i.e we are not popping temp values
@@ -37,10 +32,10 @@ The todo list for POCKET LISP
   - printing
   - parsing
   
+- [ ] appending to arrays check if we exceed u32 max
+  
 - [ ] Small, Big, Symbol, Pools
   
-- [ ] Remove ternary operator from all c code.
-
 - [ ] Memory Used
   - `(memory-used) -> 10000`
   - keep track of dynamically allocated memory count
@@ -53,15 +48,22 @@ The todo list for POCKET LISP
 - [ ] Full Code Review
   - Fug Bixes
   
-- [ ]  appending to arrays check if we exceed u32 max
-  
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter
 
+## V2
+- [ ] `unwind-protect`
+
+- [ ] keyword arguments
+  `(def foo (a b :key c d e)
+      (print $"{a}, {b}, {c}, {d}, {e}"))`
+
+- [ ] Environment Letting (with Objects)
+  - `(let-environment (var-object fun-object) ...)`
+  
 - [ ] Rust Build
    - review `mlua` rust package
    
-## V2
 - [ ] better wrap function
 
 - [ ] `let-if` `let-when`
