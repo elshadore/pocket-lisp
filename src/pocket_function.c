@@ -3,11 +3,19 @@
 PKAtomCFun *pk_atom_cfun(Pocket lisp, void *user_closure, PKFun fun, PK_CALL call, PKFunArgs *args) {
     if (args->arity == PK_ARITY_OPTIONAL) {
         if (args->options == 0) {
-            pk_errorf(lisp, "pk_atom_cfun: optional arity requires at least 1 optional, got 0");
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_cfun: optional arity requires at least 1 optional, got 0"));
+            pk_error_writer(lisp);
             return NULL;
         }
         if (args->options > args->args) {
-            pk_errorf(lisp, "pk_atom_cfun: %u options exceeds the %u declared args", args->options, args->args);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_cfun: "));
+            pk_writer_uint(lisp, (pk_u32)(args->options));
+            pk_writer_string(lisp, pk_str(" options exceeds the "));
+            pk_writer_uint(lisp, (pk_u32)(args->args));
+            pk_writer_string(lisp, pk_str(" declared args"));
+            pk_error_writer(lisp);
             return NULL;
         }
     }
@@ -129,7 +137,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
     
     for (pk_u32 i = 0; i < lfun->bc.length; ++i) {
         pk_writer_string(lisp, pk_str("["));
-        pk_writer_fmt(lisp, "%u", i);
+        pk_writer_uint(lisp, (pk_u32)i);
         pk_writer_string(lisp, pk_str("] => "));
         
         pk_u8 byte = lfun->bc.e[i];
@@ -141,8 +149,12 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
 
         if (osz > 0) {
             if (i + osz >= lfun->bc.length) {
-                pk_errorf(lisp, "pk_lfun_hexdump_: bytecode truncated, operand missing at offset %u of %u",
-                    i, lfun->bc.length);
+                pk_writer_reset(lisp);
+                pk_writer_string(lisp, pk_str("pk_lfun_hexdump_: bytecode truncated, operand missing at offset "));
+                pk_writer_uint(lisp, (pk_u32)(i));
+                pk_writer_string(lisp, pk_str(" of "));
+                pk_writer_uint(lisp, (pk_u32)(lfun->bc.length));
+                pk_error_writer(lisp);
                 return &PK_ATOM_EMPTY_STRING;
             }
             pk_u32 data = 0;
@@ -157,7 +169,10 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
 
             if (ty == PK_OPCODE_TY_LOAD) {
                 if (data >= lfun->atoms.length) {
-                    pk_errorf(lisp, "pk_lfun_hexdump_: bad atom index %u", data);
+                    pk_writer_reset(lisp);
+                    pk_writer_string(lisp, pk_str("pk_lfun_hexdump_: bad atom index "));
+                    pk_writer_uint(lisp, (pk_u32)(data));
+                    pk_error_writer(lisp);
                     return &PK_ATOM_EMPTY_STRING;
                 }
                 PKAtom *atom = lfun->atoms.e[data];
@@ -165,7 +180,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
                 pk_writer_atom(lisp, atom);
             } else {
                 pk_writer_string(lisp, pk_str(" => "));
-                pk_writer_fmt(lisp, "%u", data);
+                pk_writer_uint(lisp, (pk_u32)data);
             }
         }
         pk_writer_newline(lisp);
@@ -193,7 +208,10 @@ PKAtomString *pk_atom_hexdump(Pocket lisp, PKAtom *atom) {
         a = pk_env_fetch_or_undefined(lisp, PK_ENV_FUN, (PKAtomSymbol *)a);
         if (pk_atom_is_undefined(a)) {
             PKStr name = ((PKAtomSymbol *)atom)->name->str;
-            pk_errorf(lisp, "pk_atom_hexdump: undefined function %.*s", (int)name.length, name.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_hexdump: undefined function "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(name.c), .length = (pk_u32)((int)name.length)});
+            pk_error_writer(lisp);
             return &PK_ATOM_EMPTY_STRING;
         }
     }
@@ -215,7 +233,10 @@ bool pk_atom_is_function(PKAtom *atom) {
 PKAtomLFun *pk_atom_assert_lfun(Pocket lisp, PKAtom *atom) {
     if (!pk_atom_is_lfun(atom)) {
         PKStr ty = pk_ident_atomty(atom->header.type);
-        pk_errorf(lisp, "pk_atom_assert_lfun: expected a lfun, got %.*s", (int)ty.length, ty.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_assert_lfun: expected a lfun, got "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_error_writer(lisp);
     }
     return (PKAtomLFun *)atom;
 }
@@ -228,14 +249,20 @@ PKAtomLFun *pk_atom_assert_lfun_or_lmacro(Pocket lisp, PKAtom *atom) {
         return (PKAtomLFun *)atom;
     }
     PKStr ty = pk_ident_atomty(atom->header.type);
-    pk_errorf(lisp, "pk_atom_assert_lfun_or_lmacro: expected a lfun or lmacro, got %.*s", (int)ty.length, ty.c);
+    pk_writer_reset(lisp);
+    pk_writer_string(lisp, pk_str("pk_atom_assert_lfun_or_lmacro: expected a lfun or lmacro, got "));
+    pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+    pk_error_writer(lisp);
     return (PKAtomLFun *)atom;
 }
 
 PKAtomCFun *pk_atom_assert_cfun(Pocket lisp, PKAtom *atom) {
     if (!pk_atom_is_cfun(atom)) {
         PKStr ty = pk_ident_atomty(atom->header.type);
-        pk_errorf(lisp, "pk_atom_assert_cfun: expected a cfun, got %.*s", (int)ty.length, ty.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_assert_cfun: expected a cfun, got "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_error_writer(lisp);
     }
     return (PKAtomCFun *)atom;
 }

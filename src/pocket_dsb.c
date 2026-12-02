@@ -2,7 +2,10 @@
 
 void pk_error_unknown_destructure_keyword(Pocket lisp, PKAtomKeyword *keyword) {
     PKStr key = keyword->name->str;
-    pk_errorf(lisp, "unknown destructure keyword directive: %.*s", (int)key.length, key.c);
+    pk_writer_reset(lisp);
+    pk_writer_string(lisp, pk_str("unknown destructure keyword directive: "));
+    pk_writer_string(lisp, (PKStr){.c = (char *)(key.c), .length = (pk_u32)((int)key.length)});
+    pk_error_writer(lisp);
 }
 
 void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list, PK_ENV env) {

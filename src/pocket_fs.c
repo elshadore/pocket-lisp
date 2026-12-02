@@ -14,13 +14,12 @@ FILE *pk_fs_file_open(Pocket lisp, PKStr file_path, const char *mode) {
     pk_free(lisp, cfile_path);
     
     if (result == NULL) {
-        pk_errorf(
-            lisp,
-            "failed to open file: %.*s, with mode: %s",
-            (int)file_path.length,
-            file_path.c,
-            mode
-        );
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("failed to open file: "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(file_path.c), .length = (pk_u32)((int)file_path.length)});
+        pk_writer_string(lisp, pk_str(", with mode: "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(mode), .length = (pk_u32)strlen(mode)});
+        pk_error_writer(lisp);
     }
 
     return result;

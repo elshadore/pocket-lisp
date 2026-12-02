@@ -1013,6 +1013,8 @@ void pk_writer_string_escaped(Pocket lisp, PKStr string);
 void pk_writer_vfmt(Pocket lisp, const char *fmt, va_list args);
 PK_PRINTF_FMT(2, 3) void pk_writer_fmt(Pocket lisp, const char *fmt, ...);
 void pk_writer_int(Pocket lisp, int integer);
+void pk_writer_uint(Pocket lisp, pk_u32 integer);
+void pk_writer_float(Pocket lisp, float value);
 void pk_writer_address(Pocket lisp, size_t address);
 void pk_writer_newline(Pocket lisp);
 PKBlob pk_writer_slice(Pocket lisp);

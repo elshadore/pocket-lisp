@@ -10,7 +10,9 @@ PK_RES pk_atom_apply_atom(Pocket lisp, PK_CALL call, PKAtom *fun, PKAtom *args) 
     
 PK_RES pk_atom_apply(Pocket lisp, PK_CALL call, PKAtom *fun, PKAtoms args) {
     if (args.length == 0) {
-        pk_errorf(lisp, "maformed apply args, expected at least one atom in the slice");
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("maformed apply args, expected at least one atom in the slice"));
+        pk_error_writer(lisp);
         return PK_YIELDED;
     }
     
@@ -30,7 +32,11 @@ PK_RES pk_atom_apply(Pocket lisp, PK_CALL call, PKAtom *fun, PKAtoms args) {
     }
 
     if (total > UINT8_MAX) {
-        pk_errorf(lisp, "pk_atom_apply: more than %u arguments", UINT8_MAX);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_apply: more than "));
+        pk_writer_uint(lisp, (pk_u32)(UINT8_MAX));
+        pk_writer_string(lisp, pk_str(" arguments"));
+        pk_error_writer(lisp);
         return PK_YIELDED;
     }
 

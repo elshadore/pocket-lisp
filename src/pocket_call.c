@@ -8,8 +8,14 @@ PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) 
     switch (arity.type) {
         case PK_INT_ARITY_NORMAL: {
             if (args != arity.args) {
-                pk_errorf(lisp, "pk_callconv_: %s function expects exactly %u args, got %u",
-                    fname, arity.args, args);
+                pk_writer_reset(lisp);
+                pk_writer_string(lisp, pk_str("pk_callconv_: "));
+                pk_writer_string(lisp, (PKStr){.c = (char *)(fname), .length = (pk_u32)strlen(fname)});
+                pk_writer_string(lisp, pk_str(" function expects exactly "));
+                pk_writer_uint(lisp, (pk_u32)(arity.args));
+                pk_writer_string(lisp, pk_str(" args, got "));
+                pk_writer_uint(lisp, (pk_u32)(args));
+                pk_error_writer(lisp);
                 return PK_CALLCONV_EMPTY;
             } else {
                 return (PKCallConv) {
@@ -22,12 +28,32 @@ PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) 
         case PK_INT_ARITY_OPTIONAL: {
             pk_u8 min = arity.args - arity.options;
             if (args < min) {
-                pk_errorf(lisp, "pk_callconv_: %s function expects at least %u args (of %u, %u optional), got %u",
-                    fname, min, arity.args, arity.options, args);
+                pk_writer_reset(lisp);
+                pk_writer_string(lisp, pk_str("pk_callconv_: "));
+                pk_writer_string(lisp, (PKStr){.c = (char *)(fname), .length = (pk_u32)strlen(fname)});
+                pk_writer_string(lisp, pk_str(" function expects at least "));
+                pk_writer_uint(lisp, (pk_u32)(min));
+                pk_writer_string(lisp, pk_str(" args (of "));
+                pk_writer_uint(lisp, (pk_u32)(arity.args));
+                pk_writer_string(lisp, pk_str(", "));
+                pk_writer_uint(lisp, (pk_u32)(arity.options));
+                pk_writer_string(lisp, pk_str(" optional), got "));
+                pk_writer_uint(lisp, (pk_u32)(args));
+                pk_error_writer(lisp);
                 return PK_CALLCONV_EMPTY;
             } else if (args > arity.args) {
-                pk_errorf(lisp, "pk_callconv_: %s function expects at most %u args (of %u, %u optional), got %u",
-                    fname, arity.args, arity.args, arity.options, args);
+                pk_writer_reset(lisp);
+                pk_writer_string(lisp, pk_str("pk_callconv_: "));
+                pk_writer_string(lisp, (PKStr){.c = (char *)(fname), .length = (pk_u32)strlen(fname)});
+                pk_writer_string(lisp, pk_str(" function expects at most "));
+                pk_writer_uint(lisp, (pk_u32)(arity.args));
+                pk_writer_string(lisp, pk_str(" args (of "));
+                pk_writer_uint(lisp, (pk_u32)(arity.args));
+                pk_writer_string(lisp, pk_str(", "));
+                pk_writer_uint(lisp, (pk_u32)(arity.options));
+                pk_writer_string(lisp, pk_str(" optional), got "));
+                pk_writer_uint(lisp, (pk_u32)(args));
+                pk_error_writer(lisp);
                 return PK_CALLCONV_EMPTY;
             } else {
                 return (PKCallConv) {
@@ -67,13 +93,22 @@ PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) 
                     };
                 }
             } else {
-                pk_errorf(lisp, "pk_callconv_: %s function expects at least %u args, got %u",
-                    fname, arity.args, args);
+                pk_writer_reset(lisp);
+                pk_writer_string(lisp, pk_str("pk_callconv_: "));
+                pk_writer_string(lisp, (PKStr){.c = (char *)(fname), .length = (pk_u32)strlen(fname)});
+                pk_writer_string(lisp, pk_str(" function expects at least "));
+                pk_writer_uint(lisp, (pk_u32)(arity.args));
+                pk_writer_string(lisp, pk_str(" args, got "));
+                pk_writer_uint(lisp, (pk_u32)(args));
+                pk_error_writer(lisp);
                 return PK_CALLCONV_EMPTY;
             }
         }
         default: {
-            pk_errorf(lisp, "pk_callconv_: unknown arity type %u", arity.type);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_callconv_: unknown arity type "));
+            pk_writer_uint(lisp, (pk_u32)(arity.type));
+            pk_error_writer(lisp);
             return PK_CALLCONV_EMPTY;
         }
     }
@@ -113,7 +148,12 @@ PKAtom *pk_funcall_resolve_function(Pocket lisp, PKAtom *symbol) {
 
 void pk_funcall_(Pocket lisp, PK_CALL call, pk_u32 args) {
     if (args > UINT8_MAX) {
-        pk_errorf(lisp, "args of: %u, exceeds the maximum of: %u", args, UINT8_MAX);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("args of: "));
+        pk_writer_uint(lisp, (pk_u32)(args));
+        pk_writer_string(lisp, pk_str(", exceeds the maximum of: "));
+        pk_writer_uint(lisp, (pk_u32)(UINT8_MAX));
+        pk_error_writer(lisp);
         return;
     }
 
@@ -192,7 +232,12 @@ PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, pk_u32 args) {
 
 PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args, PKAtom *frame) {
     if (args > UINT8_MAX) {
-        pk_errorf(lisp, "args of: %u, exceeds the maximum of: %u", args, UINT8_MAX);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("args of: "));
+        pk_writer_uint(lisp, (pk_u32)(args));
+        pk_writer_string(lisp, pk_str(", exceeds the maximum of: "));
+        pk_writer_uint(lisp, (pk_u32)(UINT8_MAX));
+        pk_error_writer(lisp);
         return PK_YIELDED;
     }
 

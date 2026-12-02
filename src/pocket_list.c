@@ -16,7 +16,10 @@ PKAtom *pk_atom_car(Pocket lisp, PKAtom *atom) {
         case PK_ATOMTY_CONS: return atom->cons.car;
         default:{
             PKStr ty = pk_ident_atomty(atom->header.type);
-            pk_errorf(lisp, "pk_atom_car: expected a cons or nil, got %.*s", (int)ty.length, ty.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_car: expected a cons or nil, got "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
     }
@@ -28,7 +31,10 @@ PKAtom *pk_atom_cdr(Pocket lisp, PKAtom *atom) {
         case PK_ATOMTY_CONS: return atom->cons.cdr;
         default:{
             PKStr ty = pk_ident_atomty(atom->header.type);
-            pk_errorf(lisp, "pk_atom_cdr: expected a cons or nil, got %.*s", (int)ty.length, ty.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_cdr: expected a cons or nil, got "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
     }
@@ -172,7 +178,10 @@ void pk_atom_list_flatten_logic(Pocket lisp, PKAccum *acc, PKAtom *atom) {
         }
         default: {
             PKStr ty = pk_ident_atomty(atom->header.type);
-            pk_errorf(lisp, "pk_atom_list_flatten: expected a list, got %.*s", (int)ty.length, ty.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_list_flatten: expected a list, got "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_error_writer(lisp);
             break;
         }
     }
@@ -230,14 +239,20 @@ PKAtom *pk_atom_list_cat(Pocket lisp, PKAtoms atoms) {
                 }
                 if (!pk_atom_is_nil(iter)) {
                     PKStr ty = pk_ident_atomty(iter->header.type);
-                    pk_errorf(lisp, "pk_atom_list_cat: expected a proper list, got %.*s", (int)ty.length, ty.c);
+                    pk_writer_reset(lisp);
+                    pk_writer_string(lisp, pk_str("pk_atom_list_cat: expected a proper list, got "));
+                    pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+                    pk_error_writer(lisp);
                     return &PK_ATOM_NIL;
                 }
                 break;
             }
             default: {
                 PKStr ty = pk_ident_atomty(atom->header.type);
-                pk_errorf(lisp, "pk_atom_list_cat: expected a list or nil, got %.*s", (int)ty.length, ty.c);
+                pk_writer_reset(lisp);
+                pk_writer_string(lisp, pk_str("pk_atom_list_cat: expected a list or nil, got "));
+                pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+                pk_error_writer(lisp);
                 return &PK_ATOM_NIL;
             }
         }
@@ -280,7 +295,10 @@ PKAtom *pk_atom_assoc(Pocket lisp, PKAtom *alist, PKAtom *key) {
             }
         } else if (!pk_atom_is_nil(entry)) {
             PKStr ty = pk_ident_atomty(entry->header.type);
-            pk_errorf(lisp, "pk_atom_assoc: expected a cons entry, got %.*s", (int)ty.length, ty.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_assoc: expected a cons entry, got "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
 
@@ -289,7 +307,10 @@ PKAtom *pk_atom_assoc(Pocket lisp, PKAtom *alist, PKAtom *key) {
 
     if (!pk_atom_is_nil(iter)) {
         PKStr ty = pk_ident_atomty(iter->header.type);
-        pk_errorf(lisp, "pk_atom_assoc: expected a list, got %.*s", (int)ty.length, ty.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_assoc: expected a list, got "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
 
@@ -305,7 +326,10 @@ PKAtom *pk_atom_alist_to_plist(Pocket lisp, PKAtom *alist) {
 
         if (!pk_atom_is_cons(entry)) {
             PKStr ty = pk_ident_atomty(entry->header.type);
-            pk_errorf(lisp, "pk_atom_alist_to_plist: expected a cons entry, got %.*s", (int)ty.length, ty.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_alist_to_plist: expected a cons entry, got "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
 
@@ -314,7 +338,10 @@ PKAtom *pk_atom_alist_to_plist(Pocket lisp, PKAtom *alist) {
 
         if (pk_atom_is_cons(value)) {
             PKStr ty = pk_ident_atomty(value->header.type);
-            pk_errorf(lisp, "pk_atom_alist_to_plist: expected an atom entry value, got %.*s", (int)ty.length, ty.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_alist_to_plist: expected an atom entry value, got "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
 
@@ -326,7 +353,10 @@ PKAtom *pk_atom_alist_to_plist(Pocket lisp, PKAtom *alist) {
 
     if (!pk_atom_is_nil(iter)) {
         PKStr ty = pk_ident_atomty(iter->header.type);
-        pk_errorf(lisp, "pk_atom_alist_to_plist: expected a proper list, got %.*s", (int)ty.length, ty.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_alist_to_plist: expected a proper list, got "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
 
@@ -342,12 +372,17 @@ PKAtom *pk_atom_plist_to_alist(Pocket lisp, PKAtom *plist) {
 
         if (pk_atom_is_cons(key)) {
             PKStr ty = pk_ident_atomty(key->header.type);
-            pk_errorf(lisp, "pk_atom_plist_to_alist: expected an atom key, got %.*s", (int)ty.length, ty.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_plist_to_alist: expected an atom key, got "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
 
         if (!pk_atom_is_cons(iter->cons.cdr)) {
-            pk_errorf(lisp, "pk_atom_plist_to_alist: key is missing a value");
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_plist_to_alist: key is missing a value"));
+            pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
 
@@ -356,7 +391,10 @@ PKAtom *pk_atom_plist_to_alist(Pocket lisp, PKAtom *plist) {
 
         if (pk_atom_is_cons(value)) {
             PKStr ty = pk_ident_atomty(value->header.type);
-            pk_errorf(lisp, "pk_atom_plist_to_alist: expected an atom value, got %.*s", (int)ty.length, ty.c);
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("pk_atom_plist_to_alist: expected an atom value, got "));
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
 
@@ -367,7 +405,10 @@ PKAtom *pk_atom_plist_to_alist(Pocket lisp, PKAtom *plist) {
 
     if (!pk_atom_is_nil(iter)) {
         PKStr ty = pk_ident_atomty(iter->header.type);
-        pk_errorf(lisp, "pk_atom_plist_to_alist: expected a proper list, got %.*s", (int)ty.length, ty.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_plist_to_alist: expected a proper list, got "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
 
@@ -565,7 +606,10 @@ PKAtom *pk_atom_assert_nil(Pocket lisp, PKAtom *atom) {
         return atom;
     } else {
         PKStr ty = pk_ident_atomty(atom->header.type);
-        pk_errorf(lisp, "pk_atom_assert_nil: expected nil, got %.*s", (int)ty.length, ty.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_assert_nil: expected nil, got "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_error_writer(lisp);
         return atom;
     }
 }
@@ -575,7 +619,10 @@ PKAtomCons *pk_atom_assert_cons(Pocket lisp, PKAtom *atom) {
         return (PKAtomCons *)atom;
     } else {
         PKStr ty = pk_ident_atomty(atom->header.type);
-        pk_errorf(lisp, "pk_atom_assert_cons: expected a cons, got %.*s", (int)ty.length, ty.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_assert_cons: expected a cons, got "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_error_writer(lisp);
         return NULL;
     }
 }

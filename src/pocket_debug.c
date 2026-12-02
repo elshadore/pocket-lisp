@@ -1,7 +1,9 @@
 #include "pocket_internals.h"
 
 void pk_debug_stackdump_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u32 start, pk_u32 finish) {
-    pk_writer_fmt(lisp, "[%u] => ", index);
+    pk_writer_string(lisp, pk_str("["));
+    pk_writer_uint(lisp, (pk_u32)index);
+    pk_writer_string(lisp, pk_str("] => "));
     pk_writer_atom(lisp, ident);
     pk_writer_newline(lisp);
 
@@ -10,7 +12,13 @@ void pk_debug_stackdump_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u32 s
         pk_u32 index = length - i - 1;
         pk_u32 abs = start + index;
         PKAtom *atom = lisp->stack.e[abs];
-        pk_writer_fmt(lisp, "    [%u][%d/%d] => ", finish - i, -((int)i + 1), ((int)i + 1));
+        pk_writer_string(lisp, pk_str("    ["));
+        pk_writer_uint(lisp, (pk_u32)(finish - i));
+        pk_writer_string(lisp, pk_str("]["));
+        pk_writer_int(lisp, -((int)i + 1));
+        pk_writer_string(lisp, pk_str("/"));
+        pk_writer_int(lisp, ((int)i + 1));
+        pk_writer_string(lisp, pk_str("] => "));
         pk_writer_atom(lisp, atom);
         pk_writer_newline(lisp);
     }
@@ -66,7 +74,7 @@ void pk_debug_envdump(Pocket lisp, const char *tag) {
                 continue;
             }
             pk_writer_string(lisp, pk_str("    ["));
-            pk_writer_fmt(lisp, "%u", acc);
+            pk_writer_uint(lisp, (pk_u32)acc);
             pk_writer_string(lisp, pk_str("] => "));
             pk_writer_atom(lisp, symbol);
             pk_writer_newline(lisp);
@@ -107,7 +115,13 @@ void pk_debug_leakcheck(Pocket lisp, const char *tag) {
                 continue;
             }
             PKStr ident = pk_ident_atomty(atom->header.type);
-            pk_writer_fmt(lisp, "[%u] => <%p> [%.*s] ", count, (void *)atom, (int)ident.length, ident.c);
+            pk_writer_string(lisp, pk_str("["));
+            pk_writer_uint(lisp, (pk_u32)count);
+            pk_writer_string(lisp, pk_str("] => <"));
+            pk_writer_address(lisp, (size_t)atom);
+            pk_writer_string(lisp, pk_str("> ["));
+            pk_writer_string(lisp, (PKStr){.c = (char *)ident.c, .length = (pk_u32)ident.length});
+            pk_writer_string(lisp, pk_str("] "));
             switch (atom->header.type) {
                 case PK_ATOMTY_STRING: {
                     pk_writer_string(lisp, atom->string.str);
@@ -126,26 +140,31 @@ void pk_debug_leakcheck(Pocket lisp, const char *tag) {
                 }
                 case PK_ATOMTY_NUMBER: {
                     if (atom->number.num.num_type == PK_NUMTY_INT) {
-                        pk_writer_fmt(lisp, "%d", atom->number.num.as.i);
+                        pk_writer_int(lisp, atom->number.num.as.i);
                     } else {
-                        pk_writer_fmt(lisp, "%f", atom->number.num.as.f);
+                        pk_writer_float(lisp, atom->number.num.as.f);
                     }
                     break;
                 }
                 case PK_ATOMTY_CONS: {
                     PKStr carty = pk_ident_atomty(atom->cons.car->header.type);
                     PKStr cdrty = pk_ident_atomty(atom->cons.cdr->header.type);
-                    pk_writer_fmt(lisp, "[car] => %.*s, [cdr] => %.*s", (int)carty.length, carty.c, (int)cdrty.length, cdrty.c);
+                    pk_writer_string(lisp, pk_str("[car] => "));
+                    pk_writer_string(lisp, (PKStr){.c = (char *)carty.c, .length = (pk_u32)carty.length});
+                    pk_writer_string(lisp, pk_str(", [cdr] => "));
+                    pk_writer_string(lisp, (PKStr){.c = (char *)cdrty.c, .length = (pk_u32)cdrty.length});
                     break;
                 }
                 default: break;
             }
-            pk_writer_fmt(lisp, "\n");
+            pk_writer_newline(lisp);
             count += 1;
         }
     }
 
-    pk_writer_fmt(lisp, "LEAKED: %u\n", count);
+    pk_writer_string(lisp, pk_str("LEAKED: "));
+    pk_writer_uint(lisp, (pk_u32)count);
+    pk_writer_newline(lisp);
     
     pk_writer_string(lisp, pk_str("--DEBUG-DUMP-LEAKED-MEMORY-END--"));
     

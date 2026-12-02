@@ -8,15 +8,17 @@
 
 void pk_parser_error(Pocket lisp, PKParser *r, PKStr error_message) {
     pk_writer_reset(lisp);
-    pk_writer_fmt(
-        lisp,
-        "parser error:\n  curr: [%u / %u]\n  bol = %u\n  line = %u\n  char = %c\n  error:",
-        r->curr,
-        r->str.length,
-        r->bol + 1,
-        r->line + 1,
-        r->c
-    );
+    pk_writer_string(lisp, pk_str("parser error:\n  curr: ["));
+    pk_writer_uint(lisp, (pk_u32)r->curr);
+    pk_writer_string(lisp, pk_str(" / "));
+    pk_writer_uint(lisp, (pk_u32)r->str.length);
+    pk_writer_string(lisp, pk_str("]\n  bol = "));
+    pk_writer_uint(lisp, (pk_u32)(r->bol + 1));
+    pk_writer_string(lisp, pk_str("\n  line = "));
+    pk_writer_uint(lisp, (pk_u32)(r->line + 1));
+    pk_writer_string(lisp, pk_str("\n  char = "));
+    pk_writer_char(lisp, r->c);
+    pk_writer_string(lisp, pk_str("\n  error:"));
 
     pk_writer_string(lisp, error_message);
     pk_writer_newline(lisp);

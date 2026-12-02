@@ -2,16 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] All JMPS should be U16
-  
-- [ ] are we actually incrementing correctly in the vm with regard to op size?
-
-- [ ] Upgrade to Arbitary Precision Bytecode
-  - Not limited to 8bit args
-  
- - [ ]  appending to arrays check if we exceed u32 max
-  
-  
 - [ ] `unwind-protect`
 
 - [ ] All `errorf` removed and replaced with `error_writer`
@@ -62,6 +52,8 @@ The todo list for POCKET LISP
 
 - [ ] Full Code Review
   - Fug Bixes
+  
+- [ ]  appending to arrays check if we exceed u32 max
   
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter

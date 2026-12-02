@@ -150,6 +150,26 @@ void pk_writer_int(Pocket lisp, int integer) {
     pk_str_reverse_mut(str);
 }
 
+void pk_writer_uint(Pocket lisp, pk_u32 integer) {
+    pk_u32 save = lisp->writer.count;
+    pk_u32 dec = integer;
+    
+    do {
+        pk_u32 digit = dec % 10;
+        pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
+    } while ((dec /= 10) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
+}
+
+void pk_writer_float(Pocket lisp, float value) {
+    pk_writer_fmt(lisp, "%f", value);
+}
+
 void pk_writer_address(Pocket lisp, size_t address) {
     int i = 0;
     pk_writer_string(lisp, pk_str("0x"));
@@ -206,7 +226,7 @@ void pk_writer_simple_function(Pocket lisp, void *obj, PKStr type, PKArity arity
     pk_writer_string(lisp, pk_str("&<"));
     pk_writer_string(lisp, type);
     pk_writer_string(lisp, pk_str(":"));
-    pk_writer_fmt(lisp, "%u", arity.args);
+    pk_writer_uint(lisp, (pk_u32)arity.args);
     pk_writer_string(lisp, pk_str(":"));
     pk_writer_string(lisp, pk_ident_arity(arity.type));
     pk_writer_string(lisp, pk_str("::"));
@@ -254,9 +274,9 @@ void pk_writer_write_atom(Pocket lisp, PKAtom *atom) {
         }
         case PK_ATOMTY_NUMBER: {
             if (atom->number.num.num_type == PK_NUMTY_INT) {
-                pk_writer_fmt(lisp, "%d", atom->number.num.as.i);
+                pk_writer_int(lisp, atom->number.num.as.i);
             } else {
-                pk_writer_fmt(lisp, "%f", atom->number.num.as.f);
+                pk_writer_float(lisp, atom->number.num.as.f);
             }
             break;
         }
@@ -328,7 +348,7 @@ void pk_writer_write_atom(Pocket lisp, PKAtom *atom) {
                 if (i != 0) {
                     pk_writer_char(lisp, ' ');
                 }
-                pk_writer_fmt(lisp, "%u", blob.e[i]);
+                pk_writer_uint(lisp, (pk_u32)blob.e[i]);
             }
             pk_writer_char(lisp, ']');
             break;

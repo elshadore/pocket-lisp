@@ -34,7 +34,10 @@ PKAtomNumber *pk_atom_num(Pocket lisp, PKNum num) {
 
 PKAtomNumber *pk_atom_size_t(Pocket lisp, pk_u32 value) {
     if (value > INT_MAX) {
-        pk_errorf(lisp, "cannot create an integer of size: %u", value);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("cannot create an integer of size: "));
+        pk_writer_uint(lisp, (pk_u32)(value));
+        pk_error_writer(lisp);
     }
     return pk_atom_int(lisp, (int)value);
 }
@@ -111,7 +114,11 @@ pk_u32 pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number) {
     switch (number->num.num_type) {
         case PK_NUMTY_INT: {
             if (number->num.as.i < 0) {
-                pk_errorf(lisp, "integer: %d, is negative, expected a pk_u32", number->num.as.i);
+                pk_writer_reset(lisp);
+                pk_writer_string(lisp, pk_str("integer: "));
+                pk_writer_int(lisp, (int)(number->num.as.i));
+                pk_writer_string(lisp, pk_str(", is negative, expected a pk_u32"));
+                pk_error_writer(lisp);
                 return 0;
             } else {
                 return (pk_u32)number->num.as.i;
@@ -202,7 +209,10 @@ bool pk_atom_is_float(PKAtom *atom) {
 PKAtomNumber *pk_atom_assert_number(Pocket lisp, PKAtom *atom) {
     if (!pk_atom_is_number(atom)) {
         PKStr ty = pk_ident_atomty(atom->header.type);
-        pk_errorf(lisp, "pk_atom_assert_number: expected a number, got %.*s", (int)ty.length, ty.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("pk_atom_assert_number: expected a number, got "));
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_error_writer(lisp);
     }
     return (PKAtomNumber *)atom;
 }

@@ -78,7 +78,14 @@ PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, pk_u32 fro
     PKStr str = string->str;
     PKSliceOrient orient = pk_slice_orient(str.length, from, to);
     if (orient.out_of_bounds) {
-        pk_errorf(lisp, "slice indexing out of bounds, from: %u, to: %u, length: %u", from, to, str.length);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("slice indexing out of bounds, from: "));
+        pk_writer_uint(lisp, (pk_u32)(from));
+        pk_writer_string(lisp, pk_str(", to: "));
+        pk_writer_uint(lisp, (pk_u32)(to));
+        pk_writer_string(lisp, pk_str(", length: "));
+        pk_writer_uint(lisp, (pk_u32)(str.length));
+        pk_error_writer(lisp);
         return &PK_ATOM_EMPTY_STRING;
     }
     if (orient.from == orient.to) {
@@ -131,7 +138,12 @@ PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pa
 
 PKAtomString *pk_atom_string_el(Pocket lisp, PKAtomString *string, pk_u32 index) {
     if (index >= string->str.length) {
-        pk_errorf(lisp, "index: %u, longer than the string length: %u", index, string->str.length);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("index: "));
+        pk_writer_uint(lisp, (pk_u32)(index));
+        pk_writer_string(lisp, pk_str(", longer than the string length: "));
+        pk_writer_uint(lisp, (pk_u32)(string->str.length));
+        pk_error_writer(lisp);
         return &PK_ATOM_EMPTY_STRING;
     }
     PKStr str = (PKStr) {
