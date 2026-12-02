@@ -1,11 +1,7 @@
 #include "pocket_internals.h"
 
 PKAtom *pk_atom_property_put(Pocket lisp, PKAtom *object, PKHashmap *props, PKAtom *key, PKAtom *value) {
-    if (pk_atom_is_nil(value)) {
-        (void)pk_hashmap_remove(lisp, props, key);
-    } else {
-        (void)pk_hashmap_insert(lisp, props, key, value, PK_HASHMAP_INSERT_NORMAL);
-    }
+    (void)pk_hashmap_insert(lisp, props, key, value, PK_HASHMAP_INSERT_NORMAL);
     return object;
 }
 

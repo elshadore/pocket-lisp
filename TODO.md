@@ -2,8 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] Add undefined as a comptime symbol and change things
-
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
   
