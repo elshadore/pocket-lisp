@@ -108,7 +108,7 @@ void pk_cmp_push_op(Pocket lisp, PKCompiler *c, pk_u8 op, pk_u32 value, pk_u32 w
 
 void pk_cmp_push_load(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_LOAD;
+    pk_u8 op = PK_OP_LOAD_U8;
     if (width == 2) {
         op = PK_OP_LOAD_U16;
     } else if (width == 4) {
@@ -121,12 +121,12 @@ void pk_cmp_push_load_number(Pocket lisp, PKCompiler *c, pk_u32 value) {
     if (value > UINT8_MAX) {
         pk_errors(lisp, pk_str("number literal too big for LOAD_NUMBER"));
     }
-    pk_cmp_push_op(lisp, c, PK_OP_LOAD_NUMBER, value, 1);
+    pk_cmp_push_op(lisp, c, PK_OP_LOAD_NUMBER_U8, value, 1);
 }
 
 void pk_cmp_push_fetch(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_FETCH;
+    pk_u8 op = PK_OP_FETCH_U8;
     if (width == 2) {
         op = PK_OP_FETCH_U16;
     } else if (width == 4) {
@@ -137,7 +137,7 @@ void pk_cmp_push_fetch(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_ffetch(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_FFETCH;
+    pk_u8 op = PK_OP_FFETCH_U8;
     if (width == 2) {
         op = PK_OP_FFETCH_U16;
     } else if (width == 4) {
@@ -148,7 +148,7 @@ void pk_cmp_push_ffetch(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_call(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_CALL;
+    pk_u8 op = PK_OP_CALL_U8;
     if (width == 2) {
         op = PK_OP_CALL_U16;
     } else if (width == 4) {
@@ -159,7 +159,7 @@ void pk_cmp_push_call(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_jmp_unless(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_JMP_UNLESS;
+    pk_u8 op = PK_OP_JMP_UNLESS_U8;
     if (width == 2) {
         op = PK_OP_JMP_UNLESS_U16;
     } else if (width == 4) {
@@ -170,7 +170,7 @@ void pk_cmp_push_jmp_unless(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_jmp_when(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_JMP_WHEN;
+    pk_u8 op = PK_OP_JMP_WHEN_U8;
     if (width == 2) {
         op = PK_OP_JMP_WHEN_U16;
     } else if (width == 4) {
@@ -181,7 +181,7 @@ void pk_cmp_push_jmp_when(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_jmp(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_JMP;
+    pk_u8 op = PK_OP_JMP_U8;
     if (width == 2) {
         op = PK_OP_JMP_U16;
     } else if (width == 4) {
@@ -192,7 +192,7 @@ void pk_cmp_push_jmp(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_jmp_back(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_JMP_BACK;
+    pk_u8 op = PK_OP_JMP_BACK_U8;
     if (width == 2) {
         op = PK_OP_JMP_BACK_U16;
     } else if (width == 4) {
@@ -203,7 +203,7 @@ void pk_cmp_push_jmp_back(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_let(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_LET;
+    pk_u8 op = PK_OP_LET_U8;
     if (width == 2) {
         op = PK_OP_LET_U16;
     } else if (width == 4) {
@@ -214,7 +214,7 @@ void pk_cmp_push_let(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_flet(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_FLET;
+    pk_u8 op = PK_OP_FLET_U8;
     if (width == 2) {
         op = PK_OP_FLET_U16;
     } else if (width == 4) {
@@ -225,7 +225,7 @@ void pk_cmp_push_flet(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_make_list(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_MAKE_LIST;
+    pk_u8 op = PK_OP_MAKE_LIST_U8;
     if (width == 2) {
         op = PK_OP_MAKE_LIST_U16;
     } else if (width == 4) {
@@ -236,7 +236,7 @@ void pk_cmp_push_make_list(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_make_list_packed(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_MAKE_LIST_PACKED;
+    pk_u8 op = PK_OP_MAKE_LIST_PACKED_U8;
     if (width == 2) {
         op = PK_OP_MAKE_LIST_PACKED_U16;
     } else if (width == 4) {
@@ -247,7 +247,7 @@ void pk_cmp_push_make_list_packed(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_merge_lists(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_MERGE_LISTS;
+    pk_u8 op = PK_OP_MERGE_LISTS_U8;
     if (width == 2) {
         op = PK_OP_MERGE_LISTS_U16;
     } else if (width == 4) {
@@ -258,7 +258,7 @@ void pk_cmp_push_merge_lists(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_strcat(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_STRCAT;
+    pk_u8 op = PK_OP_STRCAT_U8;
     if (width == 2) {
         op = PK_OP_STRCAT_U16;
     } else if (width == 4) {
@@ -269,7 +269,7 @@ void pk_cmp_push_strcat(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_dupe(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_DUPE;
+    pk_u8 op = PK_OP_DUPE_U8;
     if (width == 2) {
         op = PK_OP_DUPE_U16;
     } else if (width == 4) {
@@ -280,7 +280,7 @@ void pk_cmp_push_dupe(Pocket lisp, PKCompiler *c, pk_u32 value) {
 
 void pk_cmp_push_popn(Pocket lisp, PKCompiler *c, pk_u32 value) {
     pk_u32 width = pk_cmp_operand_width(value);
-    pk_u8 op = PK_OP_POPN;
+    pk_u8 op = PK_OP_POPN_U8;
     if (width == 2) {
         op = PK_OP_POPN_U16;
     } else if (width == 4) {
@@ -308,7 +308,7 @@ void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom) {
     }
     if (pk_atom_is_number(atom)) {
         if (pk_atom_number_is_byte((PKAtomNumber *)atom)) {
-            pk_cmp_push_byte(lisp, c, PK_OP_LOAD_NUMBER);
+            pk_cmp_push_byte(lisp, c, PK_OP_LOAD_NUMBER_U8);
             pk_cmp_push_byte(lisp, c, (pk_u8)atom->number.num.as.i);
             return;
         }
@@ -511,7 +511,7 @@ void pk_compile_jmp_rec(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op) {
     }
 
     pk_u8 jop = PK_OP_JMP_WHEN_U32;
-    if (op == PK_OP_JMP_UNLESS) {
+    if (op == PK_OP_JMP_UNLESS_U8) {
         jop = PK_OP_JMP_UNLESS_U32;
     }
     pk_cmp_push_byte(lisp, c, jop);
@@ -707,9 +707,9 @@ bool pk_compile_special(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PKAtom
     } else if (symbol == lisp->cache.protect) {
         pk_compile_protect(lisp, c, args);
     } else if (symbol == lisp->cache.sym_and) {
-        pk_compile_jmp(lisp, c, args, PK_OP_JMP_UNLESS, PK_OP_LOAD_TRUE);
+        pk_compile_jmp(lisp, c, args, PK_OP_JMP_UNLESS_U8, PK_OP_LOAD_TRUE);
     } else if (symbol == lisp->cache.sym_or) {
-        pk_compile_jmp(lisp, c, args, PK_OP_JMP_WHEN, PK_OP_LOAD_NIL);
+        pk_compile_jmp(lisp, c, args, PK_OP_JMP_WHEN_U8, PK_OP_LOAD_NIL);
     } else if (symbol == lisp->cache.setq) {
         pk_compile_set(lisp, c, args, PK_ENV_VAR);
     } else if (symbol == lisp->cache.fsetq) {

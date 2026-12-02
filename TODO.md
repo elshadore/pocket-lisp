@@ -5,12 +5,12 @@ The todo list for POCKET LISP
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
   
-- [ ] instead of `pk_cmp_op_variant` and `pk_cmp_emit` dispatch individual function dispatches
+- [ ] All ops that are `_U8` should be labelled as such.
 
 - [ ] width dispatch in vm needs to be removed
   - write things normally
 
-- [ ] All ops that are `_U8` should be labelled as such.
+- [ ] we have variadic ops in the compiler that are not using the `pk_cmp_push*` function
 
 - [ ] All JMPS should be U16
   

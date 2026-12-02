@@ -130,7 +130,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_LOAD:
         case PK_OP_LOAD_U8:
         case PK_OP_LOAD_U16:
         case PK_OP_LOAD_U32: {
@@ -150,14 +149,12 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_LOAD_NUMBER:
         case PK_OP_LOAD_NUMBER_U8: {
             pk_vm_inc(lisp, vm);
             pk_stack_push(lisp, (PKAtom *)pk_atom_byte(lisp, pk_vat(vm)));
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_CALL:
         case PK_OP_CALL_U8:
         case PK_OP_CALL_U16:
         case PK_OP_CALL_U32: {
@@ -186,7 +183,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_JMP_UNLESS:
         case PK_OP_JMP_UNLESS_U8:
         case PK_OP_JMP_UNLESS_U16:
         case PK_OP_JMP_UNLESS_U32: {
@@ -200,7 +196,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             }
             return;
         }
-        case PK_OP_JMP_WHEN:
         case PK_OP_JMP_WHEN_U8:
         case PK_OP_JMP_WHEN_U16:
         case PK_OP_JMP_WHEN_U32: {
@@ -214,7 +209,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             }
             return;
         }
-        case PK_OP_JMP:
         case PK_OP_JMP_U8:
         case PK_OP_JMP_U16:
         case PK_OP_JMP_U32: {
@@ -223,7 +217,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_jmp(lisp, vm, jmp - (width - 1));
             return;
         }
-        case PK_OP_JMP_BACK:
         case PK_OP_JMP_BACK_U8:
         case PK_OP_JMP_BACK_U16:
         case PK_OP_JMP_BACK_U32: {
@@ -232,28 +225,24 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_jmp_back(lisp, vm, jmp + (width - 1));
             return;
         }
-        case PK_OP_LET:
         case PK_OP_LET_U8:
         case PK_OP_LET_U16:
         case PK_OP_LET_U32: {
             pk_vm_op_let(lisp, vm, PK_ENV_VAR, pk_opcode_operand_size(vm->op));
             return;
         }
-        case PK_OP_FLET:
         case PK_OP_FLET_U8:
         case PK_OP_FLET_U16:
         case PK_OP_FLET_U32: {
             pk_vm_op_let(lisp, vm, PK_ENV_FUN, pk_opcode_operand_size(vm->op));
             return;
         }
-        case PK_OP_FETCH:
         case PK_OP_FETCH_U8:
         case PK_OP_FETCH_U16:
         case PK_OP_FETCH_U32: {
             pk_vm_op_get(lisp, vm, PK_ENV_VAR, pk_opcode_operand_size(vm->op));
             return;
         }
-        case PK_OP_FFETCH:
         case PK_OP_FFETCH_U8:
         case PK_OP_FFETCH_U16:
         case PK_OP_FFETCH_U32: {
@@ -268,7 +257,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_op_set(lisp, vm, PK_ENV_FUN);
             return;
         }
-        case PK_OP_MAKE_LIST:
         case PK_OP_MAKE_LIST_U8:
         case PK_OP_MAKE_LIST_U16:
         case PK_OP_MAKE_LIST_U32: {
@@ -277,7 +265,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_MAKE_LIST_PACKED:
         case PK_OP_MAKE_LIST_PACKED_U8:
         case PK_OP_MAKE_LIST_PACKED_U16:
         case PK_OP_MAKE_LIST_PACKED_U32: {
@@ -286,7 +273,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_MERGE_LISTS:
         case PK_OP_MERGE_LISTS_U8:
         case PK_OP_MERGE_LISTS_U16:
         case PK_OP_MERGE_LISTS_U32: {
@@ -295,7 +281,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_STRCAT:
         case PK_OP_STRCAT_U8:
         case PK_OP_STRCAT_U16:
         case PK_OP_STRCAT_U32: {
@@ -304,7 +289,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_DUPE:
         case PK_OP_DUPE_U8:
         case PK_OP_DUPE_U16:
         case PK_OP_DUPE_U32: {
@@ -353,7 +337,6 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_POPN:
         case PK_OP_POPN_U8:
         case PK_OP_POPN_U16:
         case PK_OP_POPN_U32: {
