@@ -1010,7 +1010,6 @@ void pk_std_load_cfun(Pocket lisp) {
 
         {.symbol = pk_str("floor"), .fun = pk_fun_floor, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("ceil"), .fun = pk_fun_ceil, .args = 1, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("ciel"), .fun = pk_fun_ceil, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("truncate"), .fun = pk_fun_truncate, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("round"), .fun = pk_fun_round, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("lerp"), .fun = pk_fun_lerp, .args = 3, .arity = PK_ARITY_NORMAL},
