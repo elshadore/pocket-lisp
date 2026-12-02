@@ -95,7 +95,7 @@ PKAtom *pk_funcall_resolve_function(Pocket lisp, PKAtom *symbol) {
     
     PKAtomSymbol *asym = (PKAtomSymbol *)symbol;
 
-    PKAtom *fetch = pk_env_fetch(lisp, PK_ENV_FUN, asym);
+    PKAtom *fetch = pk_env_fetch_or_undefined(lisp, PK_ENV_FUN, asym);
     if (pk_atom_is_undefined(fetch)) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("undefined function: "));

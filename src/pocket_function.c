@@ -181,7 +181,7 @@ PKAtomString *pk_atom_hexdump(Pocket lisp, PKAtom *atom) {
     // TODO: function lookup utility;
     PKAtom *a = atom;
     if (pk_atom_is_symbol(a)) {
-        a = pk_env_fetch(lisp, PK_ENV_FUN, (PKAtomSymbol *)a);
+        a = pk_env_fetch_or_undefined(lisp, PK_ENV_FUN, (PKAtomSymbol *)a);
         if (pk_atom_is_undefined(a)) {
             PKStr name = ((PKAtomSymbol *)atom)->name->str;
             pk_errorf(lisp, "pk_atom_hexdump: undefined function %.*s", (int)name.length, name.c);

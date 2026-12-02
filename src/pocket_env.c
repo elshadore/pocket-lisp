@@ -16,8 +16,12 @@ PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *o
     }
 }
 
+PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
+    return pk_env_fetch_or(lisp, env, symbol, &PK_ATOM_UNDEFINED);
+}
+
 PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
-    PKAtom *result = pk_env_fetch_or(lisp, env, symbol, &PK_ATOM_UNDEFINED);
+    PKAtom *result = pk_env_fetch_or_undefined(lisp, env, symbol);
     if (pk_atom_is_undefined(result)) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("symbol is undefined: "));
@@ -88,7 +92,7 @@ PKAtom *pk_env_alist(Pocket lisp, PK_ENV env) {
                 continue;
             }
             
-            PKAtom *value = pk_env_fetch(lisp, env, (PKAtomSymbol *)symbol);
+            PKAtom *value = pk_env_fetch_or_undefined(lisp, env, (PKAtomSymbol *)symbol);
             if (pk_atom_is_undefined(value)) {
                 continue;
             }

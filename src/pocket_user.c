@@ -201,12 +201,8 @@ void pk_fetch_or(Pocket lisp, PK_ENV env, int symbol, int or) {
 
 bool pk_is_bound(Pocket lisp, PK_ENV env, int symbol) {
     PKAtom *asymbol = pk_stack_get(lisp, symbol);
-    PKAtom *result = pk_env_fetch(lisp, env, pk_atom_assert_symbol(lisp, asymbol));
-    if (pk_atom_is_undefined(result)) {
-        return false;
-    } else {
-        return true;
-    }
+    PKAtom *result = pk_env_fetch_or_undefined(lisp, env, pk_atom_assert_symbol(lisp, asymbol));
+    return !pk_atom_is_undefined(result);
 }
 
 void pk_unbind(Pocket lisp, PK_ENV env, int symbol) {
