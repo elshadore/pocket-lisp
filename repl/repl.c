@@ -22,7 +22,7 @@ void run_repl(void *user_closure, Pocket lisp) {
 
     pk_push_symbol(lisp, pk_str("args"));
     pk_set(lisp, PK_ENV_VAR, -1, -2);
-    pk_popn(lisp, repl->argc + 3);
+    pk_popn(lisp, (pk_u32)repl->argc + 3);
 
     pk_push_string(lisp, pk_str(REPL_CODE));
     pk_parse(lisp, -1, PK_MODE_EXPRLIST);

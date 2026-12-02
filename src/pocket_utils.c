@@ -1,5 +1,14 @@
 #include "pocket_internals.h"
 
+pk_u32 pk_size_t_to_u32(Pocket lisp, size_t value) {
+    if (value > UINT32_MAX) {
+        pk_errors(lisp, pk_str("value is greater than u32 max"));
+        return 0;
+    } else {
+        return (pk_u32)value;
+    }
+}
+
 PKStr pk_blob_to_str(PKBlob bytes) {
     return (PKStr) {
         .c = (char *)bytes.e,
@@ -109,7 +118,7 @@ pk_u8 pk_blob_to_byte(Pocket lisp, PKBlob blob) {
 }
 
 pk_u16 pk_bytes_read_u16(pk_u8 *bytes, pk_u32 i) {
-    return (pk_u32)bytes[i] | ((pk_u32)bytes[i + 1] << 8);
+    return (pk_u16)bytes[i] | ((pk_u16)bytes[i + 1] << 8);
 }
 
 pk_u32 pk_bytes_read_u32(pk_u8 *bytes, pk_u32 i) {

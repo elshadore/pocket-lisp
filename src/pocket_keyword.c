@@ -22,7 +22,7 @@ PKAtomKeyword *pk_atom_keyword(Pocket lisp, PKStr keyword) {
 }
 
 PKAtomKeyword *pk_atom_keywordc(Pocket lisp, char *ckeyword) {
-    PKStr keyword = pk_str_from_cstr(ckeyword);
+    PKStr keyword = pk_str_from_cstr(lisp, ckeyword);
     return pk_atom_keyword(lisp, keyword);
 }
 

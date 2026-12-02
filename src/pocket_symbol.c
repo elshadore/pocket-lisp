@@ -88,7 +88,7 @@ PKAtom *pk_atom_symbol_properties_clear(Pocket lisp, PKAtomSymbol *symbol) {
 }
 
 PKAtomSymbol *pk_atom_symbolc(Pocket lisp, char *csymbol) {
-    PKStr symbol = pk_str_from_cstr(csymbol);
+    PKStr symbol = pk_str_from_cstr(lisp, csymbol);
     return pk_atom_symbol(lisp, symbol);
 }
 

@@ -162,6 +162,7 @@ pub fn build(b: *std.Build) void {
         "-std=c99",
         "-Wall",
         "-Wextra",
+        "-Wconversion",
         "-Werror",
         optimize_flag,
     };
@@ -199,6 +200,7 @@ pub fn build(b: *std.Build) void {
         "-std=c99",
         "-Wall",
         "-Wextra",
+        "-Wconversion",
         "-Werror",
         optimize_flag,
         "-fvisibility=hidden"

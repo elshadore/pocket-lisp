@@ -54,7 +54,7 @@ target_include_directories(pocket
     PUBLIC include
     PRIVATE src repl .
 )
-target_compile_options(pocket PRIVATE -Wall -Wextra -Werror)
+target_compile_options(pocket PRIVATE -Wall -Wextra -Wconversion -Werror)
 target_compile_definitions(pocket PRIVATE $<$<CONFIG:Debug>:PK_CFLAG_DEBUG>)
 target_link_libraries(pocket PUBLIC m)
 
@@ -63,7 +63,7 @@ target_include_directories(pocket_shared
     PUBLIC include
     PRIVATE src repl .
 )
-target_compile_options(pocket_shared PRIVATE -Wall -Wextra -Werror -fvisibility=hidden)
+target_compile_options(pocket_shared PRIVATE -Wall -Wextra -Wconversion -Werror -fvisibility=hidden)
 target_compile_definitions(pocket_shared PRIVATE PK_CFLAG_SHARED $<$<CONFIG:Debug>:PK_CFLAG_DEBUG>)
 target_link_libraries(pocket_shared PUBLIC m)
 set_target_properties(pocket_shared PROPERTIES OUTPUT_NAME pocket)
@@ -71,6 +71,6 @@ set_target_properties(pocket_shared PROPERTIES OUTPUT_NAME pocket)
 add_executable(pocket_repl repl/repl.c)
 target_link_libraries(pocket_repl PRIVATE pocket)
 target_include_directories(pocket_repl PRIVATE src repl .)
-target_compile_options(pocket_repl PRIVATE -Wall -Wextra -Werror)
+target_compile_options(pocket_repl PRIVATE -Wall -Wextra -Wconversion -Werror)
 target_compile_definitions(pocket_repl PRIVATE $<$<CONFIG:Debug>:PK_CFLAG_DEBUG>)
 set_target_properties(pocket_repl PROPERTIES OUTPUT_NAME pocket)

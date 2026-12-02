@@ -25,8 +25,8 @@ PKStr pk_str_dupe(Pocket lisp, PKStr input) {
     };
 }
 
-PKStr pk_str_from_cstr(char *cstr) {
-    pk_u32 length = strlen(cstr);
+PKStr pk_str_from_cstr(Pocket lisp, char *cstr) {
+    pk_u32 length = pk_size_t_to_u32(lisp, strlen(cstr));
     return (PKStr) {
         .c = cstr,
         .length = length,

@@ -51,7 +51,7 @@ PKAtomString *pk_atom_string_alloc(Pocket lisp, pk_u32 length) {
 }
 
 PKAtomString *pk_atom_stringc(Pocket lisp, char *cstring) {
-    PKStr string = pk_str_from_cstr(cstring);
+    PKStr string = pk_str_from_cstr(lisp, cstring);
     return pk_atom_string(lisp, string);
 }
 

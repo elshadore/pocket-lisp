@@ -1053,7 +1053,7 @@ void pk_writer_atom(Pocket lisp, PKAtom *atom);
     
 PKStr pk_str_alloc(Pocket lisp, pk_u32 length);
 PKStr pk_str_dupe(Pocket lisp, PKStr input);
-PKStr pk_str_from_cstr(char *cstr);
+PKStr pk_str_from_cstr(Pocket lisp, char *cstr);
 bool pk_str_eq(PKStr a, PKStr b);
 bool pk_str_needs_bars(PKStr string);
 void pk_str_reverse_mut(PKStr string);
@@ -1088,6 +1088,7 @@ void pk_blob_reverse_mut(PKBlob blob);
     
 pk_u16 pk_bytes_read_u16(pk_u8 *bytes, pk_u32 i);
 pk_u32 pk_bytes_read_u32(pk_u8 *bytes, pk_u32 i);
+pk_u32 pk_size_t_to_u32(Pocket lisp, size_t value);
 
 PKAccum pk_accum_new(Pocket lisp);
 PKAccum pk_accum_new_with(Pocket lisp, PKAtom *init);

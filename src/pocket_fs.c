@@ -91,10 +91,10 @@ PKAtomString *pk_fs_file_read_string(Pocket lisp, PKAtomString *file_path) {
 
     PKAtomString *result = pk_atom_string_alloc(lisp, (pk_u32)length);
 
-    pk_u32 read = fread(result->str.c, 1, (pk_u32)length, file);
+    size_t read = fread(result->str.c, 1, (pk_u32)length, file);
     fclose(file);
 
-    if ((pk_u32)length != read) {
+    if ((size_t)length != read) {
         pk_errors(lisp, pk_str("cannot read file"));
     }
 
@@ -118,10 +118,10 @@ PKAtomBlob *pk_fs_file_read_bytes(Pocket lisp, PKAtomString *file_path) {
 
     PKAtomBlob *result = pk_atom_blob_alloc(lisp, (pk_u32)length);
 
-    pk_u32 read = fread(result->bytes.e, 1, (pk_u32)length, file);
+    size_t read = fread(result->bytes.e, 1, (pk_u32)length, file);
     fclose(file);
 
-    if ((pk_u32)length != read) {
+    if ((size_t)length != read) {
         pk_errors(lisp, pk_str("cannot read file"));
     }
 

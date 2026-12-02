@@ -63,9 +63,10 @@ void pk_writer_string(Pocket lisp, PKStr string) {
 }
 
 void pk_writer_cstr(Pocket lisp, const char *cstr) {
+    pk_u32 length = pk_size_t_to_u32(lisp, strlen(cstr));
     pk_writer_string(lisp, (PKStr) {
         .c = (char *)cstr,
-        .length = strlen(cstr),
+        .length = length,
     });
 }
 
