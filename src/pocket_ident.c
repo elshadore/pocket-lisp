@@ -52,7 +52,7 @@ PKStr pk_ident_opcode(pk_u8 op) {
         case PK_OP_LOAD: return pk_str("LOAD");
         case PK_OP_LOAD_NIL: return pk_str("LOAD_NIL");
         case PK_OP_LOAD_TRUE: return pk_str("LOAD_TRUE");
-        case PK_OP_LOAD_BYTE: return pk_str("LOAD_BYTE");
+        case PK_OP_LOAD_NUMBER: return pk_str("LOAD_NUMBER");
         case PK_OP_CALL: return pk_str("CALL");
         case PK_OP_BLOCK_BEGIN: return pk_str("BLOCK_BEGIN");
         case PK_OP_BLOCK_END: return pk_str("BLOCK_END");
@@ -89,9 +89,9 @@ PKStr pk_ident_opcode(pk_u8 op) {
         case PK_OP_LOAD_U8: return pk_str("LOAD_U8");
         case PK_OP_LOAD_U16: return pk_str("LOAD_U16");
         case PK_OP_LOAD_U32: return pk_str("LOAD_U32");
-        case PK_OP_LOAD_BYTE_U8: return pk_str("LOAD_BYTE_U8");
-        case PK_OP_LOAD_BYTE_U16: return pk_str("LOAD_BYTE_U16");
-        case PK_OP_LOAD_BYTE_U32: return pk_str("LOAD_BYTE_U32");
+        case PK_OP_LOAD_NUMBER_U8: return pk_str("LOAD_NUMBER_U8");
+        case PK_OP_LOAD_NUMBER_U16: return pk_str("LOAD_NUMBER_U16");
+        case PK_OP_LOAD_NUMBER_U32: return pk_str("LOAD_NUMBER_U32");
         case PK_OP_FETCH_U8: return pk_str("FETCH_U8");
         case PK_OP_FETCH_U16: return pk_str("FETCH_U16");
         case PK_OP_FETCH_U32: return pk_str("FETCH_U32");
@@ -163,7 +163,7 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
         case PK_OP_LOAD: return PK_OPCODE_TY_LOAD;
         case PK_OP_LOAD_NIL: return PK_OPCODE_TY_NORMAL;
         case PK_OP_LOAD_TRUE: return PK_OPCODE_TY_NORMAL;
-        case PK_OP_LOAD_BYTE: return PK_OPCODE_TY_LIT;
+        case PK_OP_LOAD_NUMBER: return PK_OPCODE_TY_LIT;
             
         case PK_OP_SET_VAR: return PK_OPCODE_TY_NORMAL;
         case PK_OP_SET_FUN: return PK_OPCODE_TY_NORMAL;
@@ -185,12 +185,11 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
         case PK_OP_DUPE: return PK_OPCODE_TY_LIT;
         case PK_OP_POPN: return PK_OPCODE_TY_LIT;
 
-        case PK_OP_LOAD_U8: return PK_OPCODE_TY_LOAD;
         case PK_OP_LOAD_U16: return PK_OPCODE_TY_LOAD_U16;
         case PK_OP_LOAD_U32: return PK_OPCODE_TY_LOAD_U32;
-        case PK_OP_LOAD_BYTE_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_LOAD_BYTE_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_LOAD_BYTE_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_LOAD_NUMBER_U8: return PK_OPCODE_TY_LIT;
+        case PK_OP_LOAD_NUMBER_U16: return PK_OPCODE_TY_LIT_U16;
+        case PK_OP_LOAD_NUMBER_U32: return PK_OPCODE_TY_LIT_U32;
         case PK_OP_FETCH_U8: return PK_OPCODE_TY_LOAD;
         case PK_OP_FETCH_U16: return PK_OPCODE_TY_LOAD_U16;
         case PK_OP_FETCH_U32: return PK_OPCODE_TY_LOAD_U32;
