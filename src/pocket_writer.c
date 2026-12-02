@@ -30,20 +30,20 @@ void pk_writer_destroy(Pocket lisp) {
     lisp->writer = PK_WRITER_EMPTY;
 }
 
-void pk_writer_byte(Pocket lisp, pk_u8 byte) {
+void pk_writer_raw_byte(Pocket lisp, pk_u8 byte) {
     pk_writer_expand(lisp, 1);
     lisp->writer.e[lisp->writer.count++] = byte;
 }
 
 void pk_writer_u32(Pocket lisp, pk_u32 value) {
-    pk_writer_byte(lisp, (pk_u8)(value & 0xFF));
-    pk_writer_byte(lisp, (pk_u8)((value >> 8) & 0xFF));
-    pk_writer_byte(lisp, (pk_u8)((value >> 16) & 0xFF));
-    pk_writer_byte(lisp, (pk_u8)((value >> 24) & 0xFF));
+    pk_writer_raw_byte(lisp, (pk_u8)(value & 0xFF));
+    pk_writer_raw_byte(lisp, (pk_u8)((value >> 8) & 0xFF));
+    pk_writer_raw_byte(lisp, (pk_u8)((value >> 16) & 0xFF));
+    pk_writer_raw_byte(lisp, (pk_u8)((value >> 24) & 0xFF));
 }
 
 void pk_writer_char(Pocket lisp, char c) {
-    pk_writer_byte(lisp, (pk_u8)c);
+    pk_writer_raw_byte(lisp, (pk_u8)c);
 }
 
 void pk_writer_bytes(Pocket lisp, PKBlob bytes) {
@@ -211,6 +211,73 @@ void pk_writer_int_binary(Pocket lisp, int integer) {
 
     do {
         unsigned int digit = dec % 2;
+        pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
+    } while ((dec /= 2) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
+}
+
+void pk_writer_byte(Pocket lisp, pk_u8 byte) {
+    pk_u32 save = lisp->writer.count;
+    pk_u32 dec = byte;
+
+    do {
+        pk_u32 digit = dec % 10;
+        pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
+    } while ((dec /= 10) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
+}
+
+void pk_writer_byte_hex(Pocket lisp, pk_u8 byte) {
+    pk_u32 dec = byte;
+    pk_writer_string(lisp, pk_str("0x"));
+    pk_u32 save = lisp->writer.count;
+
+    do {
+        pk_u32 digit = dec % 16;
+        pk_writer_char(lisp, pk_char_from_hex((pk_u8)digit));
+    } while ((dec /= 16) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
+}
+
+void pk_writer_byte_octal(Pocket lisp, pk_u8 byte) {
+    pk_u32 dec = byte;
+    pk_writer_string(lisp, pk_str("0o"));
+    pk_u32 save = lisp->writer.count;
+
+    do {
+        pk_u32 digit = dec % 8;
+        pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
+    } while ((dec /= 8) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
+}
+
+void pk_writer_byte_binary(Pocket lisp, pk_u8 byte) {
+    pk_u32 dec = byte;
+    pk_writer_string(lisp, pk_str("0b"));
+    pk_u32 save = lisp->writer.count;
+
+    do {
+        pk_u32 digit = dec % 2;
         pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
     } while ((dec /= 2) > 0);
 

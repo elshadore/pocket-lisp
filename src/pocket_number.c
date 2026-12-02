@@ -77,7 +77,7 @@ void pk_atom_number_to_bytes_trimmed_writer(Pocket lisp, PKAtomNumber *number) {
             }
 
             for (pk_u32 i = length; i > 0; --i) {
-                pk_writer_byte(lisp, (pk_u8)(bits >> ((i - 1) * 8)));
+                pk_writer_raw_byte(lisp, (pk_u8)(bits >> ((i - 1) * 8)));
             }
             break;
         }

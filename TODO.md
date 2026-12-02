@@ -2,12 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] number printing
-  - [ ] hex
-  - [ ] octal
-  - [ ] binary
-  - for int and byte
-  
 - [ ] does parse num overflow?
 
 - [ ] User Review of Macro

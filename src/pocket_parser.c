@@ -502,7 +502,7 @@ PKAtom *pk_parse_atom_blob(Pocket lisp, PKParser *r) {
             if (number.as.i < 0 || number.as.i > UINT8_MAX) {
                 pk_parser_error(lisp, r, pk_str("blob element is outside the byte range 0..255"));
             }
-            pk_writer_byte(lisp, (pk_u8)number.as.i);
+            pk_writer_raw_byte(lisp, (pk_u8)number.as.i);
             first = false;
             whitespace = pk_parser_trim_whitespace(r);
         }
