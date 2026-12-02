@@ -1,11 +1,15 @@
 #include "pocket_internals.h"
 
 PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) {
+    const char *fname = "c";
+    if (type == PK_FUNTY_LISP) {
+        fname = "lisp";
+    }
     switch (arity.type) {
         case PK_INT_ARITY_NORMAL: {
             if (args != arity.args) {
                 pk_errorf(lisp, "pk_callconv_: %s function expects exactly %u args, got %u",
-                    type == PK_FUNTY_LISP ? "lisp" : "c", arity.args, args);
+                    fname, arity.args, args);
                 return PK_CALLCONV_EMPTY;
             } else {
                 return (PKCallConv) {
@@ -19,11 +23,11 @@ PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) 
             pk_u8 min = arity.args - arity.options;
             if (args < min) {
                 pk_errorf(lisp, "pk_callconv_: %s function expects at least %u args (of %u, %u optional), got %u",
-                    type == PK_FUNTY_LISP ? "lisp" : "c", min, arity.args, arity.options, args);
+                    fname, min, arity.args, arity.options, args);
                 return PK_CALLCONV_EMPTY;
             } else if (args > arity.args) {
                 pk_errorf(lisp, "pk_callconv_: %s function expects at most %u args (of %u, %u optional), got %u",
-                    type == PK_FUNTY_LISP ? "lisp" : "c", arity.args, arity.args, arity.options, args);
+                    fname, arity.args, arity.args, arity.options, args);
                 return PK_CALLCONV_EMPTY;
             } else {
                 return (PKCallConv) {
@@ -64,7 +68,7 @@ PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) 
                 }
             } else {
                 pk_errorf(lisp, "pk_callconv_: %s function expects at least %u args, got %u",
-                    type == PK_FUNTY_LISP ? "lisp" : "c", arity.args, args);
+                    fname, arity.args, args);
                 return PK_CALLCONV_EMPTY;
             }
         }

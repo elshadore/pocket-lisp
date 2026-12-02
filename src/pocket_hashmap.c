@@ -61,7 +61,11 @@ PKHashmapSlot *pk_hashmap_find(Pocket lisp, PKHashmap *map, PKAtom *key, pk_u32 
                 break;
             }
             case PK_HASHMAP_SLOT_UNOCCUPIED: {
-                *vacancy = (first_vacancy == UINT32_MAX) ? index : first_vacancy;
+                if (first_vacancy == UINT32_MAX) {
+                    *vacancy = index;
+                } else {
+                    *vacancy = first_vacancy;
+                }
                 return NULL;
             }
             default: break;
@@ -69,7 +73,11 @@ PKHashmapSlot *pk_hashmap_find(Pocket lisp, PKHashmap *map, PKAtom *key, pk_u32 
         index = (index + 1) & (map->capacity - 1);
     }
 
-    *vacancy = (first_vacancy == UINT32_MAX) ? 0 : first_vacancy;
+    if (first_vacancy == UINT32_MAX) {
+        *vacancy = 0;
+    } else {
+        *vacancy = first_vacancy;
+    }
     return NULL;
 }
 
