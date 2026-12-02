@@ -301,10 +301,66 @@ typedef struct PKAtomCFun_ {
 #define PK_OP_LIST_POP_REST (37)
 #define PK_OP_LOAD_BYTE (38)
 
+#define PK_OP_LOAD_U8 (39)
+#define PK_OP_LOAD_U16 (40)
+#define PK_OP_LOAD_U32 (41)
+#define PK_OP_LOAD_BYTE_U8 (42)
+#define PK_OP_LOAD_BYTE_U16 (43)
+#define PK_OP_LOAD_BYTE_U32 (44)
+#define PK_OP_FETCH_U8 (45)
+#define PK_OP_FETCH_U16 (46)
+#define PK_OP_FETCH_U32 (47)
+#define PK_OP_FFETCH_U8 (48)
+#define PK_OP_FFETCH_U16 (49)
+#define PK_OP_FFETCH_U32 (50)
+#define PK_OP_CALL_U8 (51)
+#define PK_OP_CALL_U16 (52)
+#define PK_OP_CALL_U32 (53)
+#define PK_OP_JMP_UNLESS_U8 (54)
+#define PK_OP_JMP_UNLESS_U16 (55)
+#define PK_OP_JMP_UNLESS_U32 (56)
+#define PK_OP_JMP_WHEN_U8 (57)
+#define PK_OP_JMP_WHEN_U16 (58)
+#define PK_OP_JMP_WHEN_U32 (59)
+#define PK_OP_JMP_U8 (60)
+#define PK_OP_JMP_U16 (61)
+#define PK_OP_JMP_U32 (62)
+#define PK_OP_JMP_BACK_U8 (63)
+#define PK_OP_JMP_BACK_U16 (64)
+#define PK_OP_JMP_BACK_U32 (65)
+#define PK_OP_LET_U8 (66)
+#define PK_OP_LET_U16 (67)
+#define PK_OP_LET_U32 (68)
+#define PK_OP_FLET_U8 (69)
+#define PK_OP_FLET_U16 (70)
+#define PK_OP_FLET_U32 (71)
+#define PK_OP_MAKE_LIST_U8 (72)
+#define PK_OP_MAKE_LIST_U16 (73)
+#define PK_OP_MAKE_LIST_U32 (74)
+#define PK_OP_MAKE_LIST_PACKED_U8 (75)
+#define PK_OP_MAKE_LIST_PACKED_U16 (76)
+#define PK_OP_MAKE_LIST_PACKED_U32 (77)
+#define PK_OP_MERGE_LISTS_U8 (78)
+#define PK_OP_MERGE_LISTS_U16 (79)
+#define PK_OP_MERGE_LISTS_U32 (80)
+#define PK_OP_STRCAT_U8 (81)
+#define PK_OP_STRCAT_U16 (82)
+#define PK_OP_STRCAT_U32 (83)
+#define PK_OP_DUPE_U8 (84)
+#define PK_OP_DUPE_U16 (85)
+#define PK_OP_DUPE_U32 (86)
+#define PK_OP_POPN_U8 (87)
+#define PK_OP_POPN_U16 (88)
+#define PK_OP_POPN_U32 (89)
+
 typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_NORMAL = 0,
     PK_OPCODE_TY_LOAD,
-    PK_OPCODE_TY_LIT
+    PK_OPCODE_TY_LIT,
+    PK_OPCODE_TY_LOAD_U16,
+    PK_OPCODE_TY_LOAD_U32,
+    PK_OPCODE_TY_LIT_U16,
+    PK_OPCODE_TY_LIT_U32
 } PK_OPCODE_TY;
 
 typedef struct PKAtomLFun_ {
