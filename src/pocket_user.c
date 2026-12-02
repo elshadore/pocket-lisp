@@ -190,7 +190,13 @@ void pk_set(Pocket lisp, PK_ENV env, int symbol, int value) {
 
 void pk_fetch(Pocket lisp, PK_ENV env, int symbol) {
     PKAtom *asymbol = pk_stack_get(lisp, symbol);
-    pk_stack_push(lisp, pk_env_fetch_strict(lisp, env, pk_atom_assert_symbol(lisp, asymbol)));
+    pk_stack_push(lisp, pk_env_fetch(lisp, env, pk_atom_assert_symbol(lisp, asymbol)));
+}
+
+void pk_fetch_or(Pocket lisp, PK_ENV env, int symbol, int or) {
+    PKAtom *asymbol = pk_stack_get(lisp, symbol);
+    PKAtom *aor = pk_stack_get(lisp, or);
+    pk_stack_push(lisp, pk_env_fetch_or(lisp, env, pk_atom_assert_symbol(lisp, asymbol), aor));
 }
 
 bool pk_is_bound(Pocket lisp, PK_ENV env, int symbol) {

@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
+PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *or) {
     (void)lisp;
 
     switch (env) {
@@ -11,25 +11,18 @@ PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
             return symbol->fun;
         }
         default: {
-            return &PK_ATOM_UNDEFINED;
+            return or;
         }
     }
 }
 
-PKAtom *pk_env_fetch_loose(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
-    PKAtom *result = pk_env_fetch(lisp, env, symbol);
+PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
+    PKAtom *result = pk_env_fetch_or(lisp, env, symbol, &PK_ATOM_UNDEFINED);
     if (pk_atom_is_undefined(result)) {
-        return &PK_ATOM_NIL;
-    } else {
-        return result;
-    }
-}
-    
-PKAtom *pk_env_fetch_strict(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
-    PKAtom *result = pk_env_fetch(lisp, env, symbol);
-    if (pk_atom_is_undefined(result)) {
-        PKStr name = symbol->name->str;
-        pk_errorf(lisp, "symbol: %.*s, is undefined\n", (int)name.length, name.c);
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("symbol is undefined: "));
+        pk_writer_atom(lisp, (PKAtom *)symbol);
+        pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
     return result;

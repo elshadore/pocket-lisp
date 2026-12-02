@@ -380,9 +380,19 @@ void pk_fun_fetch(void *user_closure, Pocket lisp) {
     pk_fetch(lisp, PK_ENV_VAR, 1);
 }
 
+void pk_fun_fetch_or(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_fetch_or(lisp, PK_ENV_VAR, 1, 2);
+}
+
 void pk_fun_ffetch(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_fetch(lisp, PK_ENV_FUN, 1);
+}
+
+void pk_fun_ffetch_or(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_fetch_or(lisp, PK_ENV_FUN, 1, 2);
 }
 
 void pk_fun_bound(void *user_closure, Pocket lisp) {
@@ -1034,7 +1044,9 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("fset"), .fun = pk_fun_fset, .args = 2, .arity = PK_ARITY_NORMAL},
 
         {.symbol = pk_str("fetch"), .fun = pk_fun_fetch, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("fetch-or"), .fun = pk_fun_fetch_or, .args = 2, .arity = PK_ARITY_OPTIONAL, .options = 1},
         {.symbol = pk_str("ffetch"), .fun = pk_fun_ffetch, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("ffetch-or"), .fun = pk_fun_ffetch_or, .args = 2, .arity = PK_ARITY_OPTIONAL, .options = 1},
         
         {.symbol = pk_str("bound?"), .fun = pk_fun_bound, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("fbound?"), .fun = pk_fun_fbound, .args = 1, .arity = PK_ARITY_NORMAL},

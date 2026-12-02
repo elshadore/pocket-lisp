@@ -7,6 +7,8 @@ The todo list for POCKET LISP
   
 - [ ] `unwind-protect`
 
+- [ ] All `errorf` removed and replaced with `error_writer`
+
 - [ ] keyword arguments
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`
