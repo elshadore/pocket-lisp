@@ -2,8 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] integers should be pk_i32
-
 - [ ] User Review of Macro
 - [ ] User Review of wether we are allocating too much on the stack in the bytecode VM
    - i.e we are not popping temp values
@@ -26,8 +24,6 @@ The todo list for POCKET LISP
   - printing
   - parsing
   
-- [ ] appending to arrays check if we exceed u32 max
-  
 - [ ] Small, Big, Symbol, Pools
   
 - [ ] Memory Used
@@ -35,6 +31,8 @@ The todo list for POCKET LISP
   - keep track of dynamically allocated memory count
   - also keep track of current pool usage
   
+- [ ] integers should be pk_i32
+
 - [ ] Document C Functions
 - [ ] Documentation Properties
 - [ ] README
