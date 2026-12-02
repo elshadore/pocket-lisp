@@ -124,18 +124,18 @@ PK_PRINTF_FMT(2, 3) void pk_writer_fmt(Pocket lisp, const char *fmt, ...) {
     va_end(args);
 }
 
-void pk_writer_int(Pocket lisp, int integer) {
-    unsigned int dec = 0;
-    pk_u32 save = 0;
-    
+unsigned int pk_writer_int_sign(Pocket lisp, int integer) {
     if (integer < 0) {
-        dec = (unsigned int)-integer;
         pk_writer_char(lisp, '-');
+        return (unsigned int)-integer;
     } else {
-        dec = (unsigned int)integer;
+        return (unsigned int)integer;
     }
-    
-    save = lisp->writer.count;
+}
+
+void pk_writer_int(Pocket lisp, int integer) {
+    unsigned int dec = pk_writer_int_sign(lisp, integer);
+    pk_u32 save = lisp->writer.count;
     
     do {
         int digit = dec % 10;
@@ -168,6 +168,57 @@ void pk_writer_uint(Pocket lisp, pk_u32 integer) {
 
 void pk_writer_float(Pocket lisp, float value) {
     pk_writer_fmt(lisp, "%f", value);
+}
+
+void pk_writer_int_hex(Pocket lisp, int integer) {
+    unsigned int dec = pk_writer_int_sign(lisp, integer);
+    pk_writer_string(lisp, pk_str("0x"));
+    pk_u32 save = lisp->writer.count;
+
+    do {
+        unsigned int digit = dec % 16;
+        pk_writer_char(lisp, pk_char_from_hex((pk_u8)digit));
+    } while ((dec /= 16) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
+}
+
+void pk_writer_int_octal(Pocket lisp, int integer) {
+    unsigned int dec = pk_writer_int_sign(lisp, integer);
+    pk_writer_string(lisp, pk_str("0o"));
+    pk_u32 save = lisp->writer.count;
+
+    do {
+        unsigned int digit = dec % 8;
+        pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
+    } while ((dec /= 8) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
+}
+
+void pk_writer_int_binary(Pocket lisp, int integer) {
+    unsigned int dec = pk_writer_int_sign(lisp, integer);
+    pk_writer_string(lisp, pk_str("0b"));
+    pk_u32 save = lisp->writer.count;
+
+    do {
+        unsigned int digit = dec % 2;
+        pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
+    } while ((dec /= 2) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
 }
 
 void pk_writer_address(Pocket lisp, size_t address) {
