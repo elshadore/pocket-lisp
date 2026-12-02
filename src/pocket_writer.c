@@ -3,7 +3,7 @@
 void pk_writer_expand(Pocket lisp, pk_u32 needed) {
     pk_u32 new_count = lisp->writer.count + needed;
     if (new_count > lisp->writer.capacity) {
-        pk_u32 new_capacity = pk_grow_capacity(lisp->writer.capacity, 128);
+        pk_u32 new_capacity = pk_grow_capacity(lisp, lisp->writer.capacity, 128);
         while (new_capacity < new_count) {
             new_capacity *= 2;
         }

@@ -56,7 +56,7 @@ PKAtom *pk_env_set(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value)
 
 PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value) {
     if (lisp->lets.count >= lisp->lets.capacity) {
-        pk_u32 new_capacity = pk_grow_capacity(lisp->lets.capacity, 32);
+        pk_u32 new_capacity = pk_grow_capacity(lisp, lisp->lets.capacity, 32);
         PKLet *new_e = pk_realloc(lisp, lisp->lets.e, new_capacity * sizeof(PKLet));
         lisp->lets.e = new_e;
         lisp->lets.capacity = new_capacity;

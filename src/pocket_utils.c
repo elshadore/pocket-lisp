@@ -163,7 +163,7 @@ void pk_accum_push(PKAccum *acc, PKAtom *atom) {
 
 void pk_array_push(Pocket lisp, PKArray *array, PKAtom *atom, pk_u32 init_capacity) {
     if (array->count >= array->capacity) {
-        pk_u32 new_capacity = pk_grow_capacity(array->capacity, init_capacity);
+        pk_u32 new_capacity = pk_grow_capacity(lisp, array->capacity, init_capacity);
         PKAtom **new_e = pk_realloc(lisp, array->e, new_capacity * sizeof(PKAtom *));
         array->e = new_e;
         array->capacity = new_capacity;
@@ -192,7 +192,7 @@ PKAtoms pk_atoms_slice(PKAtoms atoms, pk_u32 slice)  {
 
 void pk_bytes_push(Pocket lisp, PKBytes *bytes, pk_u8 byte, pk_u32 init_capacity) {
     if (bytes->count >= bytes->capacity) {
-        pk_u32 new_capacity = pk_grow_capacity(bytes->capacity, init_capacity);
+        pk_u32 new_capacity = pk_grow_capacity(lisp, bytes->capacity, init_capacity);
         pk_u8 *new_e = pk_realloc(lisp, bytes->e, new_capacity * sizeof(pk_u8));
         bytes->e = new_e;
         bytes->capacity = new_capacity;

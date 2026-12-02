@@ -2,7 +2,7 @@
 
 void pk_frame_push(Pocket lisp, PKAtom *function, pk_u32 arity) {
     if (lisp->frames.count >= lisp->frames.capacity) {
-        pk_u32 new_capacity = pk_grow_capacity(lisp->frames.capacity, 16);
+        pk_u32 new_capacity = pk_grow_capacity(lisp, lisp->frames.capacity, 16);
         PKFrame *new_e = pk_realloc(lisp, lisp->frames.e, new_capacity * sizeof(PKFrame));
         lisp->frames.e = new_e;
         lisp->frames.capacity = new_capacity;

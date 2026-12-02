@@ -561,7 +561,7 @@ extern PKAtomBlob PK_ATOM_EMPTY_BLOB;
 extern PKAtomString PK_ATOM_STRING_CACHE[PK_ATOM_STRING_CACHE_LENGTH];
 extern PKAtomNumber PK_ATOM_NUMBER_CACHE[PK_ATOM_NUMBER_CACHE_LENGTH];
 
-pk_u32 pk_grow_capacity(pk_u32 old_capacity, pk_u32 init_capacity);
+pk_u32 pk_grow_capacity(Pocket lisp, pk_u32 old_capacity, pk_u32 init_capacity);
     
 void *pk_malloc(Pocket lisp, pk_u32 size);
 void *pk_realloc(Pocket lisp, void *ptr, pk_u32 new_size);

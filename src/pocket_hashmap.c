@@ -96,7 +96,7 @@ PKAtom *pk_hashmap_insert(Pocket lisp, PKHashmap *map, PKAtom *key, PKAtom *valu
     }
 
     if ((map->count + 1) * PK_HASHMAP_LOAD_DEN > (map->capacity * PK_HASHMAP_LOAD_NUM)) {
-        pk_hashmap_rehash(lisp, map, pk_grow_capacity(map->capacity, PK_HASHMAP_INIT_CAPACITY));
+        pk_hashmap_rehash(lisp, map, pk_grow_capacity(lisp, map->capacity, PK_HASHMAP_INIT_CAPACITY));
         pk_u32 ignored = 0;
         slot = pk_hashmap_find(lisp, map, key, &ignored);
         if (slot != NULL) {

@@ -1,10 +1,15 @@
 #include "pocket_internals.h"
 
-pk_u32 pk_grow_capacity(pk_u32 old_capacity, pk_u32 init_capacity) {
+pk_u32 pk_grow_capacity(Pocket lisp, pk_u32 old_capacity, pk_u32 init_capacity) {
     if (old_capacity == 0) {
         return init_capacity;
     } else {
-        return old_capacity * 2;
+        if (old_capacity == UINT32_MAX) {
+            pk_errors(lisp, pk_str("u32 overflow"));
+            return 0;
+        } else {
+            return old_capacity * 2;
+        }
     }
 }
 
