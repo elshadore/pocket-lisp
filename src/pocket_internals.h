@@ -328,11 +328,7 @@ typedef struct PKAtomCFun_ {
 typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_NORMAL = 0,
     PK_OPCODE_TY_LOAD,
-    PK_OPCODE_TY_LOAD_U16,
-    PK_OPCODE_TY_LOAD_U32,
-    PK_OPCODE_TY_LIT,
-    PK_OPCODE_TY_LIT_U16,
-    PK_OPCODE_TY_LIT_U32
+    PK_OPCODE_TY_LIT
 } PK_OPCODE_TY;
 
 typedef struct PKAtomLFun_ {

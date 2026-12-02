@@ -4,12 +4,7 @@ The todo list for POCKET LISP
 ## V1
 - [ ] All JMPS should be U16
   
-- [ ] width dispatch in vm needs to be removed
-  - write things normally
-
 - [ ] are we actually incrementing correctly in the vm with regard to op size?
-
-- [ ] we have variadic ops in the compiler that are not using the `pk_cmp_push*` function
 
 - [ ] `PK_OPCODE_TY` doesn't need sizes
   - `PK_OPCODE_TY_NORMAL`

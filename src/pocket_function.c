@@ -155,7 +155,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
             }
             i += osz;
 
-            if (ty == PK_OPCODE_TY_LOAD || ty == PK_OPCODE_TY_LOAD_U16 || ty == PK_OPCODE_TY_LOAD_U32) {
+            if (ty == PK_OPCODE_TY_LOAD) {
                 if (data >= lfun->atoms.length) {
                     pk_errorf(lisp, "pk_lfun_hexdump_: bad atom index %u", data);
                     return &PK_ATOM_EMPTY_STRING;

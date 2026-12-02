@@ -93,71 +93,88 @@ PKStr pk_ident_env(PK_ENV env) {
 PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
     switch (op) {
         case PK_OP_LOAD_U8: return PK_OPCODE_TY_LOAD;
-        case PK_OP_LOAD_NIL: return PK_OPCODE_TY_NORMAL;
-        case PK_OP_LOAD_TRUE: return PK_OPCODE_TY_NORMAL;
-            
-        case PK_OP_SET_VAR: return PK_OPCODE_TY_NORMAL;
-        case PK_OP_SET_FUN: return PK_OPCODE_TY_NORMAL;
-
-
-
-        case PK_OP_LOAD_U16: return PK_OPCODE_TY_LOAD_U16;
-        case PK_OP_LOAD_U32: return PK_OPCODE_TY_LOAD_U32;
-        case PK_OP_LOAD_NUMBER_U8: return PK_OPCODE_TY_LIT;
+        case PK_OP_LOAD_U16: return PK_OPCODE_TY_LOAD;
+        case PK_OP_LOAD_U32: return PK_OPCODE_TY_LOAD;
         case PK_OP_FETCH_U8: return PK_OPCODE_TY_LOAD;
-        case PK_OP_FETCH_U16: return PK_OPCODE_TY_LOAD_U16;
-        case PK_OP_FETCH_U32: return PK_OPCODE_TY_LOAD_U32;
+        case PK_OP_FETCH_U16: return PK_OPCODE_TY_LOAD;
+        case PK_OP_FETCH_U32: return PK_OPCODE_TY_LOAD;
         case PK_OP_FFETCH_U8: return PK_OPCODE_TY_LOAD;
-        case PK_OP_FFETCH_U16: return PK_OPCODE_TY_LOAD_U16;
-        case PK_OP_FFETCH_U32: return PK_OPCODE_TY_LOAD_U32;
+        case PK_OP_FFETCH_U16: return PK_OPCODE_TY_LOAD;
+        case PK_OP_FFETCH_U32: return PK_OPCODE_TY_LOAD;
+        case PK_OP_LOAD_NUMBER_U8: return PK_OPCODE_TY_LIT;
         case PK_OP_CALL_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_CALL_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_CALL_U32: return PK_OPCODE_TY_LIT_U32;
-        case PK_OP_JMP_UNLESS: return PK_OPCODE_TY_LIT_U32;
-        case PK_OP_JMP: return PK_OPCODE_TY_LIT_U32;
-        case PK_OP_JMP_BACK: return PK_OPCODE_TY_LIT_U32;
-        case PK_OP_JMP_WHEN: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_CALL_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_CALL_U32: return PK_OPCODE_TY_LIT;
+        case PK_OP_JMP_UNLESS: return PK_OPCODE_TY_LIT;
+        case PK_OP_JMP: return PK_OPCODE_TY_LIT;
+        case PK_OP_JMP_BACK: return PK_OPCODE_TY_LIT;
+        case PK_OP_JMP_WHEN: return PK_OPCODE_TY_LIT;
         case PK_OP_LET_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_LET_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_LET_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_LET_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_LET_U32: return PK_OPCODE_TY_LIT;
         case PK_OP_FLET_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_FLET_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_FLET_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_FLET_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_FLET_U32: return PK_OPCODE_TY_LIT;
         case PK_OP_MAKE_LIST_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_MAKE_LIST_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_MAKE_LIST_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_MAKE_LIST_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_MAKE_LIST_U32: return PK_OPCODE_TY_LIT;
         case PK_OP_MAKE_LIST_PACKED_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_MAKE_LIST_PACKED_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_MAKE_LIST_PACKED_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_MAKE_LIST_PACKED_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_MAKE_LIST_PACKED_U32: return PK_OPCODE_TY_LIT;
         case PK_OP_MERGE_LISTS_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_MERGE_LISTS_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_MERGE_LISTS_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_MERGE_LISTS_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_MERGE_LISTS_U32: return PK_OPCODE_TY_LIT;
         case PK_OP_STRCAT_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_STRCAT_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_STRCAT_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_STRCAT_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_STRCAT_U32: return PK_OPCODE_TY_LIT;
         case PK_OP_DUPE_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_DUPE_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_DUPE_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_DUPE_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_DUPE_U32: return PK_OPCODE_TY_LIT;
         case PK_OP_POPN_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_POPN_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_POPN_U32: return PK_OPCODE_TY_LIT_U32;
-            
+        case PK_OP_POPN_U16: return PK_OPCODE_TY_LIT;
+        case PK_OP_POPN_U32: return PK_OPCODE_TY_LIT;
         default: return PK_OPCODE_TY_NORMAL;
     }
 }
 
 pk_u32 pk_opcode_operand_size(pk_u8 op) {
-    switch (pk_opcode_ty(op)) {
-        case PK_OPCODE_TY_LOAD:
-        case PK_OPCODE_TY_LIT:
-            return 1;
-        case PK_OPCODE_TY_LOAD_U16:
-        case PK_OPCODE_TY_LIT_U16:
-            return 2;
-        case PK_OPCODE_TY_LOAD_U32:
-        case PK_OPCODE_TY_LIT_U32:
+    switch (op) {
+        case PK_OP_LOAD_U32:
+        case PK_OP_FETCH_U32:
+        case PK_OP_FFETCH_U32:
+        case PK_OP_CALL_U32:
+        case PK_OP_JMP_UNLESS:
+        case PK_OP_JMP:
+        case PK_OP_JMP_BACK:
+        case PK_OP_JMP_WHEN:
+        case PK_OP_LET_U32:
+        case PK_OP_FLET_U32:
+        case PK_OP_MAKE_LIST_U32:
+        case PK_OP_MAKE_LIST_PACKED_U32:
+        case PK_OP_MERGE_LISTS_U32:
+        case PK_OP_STRCAT_U32:
+        case PK_OP_DUPE_U32:
+        case PK_OP_POPN_U32:
             return 4;
-        default:
+        case PK_OP_LOAD_U16:
+        case PK_OP_FETCH_U16:
+        case PK_OP_FFETCH_U16:
+        case PK_OP_CALL_U16:
+        case PK_OP_LET_U16:
+        case PK_OP_FLET_U16:
+        case PK_OP_MAKE_LIST_U16:
+        case PK_OP_MAKE_LIST_PACKED_U16:
+        case PK_OP_MERGE_LISTS_U16:
+        case PK_OP_STRCAT_U16:
+        case PK_OP_DUPE_U16:
+        case PK_OP_POPN_U16:
+            return 2;
+        default: {
+            PK_OPCODE_TY ty = pk_opcode_ty(op);
+            if (ty == PK_OPCODE_TY_LOAD || ty == PK_OPCODE_TY_LIT) {
+                return 1;
+            }
             return 0;
+        }
     }
 }
