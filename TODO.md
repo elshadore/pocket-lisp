@@ -2,7 +2,7 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] does parse num overflow?
+- [ ] integers should be pk_i32
 
 - [ ] User Review of Macro
 - [ ] User Review of wether we are allocating too much on the stack in the bytecode VM

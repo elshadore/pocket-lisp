@@ -9,6 +9,13 @@
 #include <string.h>
 #include <limits.h>
 
+#define PK_STATIC_ASSERT(cond, name) \
+    typedef char pk_static_assert_##name[(cond) ? 1 : -1]
+
+PK_STATIC_ASSERT(sizeof(char) == 1, char_is_one_byte);
+PK_STATIC_ASSERT(sizeof(int) == 4, int_is_four_bytes);
+PK_STATIC_ASSERT(sizeof(float) == 4, float_is_four_bytes);
+
 #ifdef PK_CFLAG_SHARED
 #define PK_API __attribute__((visibility("default")))
 #else
