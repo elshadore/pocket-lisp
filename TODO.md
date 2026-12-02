@@ -4,9 +4,6 @@ The todo list for POCKET LISP
 ## V1
 - [ ] All JMPS should be U16
   
-- [ ] Upgrade to Arbitary Precision Bytecode
-  - Not limited to 8bit args
-  
 - [ ] width dispatch in vm needs to be removed
   - write things normally
 
@@ -19,6 +16,16 @@ The todo list for POCKET LISP
   - `PK_OPCODE_TY_LOAD`
   - `PK_OPCODE_TY_LIT`
   we can get the size from other way
+  
+  
+  
+  
+- [ ] Upgrade to Arbitary Precision Bytecode
+  - Not limited to 8bit args
+  
+  
+  
+  
   
 - [ ] `unwind-protect`
 

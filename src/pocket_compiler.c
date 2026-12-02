@@ -102,7 +102,7 @@ void pk_cmp_push_op_u8(Pocket lisp, PKCompiler *c, pk_u8 op, pk_u32 value) {
 
 void pk_cmp_push_op_u16(Pocket lisp, PKCompiler *c, pk_u8 op, pk_u32 value) {
     pk_cmp_push_byte(lisp, c, op);
-    pk_cmp_push_u16(lisp, c, value);
+    pk_cmp_push_u16(lisp, c, (pk_u16)value);
 }
 
 void pk_cmp_push_op_u32(Pocket lisp, PKCompiler *c, pk_u8 op, pk_u32 value) {
