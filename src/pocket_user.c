@@ -12,10 +12,6 @@ void pk_push_bool(Pocket lisp, bool boolean) {
     pk_stack_push(lisp, pk_atom_bool(lisp, boolean));
 }
 
-void pk_push_undefined(Pocket lisp) {
-    pk_stack_push(lisp, &PK_ATOM_UNDEFINED);
-}
-
 void pk_push_int(Pocket lisp, int integer) {
     pk_stack_push(lisp, (PKAtom *)pk_atom_int(lisp, integer));
 }

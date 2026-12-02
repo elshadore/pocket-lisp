@@ -2,18 +2,10 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] `pk_push_object`
-  implement property adding on or whatever
-  - put-plist
-  - put-alist
-  - properties->alist
-  - clear-properties
+- [ ] Add undefined as a comptime symbol and change things
 
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
-  
-- [ ] Environment Letting (with Objects)
-  - `(let-environment (var-object fun-object) ...)`
   
 - [ ] `unwind-protect`
 
@@ -21,6 +13,9 @@ The todo list for POCKET LISP
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`
 
+- [ ] Environment Letting (with Objects)
+  - `(let-environment (var-object fun-object) ...)`
+  
 - [ ] User Review of Compiler
   - in particular, destructuring bind.
 - [ ] User Review of Macro
