@@ -6,20 +6,20 @@ PKAtomArray *pk_atom_array(Pocket lisp, PKAtoms init) {
     result->header.type = PK_ATOMTY_ARRAY;
     result->atoms = PK_ARRAY_EMPTY;
     
-    for (size_t i = 0; i < init.length; ++i) {
+    for (pk_u32 i = 0; i < init.length; ++i) {
         pk_atom_array_append(lisp, result, init.e[i]);
     }
     
     return result;
 }
 
-PKAtomArray *pk_atom_array_make(Pocket lisp, size_t count, PKAtom *fill) {
+PKAtomArray *pk_atom_array_make(Pocket lisp, pk_u32 count, PKAtom *fill) {
     PKAtomArray *result = (PKAtomArray *)pk_atom_alloc(lisp);
     
     result->header.type = PK_ATOMTY_ARRAY;
     result->atoms = PK_ARRAY_EMPTY;
     
-    for (size_t i = 0; i < count; ++i) {
+    for (pk_u32 i = 0; i < count; ++i) {
         pk_atom_array_append(lisp, result, fill);
     }
     
@@ -31,15 +31,15 @@ void pk_atom_array_append(Pocket lisp, PKAtomArray *array, PKAtom *atom) {
 }
 
 void pk_atom_array_append_many(Pocket lisp, PKAtomArray *array, PKAtoms atoms) {
-    for (size_t i = 0; i < atoms.length; ++i) {
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
         pk_atom_array_append(lisp, array, atoms.e[i]);
     }
 }
 
-PKAtom *pk_atom_array_el(Pocket lisp, PKAtomArray *array, size_t index) {
+PKAtom *pk_atom_array_el(Pocket lisp, PKAtomArray *array, pk_u32 index) {
     PKArray *atoms = &array->atoms;
     if (index >= atoms->count) {
-        pk_errorf(lisp, "array index: %zu, is out of bounds, array length is %zu", index, atoms->count);
+        pk_errorf(lisp, "array index: %u, is out of bounds, array length is %u", index, atoms->count);
         return &PK_ATOM_NIL;
     }
     return atoms->e[index];
@@ -47,7 +47,7 @@ PKAtom *pk_atom_array_el(Pocket lisp, PKAtomArray *array, size_t index) {
 
 bool pk_atom_array_is_element(Pocket lisp, PKAtomArray *array, PKAtom *element) {
     PKAtoms atoms = pk_array_slice(&array->atoms);
-    for (size_t i = 0; i < atoms.length; ++i) {
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
         if (pk_atom_eq(lisp, element, atoms.e[i])) {
             return true;
         }
@@ -55,15 +55,15 @@ bool pk_atom_array_is_element(Pocket lisp, PKAtomArray *array, PKAtom *element) 
     return false;
 }
 
-size_t pk_atom_array_length(Pocket lisp, PKAtomArray *array) {
+pk_u32 pk_atom_array_length(Pocket lisp, PKAtomArray *array) {
     (void)lisp;
     return array->atoms.count;
 }
 
-PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, size_t to) {
+PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, pk_u32 from, pk_u32 to) {
     PKSliceOrient orient = pk_slice_orient(array->atoms.count, from, to);
     if (orient.out_of_bounds) {
-        pk_errorf(lisp, "slice indexing out of bounds, from: %zu, to: %zu, length: %zu", from, to, array->atoms.count);
+        pk_errorf(lisp, "slice indexing out of bounds, from: %u, to: %u, length: %u", from, to, array->atoms.count);
         return pk_atom_array(lisp, PK_ATOMS_EMPTY);
     }
     if (orient.from == orient.to) {
@@ -85,8 +85,8 @@ PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, s
 
 PKAtomArray *pk_atom_array_reverse(Pocket lisp, PKAtoms atoms) {
     PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
-    for (size_t i = 0; i < atoms.length; ++i) {
-        size_t index = pk_index_relative(i, atoms.length);
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
+        pk_u32 index = pk_index_relative(i, atoms.length);
         pk_atom_array_append(lisp, result, atoms.e[index]);
     }
     return result;
@@ -95,7 +95,7 @@ PKAtomArray *pk_atom_array_reverse(Pocket lisp, PKAtoms atoms) {
 PKAtomArray *pk_atom_array_map(Pocket lisp, PKAtomArray *array, PKAtom *function) {
     PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
     pk_stack_push(lisp, (PKAtom *)result);
-    for (size_t i = 0; i < array->atoms.count; ++i) {
+    for (pk_u32 i = 0; i < array->atoms.count; ++i) {
         pk_stack_push(lisp, array->atoms.e[i]);
         pk_stack_push(lisp, function);
         pk_funcall(lisp, PK_CALL_FUN, 1);
@@ -109,7 +109,7 @@ PKAtomArray *pk_atom_array_map(Pocket lisp, PKAtomArray *array, PKAtom *function
 PKAtomArray *pk_atom_array_filter(Pocket lisp, PKAtomArray *array, PKAtom *function) {
     PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
     pk_stack_push(lisp, (PKAtom *)result);
-    for (size_t i = 0; i < array->atoms.count; ++i) {
+    for (pk_u32 i = 0; i < array->atoms.count; ++i) {
         pk_stack_push(lisp, array->atoms.e[i]);
         pk_stack_push(lisp, function);
         pk_funcall(lisp, PK_CALL_FUN, 1);
@@ -125,7 +125,7 @@ PKAtomArray *pk_atom_array_filter(Pocket lisp, PKAtomArray *array, PKAtom *funct
 PKAtom *pk_atom_array_reduce(Pocket lisp, PKAtomArray *array, PKAtom *function, PKAtom *init) {
     PKAtom *reducer = init;
     pk_stack_push(lisp, reducer);
-    for (size_t i = 0; i < array->atoms.count; ++i) {
+    for (pk_u32 i = 0; i < array->atoms.count; ++i) {
         pk_stack_push(lisp, reducer);
         pk_stack_push(lisp, array->atoms.e[i]);
         pk_stack_push(lisp, function);

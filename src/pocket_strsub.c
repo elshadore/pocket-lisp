@@ -4,8 +4,8 @@ typedef struct PKStrSub_ {
     PKCompiler *cmp;
     PKWriter w;
     PKStr string;
-    size_t curr;
-    size_t mark;
+    pk_u32 curr;
+    pk_u32 mark;
     char c;
 } PKStrSub;
 
@@ -44,7 +44,7 @@ PKStr pk_strsub_slice(PKStrSub *sub) {
 }
 
 void pk_compile_strsub_main(Pocket lisp, PKStrSub *sub) {
-    size_t count = 0;
+    pk_u32 count = 0;
     pk_strsub_mark(sub);
 
     do {

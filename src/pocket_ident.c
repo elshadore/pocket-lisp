@@ -236,7 +236,7 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
     }
 }
 
-size_t pk_opcode_operand_size(pk_u8 op) {
+pk_u32 pk_opcode_operand_size(pk_u8 op) {
     switch (pk_opcode_ty(op)) {
         case PK_OPCODE_TY_LOAD:
         case PK_OPCODE_TY_LIT:

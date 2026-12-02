@@ -1,15 +1,15 @@
 #include "pocket_internals.h"
 
-void pk_frame_push(Pocket lisp, PKAtom *function, size_t arity) {
+void pk_frame_push(Pocket lisp, PKAtom *function, pk_u32 arity) {
     if (lisp->frames.count >= lisp->frames.capacity) {
-        size_t new_capacity = pk_grow_capacity(lisp->frames.capacity, 16);
+        pk_u32 new_capacity = pk_grow_capacity(lisp->frames.capacity, 16);
         PKFrame *new_e = pk_realloc(lisp, lisp->frames.e, new_capacity * sizeof(PKFrame));
         lisp->frames.e = new_e;
         lisp->frames.capacity = new_capacity;
     }
     
-    size_t stack_offset = lisp->stack.count - arity;
-    size_t lets_offset = lisp->lets.count;
+    pk_u32 stack_offset = lisp->stack.count - arity;
+    pk_u32 lets_offset = lisp->lets.count;
     
     lisp->current_frame.stack_length = lisp->stack.count;
     lisp->frames.e[lisp->frames.count++] = lisp->current_frame;
@@ -36,8 +36,8 @@ void pk_frame_mode_set_catch(Pocket lisp, PKAtomSymbol *symbol) {
 void pk_frame_unwind(Pocket lisp) {
     PKFrame unwind = lisp->frames.e[lisp->frames.count - 1];
     
-    size_t stack_count = lisp->current_frame.stack_offset;
-    size_t lets_unwind = lisp->lets.count - lisp->current_frame.let_offset;
+    pk_u32 stack_count = lisp->current_frame.stack_offset;
+    pk_u32 lets_unwind = lisp->lets.count - lisp->current_frame.let_offset;
 
     // TODO: this is kinda hacky but this is the way we have implemented it sooo....
     pk_writer_reset(lisp);
@@ -51,8 +51,8 @@ void pk_frame_unwind(Pocket lisp) {
     lisp->current_frame.stack_length = 0;
 }
 
-void pk_frame_unwindn(Pocket lisp, size_t n) {
-    for (size_t i = 0; i < n; ++i) {
+void pk_frame_unwindn(Pocket lisp, pk_u32 n) {
+    for (pk_u32 i = 0; i < n; ++i) {
         (void)i;
         pk_frame_unwind(lisp);
     }
@@ -74,6 +74,6 @@ void pk_frame_return_push(Pocket lisp) {
     pk_stack_push(lisp, result);
 }
 
-size_t pk_frame_length(Pocket lisp) {
+pk_u32 pk_frame_length(Pocket lisp) {
     return lisp->stack.count - lisp->current_frame.stack_offset;
 }

@@ -85,8 +85,8 @@ void pk_push_cons(Pocket lisp, int car, int cdr) {
 }
 
 void pk_list(Pocket lisp, int head, int tail) {
-    size_t a = pk_sp_index(lisp, head);
-    size_t b = pk_sp_index(lisp, tail);
+    pk_u32 a = pk_sp_index(lisp, head);
+    pk_u32 b = pk_sp_index(lisp, tail);
 
     if (a <= b) {
         PKAtoms atoms = (PKAtoms) { .e = &lisp->stack.e[a], .length = (b - a) + 1 };
@@ -258,15 +258,15 @@ void pk_apply(Pocket lisp, PK_CALL call, int fun, int args) {
     pk_atom_apply_atom(lisp, call, afun, aargs);
 }
 
-void pk_funcall(Pocket lisp, PK_CALL call, size_t args) {
+void pk_funcall(Pocket lisp, PK_CALL call, pk_u32 args) {
     (void)pk_int_funcall(lisp, call, args);
 }
 
-void pk_fastcall(Pocket lisp, void *user_closure, PKFun fun, size_t args) {
+void pk_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args) {
     (void)pk_int_fastcall(lisp, user_closure, fun, args, (PKAtom *)lisp->cache.fastcall);
 }
     
-PK_RES pk_catch(Pocket lisp, int symbol, void *user_closure, PKFun fun, size_t args) {
+PK_RES pk_catch(Pocket lisp, int symbol, void *user_closure, PKFun fun, pk_u32 args) {
     PKAtomSymbol *asymbol = pk_atom_assert_symbol(lisp, pk_stack_get(lisp, symbol));
     return pk_atom_catch(lisp, asymbol, user_closure, fun, args);
 }
@@ -461,12 +461,12 @@ void pk_cat(Pocket lisp, int lhs, int rhs) {
     pk_stack_push(lisp, (PKAtom *)pk_generic_cat(lisp, alhs, hack));
 }
 
-void pk_el(Pocket lisp, int seq, size_t index) {
+void pk_el(Pocket lisp, int seq, pk_u32 index) {
     PKAtom *aseq = pk_stack_get(lisp, seq);
     pk_stack_push(lisp, pk_generic_el(lisp, aseq, index));
 }
 
-void pk_slice(Pocket lisp, int stack_pointer, size_t to, size_t from) {
+void pk_slice(Pocket lisp, int stack_pointer, pk_u32 to, pk_u32 from) {
     PKAtom *aseq = pk_stack_get(lisp, stack_pointer);
     pk_stack_push(lisp, pk_generic_slice(lisp, aseq, from, to));
 }
@@ -477,7 +477,7 @@ bool pk_is_element(Pocket lisp, int seq, int element) {
     return pk_generic_is_element(lisp, aseq, aelement);
 }
 
-size_t pk_length(Pocket lisp, int obj) {
+pk_u32 pk_length(Pocket lisp, int obj) {
     PKAtom *aobj = pk_stack_get(lisp, obj);
     return pk_generic_length(lisp, aobj);
 }

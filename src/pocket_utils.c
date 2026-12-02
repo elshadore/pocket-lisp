@@ -7,7 +7,7 @@ PKStr pk_blob_to_str(PKBlob bytes) {
     };
 }
 
-PKSliceOrient pk_slice_orient_new(size_t from, size_t to, pk_u8 reverse, pk_u8 out_of_bounds) {
+PKSliceOrient pk_slice_orient_new(pk_u32 from, pk_u32 to, pk_u8 reverse, pk_u8 out_of_bounds) {
     return (PKSliceOrient) {
         .to = to,
         .from = from,
@@ -16,7 +16,7 @@ PKSliceOrient pk_slice_orient_new(size_t from, size_t to, pk_u8 reverse, pk_u8 o
     };
 }
 
-PKSliceOrient pk_slice_orient(size_t length, size_t from, size_t to) {
+PKSliceOrient pk_slice_orient(pk_u32 length, pk_u32 from, pk_u32 to) {
     if (from > to) {
         return pk_slice_orient_new(to, from, PK_TRUE, (from > length));
     } else {
@@ -38,11 +38,11 @@ PKBlob pk_slice_orient_bytes(PKSliceOrient orient, PKBlob bytes) {
     };
 }
 
-size_t pk_index_relative(size_t i, size_t length) {
+pk_u32 pk_index_relative(pk_u32 i, pk_u32 length) {
     return length - i - 1;
 }
 
-pk_u8 pk_byte_cast(Pocket lisp, size_t word) {
+pk_u8 pk_byte_cast(Pocket lisp, pk_u32 word) {
     if (word == UCHAR_MAX) {
         pk_errors(lisp, pk_str("word bigger than byte max: 255"));
         return 0;
@@ -60,7 +60,7 @@ pk_u8 pk_byte_inc(Pocket lisp, pk_u8 byte) {
     }
 }
 
-PKBlob pk_blob_alloc(Pocket lisp, size_t length) {
+PKBlob pk_blob_alloc(Pocket lisp, pk_u32 length) {
     if (length == 0) {
         return PK_BLOB_EMPTY;
     }
@@ -108,11 +108,11 @@ pk_u8 pk_blob_to_byte(Pocket lisp, PKBlob blob) {
     return blob.e[0];
 }
 
-pk_u16 pk_bytes_read_u16(pk_u8 *bytes, size_t i) {
+pk_u16 pk_bytes_read_u16(pk_u8 *bytes, pk_u32 i) {
     return (pk_u32)bytes[i] | ((pk_u32)bytes[i + 1] << 8);
 }
 
-pk_u32 pk_bytes_read_u32(pk_u8 *bytes, size_t i) {
+pk_u32 pk_bytes_read_u32(pk_u8 *bytes, pk_u32 i) {
     return (pk_u32)bytes[i]
         | ((pk_u32)bytes[i + 1] << 8)
         | ((pk_u32)bytes[i + 2] << 16)
@@ -122,7 +122,7 @@ pk_u32 pk_bytes_read_u32(pk_u8 *bytes, size_t i) {
 void pk_blob_reverse_mut(PKBlob blob) {
     if (blob.length <= 1) return;
     
-    for (size_t i = 0, j = blob.length - 1; i < j; i++, j--) {
+    for (pk_u32 i = 0, j = blob.length - 1; i < j; i++, j--) {
         pk_u8 temp = blob.e[i];
         blob.e[i] = blob.e[j];
         blob.e[j] = temp;
@@ -152,9 +152,9 @@ void pk_accum_push(PKAccum *acc, PKAtom *atom) {
     acc->tail = (PKAtom *)cons;
 }
 
-void pk_array_push(Pocket lisp, PKArray *array, PKAtom *atom, size_t init_capacity) {
+void pk_array_push(Pocket lisp, PKArray *array, PKAtom *atom, pk_u32 init_capacity) {
     if (array->count >= array->capacity) {
-        size_t new_capacity = pk_grow_capacity(array->capacity, init_capacity);
+        pk_u32 new_capacity = pk_grow_capacity(array->capacity, init_capacity);
         PKAtom **new_e = pk_realloc(lisp, array->e, new_capacity * sizeof(PKAtom *));
         array->e = new_e;
         array->capacity = new_capacity;
@@ -174,16 +174,16 @@ PKAtoms pk_array_slice(PKArray *array) {
     };
 }
 
-PKAtoms pk_atoms_slice(PKAtoms atoms, size_t slice)  {
+PKAtoms pk_atoms_slice(PKAtoms atoms, pk_u32 slice)  {
     return (PKAtoms) {
         .e = atoms.e + slice,
         .length = atoms.length - slice,
     };
 }
 
-void pk_bytes_push(Pocket lisp, PKBytes *bytes, pk_u8 byte, size_t init_capacity) {
+void pk_bytes_push(Pocket lisp, PKBytes *bytes, pk_u8 byte, pk_u32 init_capacity) {
     if (bytes->count >= bytes->capacity) {
-        size_t new_capacity = pk_grow_capacity(bytes->capacity, init_capacity);
+        pk_u32 new_capacity = pk_grow_capacity(bytes->capacity, init_capacity);
         pk_u8 *new_e = pk_realloc(lisp, bytes->e, new_capacity * sizeof(pk_u8));
         bytes->e = new_e;
         bytes->capacity = new_capacity;
@@ -208,18 +208,18 @@ void pk_atoms_free(Pocket lisp, PKAtoms *atoms) {
     *atoms = PK_ATOMS_EMPTY;
 }
 
-size_t pk_hash_djb2(PKStr string) {
-    size_t hash = 5381;
-    size_t i = 0;
+pk_u32 pk_hash_djb2(PKStr string) {
+    pk_u32 hash = 5381;
+    pk_u32 i = 0;
     for (i = 0; i < string.length; ++i) {
-        hash = ((hash << 5) + hash) + (size_t)string.c[i];
+        hash = ((hash << 5) + hash) + (pk_u32)string.c[i];
     }
     return hash;
 }
 
-size_t pk_hash_pointer(void *ptr) {
-    size_t p = (size_t)ptr;
-    return (size_t)(p >> 3);
+pk_u32 pk_hash_pointer(void *ptr) {
+    uintptr_t p = (uintptr_t)ptr;
+    return (pk_u32)(p >> 3);
 }
 
 bool pk_float_is_whole(float floater, int *integer) {

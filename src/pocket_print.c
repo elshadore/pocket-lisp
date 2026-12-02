@@ -52,7 +52,7 @@ void pk_atom_puts(Pocket lisp, PKAtom *atom) {
 }
 
 void pk_atom_puts_many(Pocket lisp, PKAtoms atoms) {
-    for (size_t i = 0; i < atoms.length; ++i) {
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
         pk_atom_puts(lisp, atoms.e[i]);
     }
 }

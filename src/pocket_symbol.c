@@ -3,7 +3,7 @@
 PKAtomSymbol *pk_atom_gensym(Pocket lisp) {
     for (;;) {
         pk_writer_reset(lisp);
-        pk_writer_fmt(lisp, "GENSYM::%zu", lisp->gensym_counter);
+        pk_writer_fmt(lisp, "GENSYM::%u", lisp->gensym_counter);
         lisp->gensym_counter += 1;
         PKAtom *get = pk_hashmap_get_str(lisp, &lisp->symbolizer, pk_writer_str(lisp));
         if (pk_atom_is_undefined(get)) {
@@ -100,7 +100,7 @@ PKAtom *pk_atom_list_symbols(Pocket lisp) {
     PKAccum acc = pk_accum_new(lisp);
 
     for (PKPool *iter = lisp->pool; iter != NULL; iter = iter->next) {
-        for (size_t i = 0; i < PK_POOL_MAX; ++i) {
+        for (pk_u32 i = 0; i < PK_POOL_MAX; ++i) {
             PKAtom *atom = &iter->e[i];
             if (pk_atom_is_symbol(atom)) {
                 pk_accum_push(&acc, atom);

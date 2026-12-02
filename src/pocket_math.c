@@ -118,7 +118,7 @@ PKAtomNumber *pk_atom_number_add_vec(Pocket lisp, PKAtoms vec) {
         PKAtomNumber *lhs = pk_atom_assert_number(lisp, vec.e[0]);
         PKAtomNumber *rhs = pk_atom_assert_number(lisp, vec.e[1]);
         PKNum acc = pk_num_add(lisp, lhs->num, rhs->num);
-        for (size_t i = 2; i < vec.length; ++i) {
+        for (pk_u32 i = 2; i < vec.length; ++i) {
             acc = pk_num_add(lisp, acc, pk_atom_assert_number(lisp, vec.e[i])->num);
         }
         return pk_atom_num(lisp, acc);
@@ -134,7 +134,7 @@ PKAtomNumber *pk_atom_number_sub_vec(Pocket lisp, PKAtoms vec) {
         PKAtomNumber *lhs = pk_atom_assert_number(lisp, vec.e[0]);
         PKAtomNumber *rhs = pk_atom_assert_number(lisp, vec.e[1]);
         PKNum acc = pk_num_sub(lisp, lhs->num, rhs->num);
-        for (size_t i = 2; i < vec.length; ++i) {
+        for (pk_u32 i = 2; i < vec.length; ++i) {
             acc = pk_num_sub(lisp, acc, pk_atom_assert_number(lisp, vec.e[i])->num);
         }
         return pk_atom_num(lisp, acc);
@@ -150,7 +150,7 @@ PKAtomNumber *pk_atom_number_mul_vec(Pocket lisp, PKAtoms vec) {
         PKAtomNumber *lhs = pk_atom_assert_number(lisp, vec.e[0]);
         PKAtomNumber *rhs = pk_atom_assert_number(lisp, vec.e[1]);
         PKNum acc = pk_num_mul(lisp, lhs->num, rhs->num);
-        for (size_t i = 2; i < vec.length; ++i) {
+        for (pk_u32 i = 2; i < vec.length; ++i) {
             acc = pk_num_mul(lisp, acc, pk_atom_assert_number(lisp, vec.e[i])->num);
         }
         return pk_atom_num(lisp, acc);
@@ -166,7 +166,7 @@ PKAtomNumber *pk_atom_number_div_vec(Pocket lisp, PKAtoms vec) {
         PKAtomNumber *lhs = pk_atom_assert_number(lisp, vec.e[0]);
         PKAtomNumber *rhs = pk_atom_assert_number(lisp, vec.e[1]);
         PKNum acc = pk_num_div(lisp, lhs->num, rhs->num);
-        for (size_t i = 2; i < vec.length; ++i) {
+        for (pk_u32 i = 2; i < vec.length; ++i) {
             acc = pk_num_div(lisp, acc, pk_atom_assert_number(lisp, vec.e[i])->num);
         }
         return pk_atom_num(lisp, acc);
@@ -198,7 +198,7 @@ bool pk_atom_number_gte(Pocket lisp, PKAtomNumber *lhs, PKAtomNumber *rhs) {
         return true; \
     } \
     PKAtomNumber *lhs = pk_atom_assert_number(lisp, vec.e[0]); \
-    for (size_t i = 1; i < vec.length; ++i) { \
+    for (pk_u32 i = 1; i < vec.length; ++i) { \
         PKAtomNumber *rhs = pk_atom_assert_number(lisp, vec.e[i]); \
         if (!pk_atom_number_##op_(lisp, lhs, rhs)) { \
             return false; \
@@ -329,7 +329,7 @@ bool pk_atom_number_is_even(Pocket lisp, PKAtomNumber *number) {
 
 PKAtomNumber *pk_atom_number_max_vec(Pocket lisp, PKAtoms vec) {
     PKAtomNumber *result = pk_atom_assert_number(lisp, vec.e[0]);
-    for (size_t i = 1; i < vec.length; ++i) {
+    for (pk_u32 i = 1; i < vec.length; ++i) {
         PKAtomNumber *next = pk_atom_assert_number(lisp, vec.e[i]);
         if (pk_atom_number_gt(lisp, next, result)) {
             result = next;
@@ -340,7 +340,7 @@ PKAtomNumber *pk_atom_number_max_vec(Pocket lisp, PKAtoms vec) {
 
 PKAtomNumber *pk_atom_number_min_vec(Pocket lisp, PKAtoms vec) {
     PKAtomNumber *result = pk_atom_assert_number(lisp, vec.e[0]);
-    for (size_t i = 1; i < vec.length; ++i) {
+    for (pk_u32 i = 1; i < vec.length; ++i) {
         PKAtomNumber *next = pk_atom_assert_number(lisp, vec.e[i]);
         if (pk_atom_number_lt(lisp, next, result)) {
             result = next;

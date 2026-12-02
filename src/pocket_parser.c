@@ -10,7 +10,7 @@ void pk_parser_error(Pocket lisp, PKParser *r, PKStr error_message) {
     pk_writer_reset(lisp);
     pk_writer_fmt(
         lisp,
-        "parser error:\n  curr: [%zu / %zu]\n  bol = %zu\n  line = %zu\n  char = %c\n  error:",
+        "parser error:\n  curr: [%u / %u]\n  bol = %u\n  line = %u\n  char = %c\n  error:",
         r->curr,
         r->str.length,
         r->bol + 1,
@@ -51,7 +51,7 @@ void pk_parser_ince(Pocket lisp, PKParser *r) {
 }
 
 bool pk_parser_peek(PKParser *r, char *output) {
-    size_t peek = r->curr + 1;
+    pk_u32 peek = r->curr + 1;
     if (peek >= r->str.length) {
         *output = '\0';
         return false;
@@ -98,7 +98,7 @@ PKParser pk_parser_init(PKStr string) {
 }
 
 PKAtom *pk_parse_atom_keyword(Pocket lisp, PKParser *r) {
-    size_t save = 0;
+    pk_u32 save = 0;
     
     if (pk_pat(r) != ':') {
         pk_parser_error(lisp, r, pk_str("keyword does not start with ':', character"));
@@ -380,7 +380,7 @@ PKAtom *pk_parse_atom_barred(Pocket lisp, PKParser *r, PK_SYMTY type) {
 }
 
 PKAtom *pk_parse_atom_symbol(Pocket lisp, PKParser *r) {
-    size_t save = r->curr;
+    pk_u32 save = r->curr;
 
     if (pk_pat(r) == '|') {
         return pk_parse_atom_barred(lisp, r, PK_SYMTY_SYMBOL);
@@ -612,7 +612,7 @@ PKAtom *pk_parse_atom_from_str(Pocket lisp, PKStr string, PK_MODE mode) {
     }
 
     pk_stack_push(lisp, first);
-    size_t count = 1;
+    pk_u32 count = 1;
 
     while (!pk_parser_is_finished(&r)) {
         PKAtom *atom = pk_parse_atom(lisp, &r);

@@ -591,28 +591,28 @@ void pk_fun_array(void *user_closure, Pocket lisp) {
 
 void pk_fun_make_array(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    size_t count = pk_atom_number_to_size_t_or(lisp, pk_stack_get(lisp, 1), 0);
+    pk_u32 count = pk_atom_number_to_size_t_or(lisp, pk_stack_get(lisp, 1), 0);
     PKAtom *fill = pk_stack_get(lisp, 2);
     pk_stack_push(lisp, (PKAtom *)pk_atom_array_make(lisp, count, fill));
 }
 
 void pk_fun_make_list(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    size_t count = pk_atom_number_to_size_t_or(lisp, pk_stack_get(lisp, 1), 0);
+    pk_u32 count = pk_atom_number_to_size_t_or(lisp, pk_stack_get(lisp, 1), 0);
     PKAtom *fill = pk_stack_get(lisp, 2);
     pk_stack_push(lisp, pk_atom_list_make(lisp, count, fill));
 }
 
 void pk_fun_make_string(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    size_t count = pk_atom_number_to_size_t_or(lisp, pk_stack_get(lisp, 1), 0);
+    pk_u32 count = pk_atom_number_to_size_t_or(lisp, pk_stack_get(lisp, 1), 0);
     PKAtomString *fill = pk_atom_assert_string_nil_is_empty(lisp, pk_stack_get(lisp, 2));
     pk_stack_push(lisp, (PKAtom *)pk_atom_string_make(lisp, count, fill));
 }
 
 void pk_fun_make_blob(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    size_t count = pk_atom_number_to_size_t_or(lisp, pk_stack_get(lisp, 1), 0);
+    pk_u32 count = pk_atom_number_to_size_t_or(lisp, pk_stack_get(lisp, 1), 0);
     PKAtom *fill = pk_stack_get(lisp, 2);
     pk_stack_push(lisp, (PKAtom *)pk_atom_blob_make(lisp, count, fill));
 }
@@ -845,14 +845,14 @@ void pk_fun_plist_to_alist(void *user_closure, Pocket lisp) {
 
 void pk_fun_el(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    size_t index = pk_atom_number_to_size_t(lisp, pk_atom_assert_number(lisp, pk_stack_get(lisp, 2)));
+    pk_u32 index = pk_atom_number_to_size_t(lisp, pk_atom_assert_number(lisp, pk_stack_get(lisp, 2)));
     pk_el(lisp, 1, index);
 }
 
 void pk_fun_slice(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    size_t from = pk_atom_number_to_size_t(lisp, pk_atom_assert_number(lisp, pk_stack_get(lisp, 2)));
-    size_t to = pk_atom_number_to_size_t(lisp, pk_atom_assert_number(lisp, pk_stack_get(lisp, 3)));
+    pk_u32 from = pk_atom_number_to_size_t(lisp, pk_atom_assert_number(lisp, pk_stack_get(lisp, 2)));
+    pk_u32 to = pk_atom_number_to_size_t(lisp, pk_atom_assert_number(lisp, pk_stack_get(lisp, 3)));
     pk_slice(lisp, 1, to, from);
 }
 
@@ -1174,9 +1174,9 @@ void pk_std_load_cfun(Pocket lisp) {
         
     };
 
-    size_t length = pk_alen(funs);
+    pk_u32 length = pk_alen(funs);
 
-    for (size_t i = 0; i < length; ++i) {
+    for (pk_u32 i = 0; i < length; ++i) {
         PKFunLoad fun = funs[i];
         PKFunArgs args = (PKFunArgs) {
             .args = fun.args,

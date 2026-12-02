@@ -40,14 +40,14 @@ typedef void (*PKGCFun)(void *user_data);
 
 typedef struct PKStr_ {
     char *c;
-    size_t length;
+    pk_u32 length;
 } PKStr;
 
 #define PK_BLOB_EMPTY (PKBlob){.e = NULL, .length = 0}
 
 typedef struct PKBlob_ {
     pk_u8 *e;
-    size_t length;
+    pk_u32 length;
 } PKBlob;
 
 typedef enum PK_RES_ {
@@ -106,7 +106,7 @@ PK_API void pk_deinit(Pocket lisp);
 PK_API void pk_pop(Pocket lisp);
 PK_API void pk_pop2(Pocket lisp);
 PK_API void pk_pop3(Pocket lisp);
-PK_API void pk_popn(Pocket lisp, size_t n);
+PK_API void pk_popn(Pocket lisp, pk_u32 n);
 PK_API void pk_swap(Pocket lisp, int a, int b);
 PK_API void pk_dupe(Pocket lisp, int stack_pointer);
 PK_API void pk_insert(Pocket lisp, int from, int to);
@@ -146,10 +146,10 @@ PK_API void pk_destroy(Pocket lisp, int atom);
 
 PK_API void pk_append(Pocket lisp, int array, int new);
 PK_API void pk_cat(Pocket lisp, int lhs, int rhs);
-PK_API void pk_el(Pocket lisp, int seq, size_t index);
-PK_API void pk_slice(Pocket lisp, int stack_pointer, size_t to, size_t from);
+PK_API void pk_el(Pocket lisp, int seq, pk_u32 index);
+PK_API void pk_slice(Pocket lisp, int stack_pointer, pk_u32 to, pk_u32 from);
 PK_API bool pk_is_element(Pocket lisp, int seq, int element);
-PK_API size_t pk_length(Pocket lisp, int seq);
+PK_API pk_u32 pk_length(Pocket lisp, int seq);
 
 PK_API void pk_clone(Pocket lisp, int stack_pointer);
 PK_API bool pk_is_circular(Pocket lisp, int stack_pointer);
@@ -200,11 +200,11 @@ PK_API bool pk_macroexpand(Pocket lisp, int atom);
 
 PK_API void pk_eval(Pocket lisp, int expr, PK_MODE mode);
 PK_API void pk_apply(Pocket lisp, PK_CALL call, int fun, int args);
-PK_API void pk_funcall(Pocket lisp, PK_CALL call, size_t args);
-PK_API void pk_fastcall(Pocket lisp, void *user_closure, PKFun fun, size_t args);
+PK_API void pk_funcall(Pocket lisp, PK_CALL call, pk_u32 args);
+PK_API void pk_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args);
 
-PK_API PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, size_t args);
-PK_API PK_RES pk_catch(Pocket lisp, int symbol, void *user_closure, PKFun fun, size_t args);
+PK_API PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args);
+PK_API PK_RES pk_catch(Pocket lisp, int symbol, void *user_closure, PKFun fun, pk_u32 args);
 
 PK_API void pk_propagate(Pocket lisp);
 

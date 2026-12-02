@@ -52,9 +52,9 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list, PK_EN
     pk_cmp_push_byte(lisp, c, PK_OP_POP);
 }
 
-size_t pk_lambda_list_symbol_count(Pocket lisp, PKAtom *args) {
+pk_u32 pk_lambda_list_symbol_count(Pocket lisp, PKAtom *args) {
     (void)lisp;
-    size_t slots = 0;
+    pk_u32 slots = 0;
     PKAtom *iter = args;
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
@@ -80,18 +80,18 @@ size_t pk_lambda_list_symbol_count(Pocket lisp, PKAtom *args) {
 }
 
 PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
-    size_t total = pk_lambda_list_symbol_count(lisp, args);
+    pk_u32 total = pk_lambda_list_symbol_count(lisp, args);
     
     pk_u8 arity = PK_INT_ARITY_NORMAL;
     
-    size_t nargs = 0;
-    size_t option = 0;
-    size_t index = 0;
+    pk_u32 nargs = 0;
+    pk_u32 option = 0;
+    pk_u32 index = 0;
     
     PKAtom *iter = args;
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
-        size_t relative = pk_index_relative(index, total);
+        pk_u32 relative = pk_index_relative(index, total);
         switch (atom->header.type) {
             case PK_ATOMTY_SYMBOL: {
                 pk_cmp_let_stack(lisp, c, atom, relative, PK_ENV_VAR);
@@ -174,7 +174,7 @@ void pk_compile_var(Pocket lisp, PKCompiler *c, PKAtom *form, PK_ENV env) {
     }
 }
 
-void pk_compile_let_destructure(Pocket lisp, PKCompiler *c, PKAtom *binding, PK_ENV env, size_t stack_offset) {
+void pk_compile_let_destructure(Pocket lisp, PKCompiler *c, PKAtom *binding, PK_ENV env, pk_u32 stack_offset) {
     switch (binding->header.type) {
         case PK_ATOMTY_SYMBOL: {
             pk_cmp_let_stack(lisp, c, binding, stack_offset, env);
@@ -192,8 +192,8 @@ void pk_compile_let_destructure(Pocket lisp, PKCompiler *c, PKAtom *binding, PK_
     }
 }
 
-size_t pk_compile_let_eval(Pocket lisp, PKCompiler *c, PKAtom *bindings) {
-    size_t acc = 0;
+pk_u32 pk_compile_let_eval(Pocket lisp, PKCompiler *c, PKAtom *bindings) {
+    pk_u32 acc = 0;
     PKAtom *iter = bindings;
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
@@ -218,12 +218,12 @@ size_t pk_compile_let_eval(Pocket lisp, PKCompiler *c, PKAtom *bindings) {
     return acc;
 }
 
-void pk_compile_let_bind(Pocket lisp, PKCompiler *c, PKAtom *bindings, PK_ENV env, size_t block_size) {
-    size_t index = 0;
+void pk_compile_let_bind(Pocket lisp, PKCompiler *c, PKAtom *bindings, PK_ENV env, pk_u32 block_size) {
+    pk_u32 index = 0;
     PKAtom *iter = bindings;
     while (pk_atom_is_cons(iter)) {
         PKAtom *atom = iter->cons.car;
-        size_t relative = pk_index_relative(index, block_size);
+        pk_u32 relative = pk_index_relative(index, block_size);
 
         switch (atom->header.type) {
             case PK_ATOMTY_SYMBOL: {

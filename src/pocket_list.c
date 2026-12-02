@@ -92,20 +92,20 @@ PKAtom *pk_atom_list(Pocket lisp, PKAtoms atoms) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (size_t i = 0; i < atoms.length; ++i) {
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
         pk_accum_push(&acc, atoms.e[i]);
     }
     
     return acc.head;
 }
 
-PKAtom *pk_atom_list_make(Pocket lisp, size_t count, PKAtom *fill) {
+PKAtom *pk_atom_list_make(Pocket lisp, pk_u32 count, PKAtom *fill) {
     if (count == 0) {
         return &PK_ATOM_NIL;
     }
 
     PKAccum acc = pk_accum_new(lisp);
-    for (size_t i = 0; i < count; ++i) {
+    for (pk_u32 i = 0; i < count; ++i) {
         pk_accum_push(&acc, fill);
     }
 
@@ -118,8 +118,8 @@ PKAtom *pk_atom_list_rev(Pocket lisp, PKAtoms atoms) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (size_t i = 0; i < atoms.length; ++i) {
-        size_t index = atoms.length - i - 1;
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
+        pk_u32 index = atoms.length - i - 1;
         pk_accum_push(&acc, atoms.e[index]);
     }
     
@@ -132,7 +132,7 @@ PKAtom *pk_atom_list_packed(Pocket lisp, PKAtoms atoms) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (size_t i = 0; i < (atoms.length - 1); ++i) {
+    for (pk_u32 i = 0; i < (atoms.length - 1); ++i) {
         pk_accum_push(&acc, atoms.e[i]);
     }
     if (atoms.length > 1) {
@@ -147,8 +147,8 @@ PKAtom *pk_atom_list_rev_packed(Pocket lisp, PKAtoms atoms) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (size_t i = 0; i < (atoms.length - 1); ++i) {
-        size_t index = atoms.length - i - 1;
+    for (pk_u32 i = 0; i < (atoms.length - 1); ++i) {
+        pk_u32 index = atoms.length - i - 1;
         pk_accum_push(&acc, atoms.e[index]);
     }
     if (atoms.length > 1) {
@@ -196,7 +196,7 @@ PKAtom *pk_atom_list_flatten(Pocket lisp, PKAtoms lists) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (size_t i = 0; i < lists.length; ++i) {
+    for (pk_u32 i = 0; i < lists.length; ++i) {
         pk_atom_list_flatten_logic(lisp, &acc, lists.e[i]);
     }
     return acc.head;
@@ -204,7 +204,7 @@ PKAtom *pk_atom_list_flatten(Pocket lisp, PKAtoms lists) {
 
 PKAtom *pk_atom_to_list_bytes(Pocket lisp, PKBlob bytes) {
     PKAccum acc = pk_accum_new(lisp);
-    for (size_t i = 0; i < bytes.length; ++i) {
+    for (pk_u32 i = 0; i < bytes.length; ++i) {
         pk_accum_push(&acc, (PKAtom *)pk_atom_byte(lisp, bytes.e[i]));
     }
     return acc.head;
@@ -216,7 +216,7 @@ PKAtom *pk_atom_list_cat(Pocket lisp, PKAtoms atoms) {
     }
 
     PKAccum acc = pk_accum_new(lisp);
-    for (size_t i = 0; i < atoms.length; ++i) {
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
         PKAtom *atom = atoms.e[i];
         switch (atom->header.type) {
             case PK_ATOMTY_NIL: {
@@ -382,9 +382,9 @@ void pk_atom_list_to_array(Pocket lisp, PKAtom *list, PKArray *array) {
     }
 }
 
-PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, size_t index) {
+PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, pk_u32 index) {
     PKAtom *iter = list;
-    size_t counter = 0;
+    pk_u32 counter = 0;
     
     while (pk_atom_is_cons(iter)) {
         if (counter == index) {
@@ -399,11 +399,11 @@ PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, size_t index) {
     return &PK_ATOM_NIL;
 }
 
-size_t pk_atom_list_length(Pocket lisp, PKAtom *list) {
+pk_u32 pk_atom_list_length(Pocket lisp, PKAtom *list) {
     (void)lisp;
     
     PKAtom *iter = list;
-    size_t counter = 0;
+    pk_u32 counter = 0;
     
     while (pk_atom_is_cons(iter)) {
         counter += 1;

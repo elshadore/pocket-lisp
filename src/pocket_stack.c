@@ -12,7 +12,7 @@ void pk_set_top(Pocket lisp, int stack_pointer) {
         return;
     }
 
-    size_t count = lisp->current_frame.stack_offset + (size_t)absolute;
+    pk_u32 count = lisp->current_frame.stack_offset + (pk_u32)absolute;
 
     while (lisp->stack.count < count) {
         pk_array_push(lisp, &lisp->stack, &PK_ATOM_NIL, 128);
@@ -39,7 +39,7 @@ int pk_sp_relative(Pocket lisp, int stack_pointer) {
     }
 }
 
-size_t pk_sp_index(Pocket lisp, int stack_pointer) {
+pk_u32 pk_sp_index(Pocket lisp, int stack_pointer) {
     int top = pk_top(lisp);
     if (top <= 0) {
         pk_errorf(lisp, "pk_sp_index: stack is empty, cannot resolve stack pointer %d", stack_pointer);
@@ -52,9 +52,9 @@ size_t pk_sp_index(Pocket lisp, int stack_pointer) {
         return 0;
     }
 
-    size_t index = (size_t)absolute + lisp->current_frame.stack_offset - 1;
+    pk_u32 index = (pk_u32)absolute + lisp->current_frame.stack_offset - 1;
     if (index >= lisp->stack.count) {
-        pk_errorf(lisp, "pk_sp_index: stack pointer %d resolves to index %zu, past stack count %zu",
+        pk_errorf(lisp, "pk_sp_index: stack pointer %d resolves to index %u, past stack count %u",
             stack_pointer, index, lisp->stack.count);
         return 0;
     }
@@ -77,15 +77,15 @@ void pk_pop3(Pocket lisp){
     (void)pk_stack_pop(lisp);
 }
 
-void pk_popn(Pocket lisp, size_t n){
-    for (size_t i = 0; i < n; ++i) {
+void pk_popn(Pocket lisp, pk_u32 n){
+    for (pk_u32 i = 0; i < n; ++i) {
         (void)pk_stack_pop(lisp);
     }
 }
 
 void pk_swap(Pocket lisp, int a, int b){
-    size_t ia = pk_sp_index(lisp, a);
-    size_t ib = pk_sp_index(lisp, b);
+    pk_u32 ia = pk_sp_index(lisp, a);
+    pk_u32 ib = pk_sp_index(lisp, b);
     PKAtom *temp = lisp->stack.e[ia];
     lisp->stack.e[ia] = lisp->stack.e[ib];
     lisp->stack.e[ib] = temp;
@@ -96,8 +96,8 @@ void pk_dupe(Pocket lisp, int stack_pointer){
 }
 
 void pk_insert(Pocket lisp, int from, int to){
-    size_t ia = pk_sp_index(lisp, from);
-    size_t ib = pk_sp_index(lisp, to);
+    pk_u32 ia = pk_sp_index(lisp, from);
+    pk_u32 ib = pk_sp_index(lisp, to);
     lisp->stack.e[ib] = lisp->stack.e[ia];
 }
 
@@ -118,7 +118,7 @@ void pk_stack_push(Pocket lisp, PKAtom *atom) {
 }
 
 void pk_stack_push_many(Pocket lisp, PKAtoms atoms) {
-    for (size_t i = 0; i < atoms.length; ++i) {
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
         pk_stack_push(lisp, atoms.e[i]);
     }
 }
@@ -133,7 +133,7 @@ PKAtom *pk_stack_get(Pocket lisp, int stack_pointer) {
 }
 
 PKAtom *pk_stack_set(Pocket lisp, int stack_pointer, PKAtom *value) {
-    size_t index = pk_sp_index(lisp, stack_pointer);
+    pk_u32 index = pk_sp_index(lisp, stack_pointer);
     PKAtom *result = lisp->stack.e[index];
     lisp->stack.e[index] = value;
     return result;
@@ -159,7 +159,7 @@ PKAtom *pk_stack_head_pop(Pocket lisp) {
 
 PKAtom *pk_stack_head_strict(Pocket lisp) {
     if (pk_frame_length(lisp) == 0) {
-        pk_errorf(lisp, "pk_stack_head_strict: stack underflow, frame holds %zu values", pk_frame_length(lisp));
+        pk_errorf(lisp, "pk_stack_head_strict: stack underflow, frame holds %u values", pk_frame_length(lisp));
         return &PK_ATOM_NIL;
     } else {
         return lisp->stack.e[lisp->stack.count - 1];
@@ -172,7 +172,7 @@ void pk_stack_head_set_unchecked(Pocket lisp, PKAtom *atom) {
 
 PKAtom *pk_stack_pop(Pocket lisp) {
     if (pk_frame_length(lisp) == 0) {
-        pk_errorf(lisp, "pk_stack_pop: stack underflow, frame holds %zu values", pk_frame_length(lisp));
+        pk_errorf(lisp, "pk_stack_pop: stack underflow, frame holds %u values", pk_frame_length(lisp));
         return &PK_ATOM_NIL;
     }
     PKAtom *result = lisp->stack.e[lisp->stack.count - 1];
@@ -180,16 +180,16 @@ PKAtom *pk_stack_pop(Pocket lisp) {
     return result;
 }
 
-void pk_stack_pop_unchecked(Pocket lisp, size_t n) {
+void pk_stack_pop_unchecked(Pocket lisp, pk_u32 n) {
     lisp->stack.count -= n;
 }
 
-void pk_stack_set_unchecked(Pocket lisp, size_t count) {
+void pk_stack_set_unchecked(Pocket lisp, pk_u32 count) {
     lisp->stack.count = count;
 }
 
 PKAtoms pk_stack_slice(Pocket lisp) {
-    size_t offset = lisp->current_frame.stack_offset;
+    pk_u32 offset = lisp->current_frame.stack_offset;
     if (offset > lisp->stack.count) {
         return PK_ATOMS_EMPTY;
     }
@@ -199,22 +199,22 @@ PKAtoms pk_stack_slice(Pocket lisp) {
     };
 }
 
-PKAtoms pk_stack_slice_down(Pocket lisp, size_t depth) {
+PKAtoms pk_stack_slice_down(Pocket lisp, pk_u32 depth) {
     PKAtoms slice = pk_stack_slice(lisp);
     
     if (depth > slice.length) {
-        pk_errorf(lisp, "pk_stack_slice_down: wanted %zu values, frame only holds %zu", depth, slice.length);
+        pk_errorf(lisp, "pk_stack_slice_down: wanted %u values, frame only holds %u", depth, slice.length);
         return PK_ATOMS_EMPTY;
     }
     
-    size_t offset = slice.length - depth;
+    pk_u32 offset = slice.length - depth;
     return (PKAtoms) {
         .e = slice.e + offset,
         .length = depth,
     };
 }
 
-void pk_stack_op_dupe(Pocket lisp, size_t index) {
+void pk_stack_op_dupe(Pocket lisp, pk_u32 index) {
     PKAtoms slice = pk_stack_slice_down(lisp, index + 1);
     return pk_stack_push(lisp, slice.e[0]);
 }
@@ -236,7 +236,7 @@ void pk_stack_op_list_pop(Pocket lisp) {
         pk_errors(lisp, pk_str("stack empty"));
         return;
     }
-    size_t index = slice.length - 1;
+    pk_u32 index = slice.length - 1;
     PKAtomCons *atom = pk_atom_assert_cons(lisp, slice.e[index]);
     slice.e[index] = atom->cdr;
     pk_stack_push(lisp, atom->car);
@@ -248,7 +248,7 @@ void pk_stack_op_list_pop_optional(Pocket lisp) {
         pk_errors(lisp, pk_str("stack empty"));
         return;
     }
-    size_t index = slice.length - 1;
+    pk_u32 index = slice.length - 1;
     PKAtom *atom = slice.e[index];
     switch (atom->header.type) {
         case PK_ATOMTY_CONS: {
@@ -312,12 +312,12 @@ void pk_stack_op_cdr_strict(Pocket lisp) {
     pk_stack_push(lisp, result);
 }
 
-void pk_stack_op_finish(Pocket lisp, PKAtom *result, size_t depth) {
+void pk_stack_op_finish(Pocket lisp, PKAtom *result, pk_u32 depth) {
     pk_stack_pop_unchecked(lisp, depth - 1);
     lisp->stack.e[lisp->stack.count - 1] = result;
 }
 
-void pk_stack_op_list(Pocket lisp, size_t depth) {
+void pk_stack_op_list(Pocket lisp, pk_u32 depth) {
     if (depth == 0) return;
     
     PKAtoms slice = pk_stack_slice_down(lisp, depth);
@@ -326,7 +326,7 @@ void pk_stack_op_list(Pocket lisp, size_t depth) {
     pk_stack_op_finish(lisp, result, depth);
 }
 
-void pk_stack_op_list_rev(Pocket lisp, size_t depth) {
+void pk_stack_op_list_rev(Pocket lisp, pk_u32 depth) {
     if (depth == 0) return;
     
     PKAtoms slice = pk_stack_slice_down(lisp, depth);
@@ -335,7 +335,7 @@ void pk_stack_op_list_rev(Pocket lisp, size_t depth) {
     pk_stack_op_finish(lisp, result, depth);
 }
 
-void pk_stack_op_list_packed(Pocket lisp, size_t depth) {
+void pk_stack_op_list_packed(Pocket lisp, pk_u32 depth) {
     if (depth == 0) return;
     
     PKAtoms slice = pk_stack_slice_down(lisp, depth);
@@ -345,7 +345,7 @@ void pk_stack_op_list_packed(Pocket lisp, size_t depth) {
     pk_stack_op_finish(lisp, result, depth);
 }
 
-void pk_stack_op_list_rev_packed(Pocket lisp, size_t depth) {
+void pk_stack_op_list_rev_packed(Pocket lisp, pk_u32 depth) {
     if (depth == 0) return;
     
     PKAtoms slice = pk_stack_slice_down(lisp, depth);
@@ -355,7 +355,7 @@ void pk_stack_op_list_rev_packed(Pocket lisp, size_t depth) {
     pk_stack_op_finish(lisp, result, depth);
 }
 
-void pk_stack_op_list_merge(Pocket lisp, size_t depth) {
+void pk_stack_op_list_merge(Pocket lisp, pk_u32 depth) {
     if (depth == 0) return;
     
     PKAtoms slice = pk_stack_slice_down(lisp, depth);
@@ -365,7 +365,7 @@ void pk_stack_op_list_merge(Pocket lisp, size_t depth) {
     pk_stack_op_finish(lisp, result, depth);
 }
 
-void pk_stack_op_strcat(Pocket lisp, size_t depth) {
+void pk_stack_op_strcat(Pocket lisp, pk_u32 depth) {
     if (depth == 0) return;
     
     PKAtoms slice = pk_stack_slice_down(lisp, depth);

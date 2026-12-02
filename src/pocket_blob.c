@@ -11,7 +11,7 @@ PKAtomBlob *pk_atom_blob_nomemcpy(Pocket lisp, PKBlob blob, PKAtomBlob *master, 
     return result;
 }
 
-PKAtomBlob *pk_atom_blob_alloc(Pocket lisp, size_t length) {
+PKAtomBlob *pk_atom_blob_alloc(Pocket lisp, pk_u32 length) {
     if (length == 0) {
         return &PK_ATOM_EMPTY_BLOB;
     }
@@ -29,7 +29,7 @@ PKAtomBlob *pk_atom_blob(Pocket lisp, PKBlob blob) {
 PKAtomBlob *pk_atom_blob_cat(Pocket lisp, PKAtoms atoms) {
     pk_writer_reset(lisp);
 
-    for (size_t i = 0; i < atoms.length; ++i) {
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
         switch (atoms.e[i]->header.type) {
             case PK_ATOMTY_BLOB: {
                 pk_writer_bytes(lisp, ((PKAtomBlob *)atoms.e[i])->bytes);
@@ -51,15 +51,15 @@ PKAtomBlob *pk_atom_blob_cat(Pocket lisp, PKAtoms atoms) {
     return result;
 }
 
-PKAtom *pk_atom_blob_el(Pocket lisp, PKAtomBlob *blob, size_t index) {
+PKAtom *pk_atom_blob_el(Pocket lisp, PKAtomBlob *blob, pk_u32 index) {
     if (index >= blob->bytes.length) {
-        pk_errorf(lisp, "index: %zu, longer than the blob length: %zu", index, blob->bytes.length);
+        pk_errorf(lisp, "index: %u, longer than the blob length: %u", index, blob->bytes.length);
         return &PK_ATOM_NIL;
     }
     return (PKAtom *)pk_atom_int(lisp, blob->bytes.e[index]);
 }
 
-size_t pk_atom_blob_length(Pocket lisp, PKAtomBlob *blob) {
+pk_u32 pk_atom_blob_length(Pocket lisp, PKAtomBlob *blob) {
     (void)lisp;
     return blob->bytes.length;
 }
@@ -78,11 +78,11 @@ PKAtomBlob *pk_atom_blob_reverse(Pocket lisp, PKBlob input) {
     return pk_atom_blob_nomemcpy(lisp, dupe, NULL, PK_FALSE);
 }
 
-PKAtomBlob *pk_atom_blob_slice(Pocket lisp, PKAtomBlob *blob, size_t from, size_t to) {
+PKAtomBlob *pk_atom_blob_slice(Pocket lisp, PKAtomBlob *blob, pk_u32 from, pk_u32 to) {
     PKBlob bytes = blob->bytes;
     PKSliceOrient orient = pk_slice_orient(bytes.length, from, to);
     if (orient.out_of_bounds) {
-        pk_errorf(lisp, "slice indexing out of bounds, from: %zu, to: %zu, length: %zu", from, to, bytes.length);
+        pk_errorf(lisp, "slice indexing out of bounds, from: %u, to: %u, length: %u", from, to, bytes.length);
         return &PK_ATOM_EMPTY_BLOB;
     }
     if (orient.from == orient.to) {
@@ -124,8 +124,8 @@ PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern, bool 
     }
 
     PKAccum acc = pk_accum_new(lisp);
-    size_t start = 0;
-    size_t i = 0;
+    pk_u32 start = 0;
+    pk_u32 i = 0;
 
     while (i + sep.length <= source.length) {
         PKBlob window = {
@@ -166,7 +166,7 @@ PKAtomBlob *pk_atom_assert_blob(Pocket lisp, PKAtom *atom) {
     return (PKAtomBlob *)atom;
 }
 
-PKAtomBlob *pk_atom_blob_make(Pocket lisp, size_t count, PKAtom *fill) {
+PKAtomBlob *pk_atom_blob_make(Pocket lisp, pk_u32 count, PKAtom *fill) {
     if (count == 0) {
         return &PK_ATOM_EMPTY_BLOB;
     }
@@ -175,7 +175,7 @@ PKAtomBlob *pk_atom_blob_make(Pocket lisp, size_t count, PKAtom *fill) {
 
     pk_writer_reset(lisp);
 
-    for (size_t i = 0; i < count; ++i) {
+    for (pk_u32 i = 0; i < count; ++i) {
         pk_writer_bytes(lisp, bytes);
     }
 
@@ -187,7 +187,7 @@ PKAtomBlob *pk_atom_blob_make(Pocket lisp, size_t count, PKAtom *fill) {
 PKAtomBlob *pk_atom_blob_map(Pocket lisp, PKAtomBlob *blob, PKAtom *function) {
     pk_frame_push(lisp, &PK_ATOM_NIL, 0);
 
-    for (size_t i = 0; i < blob->bytes.length; ++i) {
+    for (pk_u32 i = 0; i < blob->bytes.length; ++i) {
         PKAtom *element = (PKAtom *)pk_atom_byte(lisp, blob->bytes.e[i]);
         pk_stack_push(lisp, element);
         pk_stack_push(lisp, function);
@@ -202,7 +202,7 @@ PKAtomBlob *pk_atom_blob_map(Pocket lisp, PKAtomBlob *blob, PKAtom *function) {
 PKAtomBlob *pk_atom_blob_filter(Pocket lisp, PKAtomBlob *blob, PKAtom *function) {
     pk_frame_push(lisp, &PK_ATOM_NIL, 0);
 
-    for (size_t i = 0; i < blob->bytes.length; ++i) {
+    for (pk_u32 i = 0; i < blob->bytes.length; ++i) {
         PKAtom *element = (PKAtom *)pk_atom_byte(lisp, blob->bytes.e[i]);
         pk_stack_push(lisp, element);
         pk_stack_push(lisp, function);
@@ -221,7 +221,7 @@ PKAtomBlob *pk_atom_blob_filter(Pocket lisp, PKAtomBlob *blob, PKAtom *function)
 PKAtom *pk_atom_blob_reduce(Pocket lisp, PKAtomBlob *blob, PKAtom *function, PKAtom *init) {
     PKAtom *reducer = init;
     pk_stack_push(lisp, reducer);
-    for (size_t i = 0; i < blob->bytes.length; ++i) {
+    for (pk_u32 i = 0; i < blob->bytes.length; ++i) {
         PKAtom *element = (PKAtom *)pk_atom_byte(lisp, blob->bytes.e[i]);
         pk_stack_push(lisp, reducer);
         pk_stack_push(lisp, element);

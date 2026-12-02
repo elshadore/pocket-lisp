@@ -32,9 +32,9 @@ PKAtomNumber *pk_atom_num(Pocket lisp, PKNum num) {
     }
 }
 
-PKAtomNumber *pk_atom_size_t(Pocket lisp, size_t value) {
+PKAtomNumber *pk_atom_size_t(Pocket lisp, pk_u32 value) {
     if (value > INT_MAX) {
-        pk_errorf(lisp, "cannot create an integer of size: %zu", value);
+        pk_errorf(lisp, "cannot create an integer of size: %u", value);
     }
     return pk_atom_int(lisp, (int)value);
 }
@@ -67,13 +67,13 @@ void pk_atom_number_to_bytes_trimmed_writer(Pocket lisp, PKAtomNumber *number) {
     switch (number->num.num_type) {
         case PK_NUMTY_INT: {
             pk_u32 bits = (pk_u32)number->num.as.i;
-            size_t length = sizeof(bits);
+            pk_u32 length = sizeof(bits);
 
             while ((length > 1) && (((bits >> ((length - 1) * 8)) & 0xff) == 0)) {
                 --length;
             }
 
-            for (size_t i = length; i > 0; --i) {
+            for (pk_u32 i = length; i > 0; --i) {
                 pk_writer_byte(lisp, (pk_u8)(bits >> ((i - 1) * 8)));
             }
             break;
@@ -107,14 +107,14 @@ int pk_atom_number_to_int(Pocket lisp, PKAtomNumber *number, PK_NUMBER_CONV conv
     }
 }
 
-size_t pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number) {
+pk_u32 pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number) {
     switch (number->num.num_type) {
         case PK_NUMTY_INT: {
             if (number->num.as.i < 0) {
-                pk_errorf(lisp, "integer: %d, is negative, expected a size_t", number->num.as.i);
+                pk_errorf(lisp, "integer: %d, is negative, expected a pk_u32", number->num.as.i);
                 return 0;
             } else {
-                return (size_t)number->num.as.i;
+                return (pk_u32)number->num.as.i;
             }
         }
         case PK_NUMTY_FLOAT: {
@@ -125,7 +125,7 @@ size_t pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number) {
     }
 }
 
-size_t pk_atom_number_to_size_t_or(Pocket lisp, PKAtom *atom, size_t or) {
+pk_u32 pk_atom_number_to_size_t_or(Pocket lisp, PKAtom *atom, pk_u32 or) {
     if (pk_atom_is_nil(atom)) {
         return or;
     } else {

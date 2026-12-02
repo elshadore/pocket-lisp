@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-size_t pk_grow_capacity(size_t old_capacity, size_t init_capacity) {
+pk_u32 pk_grow_capacity(pk_u32 old_capacity, pk_u32 init_capacity) {
     if (old_capacity == 0) {
         return init_capacity;
     } else {
@@ -8,7 +8,7 @@ size_t pk_grow_capacity(size_t old_capacity, size_t init_capacity) {
     }
 }
 
-void *pk_malloc(Pocket lisp, size_t size) {
+void *pk_malloc(Pocket lisp, pk_u32 size) {
     void *result = malloc(size);
     if ((result == NULL) && (size > 0)) {
         pk_error_oom(lisp);
@@ -16,7 +16,7 @@ void *pk_malloc(Pocket lisp, size_t size) {
     return result;
 }
 
-void *pk_realloc(Pocket lisp, void *ptr, size_t new_size) {
+void *pk_realloc(Pocket lisp, void *ptr, pk_u32 new_size) {
     void *result = realloc(ptr, new_size);
     if ((result == NULL) && (new_size > 0)) {
         pk_error_oom(lisp);
@@ -35,7 +35,7 @@ void pk_pool_expand(Pocket lisp) {
         pk_error_oom(lisp);
     }
 
-    for (size_t i = 0; i < (PK_POOL_MAX - 1); ++i) {
+    for (pk_u32 i = 0; i < (PK_POOL_MAX - 1); ++i) {
         PKAtom *a = &pool->e[i];
         PKAtom *b = &pool->e[i + 1];
         a->free = (PKAtomFree) {

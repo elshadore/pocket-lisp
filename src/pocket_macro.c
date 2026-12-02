@@ -3,10 +3,10 @@
 bool pk_macroexpand1_(Pocket lisp, int atom);
 
 bool pk_macroexpand_list(Pocket lisp, int list) {
-    size_t abs = pk_sp_index(lisp, list);
+    pk_u32 abs = pk_sp_index(lisp, list);
 
     bool expanded = false;
-    size_t count = 0;
+    pk_u32 count = 0;
 
     PKAtom *iter = lisp->stack.e[abs];
     while (pk_atom_is_cons(iter)) {
@@ -55,7 +55,7 @@ bool pk_macroexpand_is_def(Pocket lisp, PKAtom *head) {
            (head == (PKAtom *)lisp->cache.fsetq);
 }
 
-bool pk_macroexpand_special_(Pocket lisp, size_t abs, PKAtom *head) {
+bool pk_macroexpand_special_(Pocket lisp, pk_u32 abs, PKAtom *head) {
     PKAtom *form = lisp->stack.e[abs];
     PKAtomCons *rest = pk_atom_assert_cons(lisp, form->cons.cdr);
 
@@ -78,7 +78,7 @@ bool pk_macroexpand_special_(Pocket lisp, size_t abs, PKAtom *head) {
     }
 
     bool expanded = false;
-    size_t count = 0;
+    pk_u32 count = 0;
 
     pk_stack_push(lisp, head);
     count += 1;
@@ -97,7 +97,7 @@ bool pk_macroexpand_special_(Pocket lisp, size_t abs, PKAtom *head) {
     } else {
         PKAtom *iter = (PKAtom *)pk_atom_assert_cons(lisp, data);
 
-        size_t pairs = 0;
+        pk_u32 pairs = 0;
         while (pk_atom_is_cons(iter)) {
             PKAtom *binding = iter->cons.car;
 
@@ -132,7 +132,7 @@ bool pk_macroexpand_special_(Pocket lisp, size_t abs, PKAtom *head) {
         count += 1;
     }
 
-    size_t forms = 0;
+    pk_u32 forms = 0;
     while (pk_atom_is_cons(body)) {
         pk_stack_push(lisp, body->cons.car);
         expanded |= pk_macroexpand1_(lisp, -1);
@@ -164,7 +164,7 @@ bool pk_macroexpand_special_(Pocket lisp, size_t abs, PKAtom *head) {
 }
 
 bool pk_macroexpand1_(Pocket lisp, int atom) {
-    size_t abs = pk_sp_index(lisp, atom);
+    pk_u32 abs = pk_sp_index(lisp, atom);
 
     PKAtom *a = lisp->stack.e[abs];
     if (!pk_atom_is_cons(a)) {

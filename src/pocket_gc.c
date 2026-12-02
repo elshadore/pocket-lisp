@@ -17,7 +17,7 @@ bool pk_atom_is_immortal(PKAtom *atom) {
 }
 
 void pk_gc_mark_hashmap(Pocket lisp, PKHashmap *map) {
-    for (size_t i = 0; i < map->capacity; ++i) {
+    for (pk_u32 i = 0; i < map->capacity; ++i) {
         PKHashmapSlot *slot = &map->e[i];
         if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
             pk_gc_mark(lisp, slot->key);
@@ -27,7 +27,7 @@ void pk_gc_mark_hashmap(Pocket lisp, PKHashmap *map) {
 }
 
 void pk_gc_mark_atoms(Pocket lisp, PKAtoms atoms) {
-    for (size_t i = 0; i < atoms.length; ++i) {
+    for (pk_u32 i = 0; i < atoms.length; ++i) {
         pk_gc_mark(lisp, atoms.e[i]);
     }
 }
@@ -125,18 +125,18 @@ void pk_gc_collect(Pocket lisp) {
     pk_gc_mark(lisp, lisp->throw_symbol);
     pk_gc_mark(lisp, lisp->throw_value);
     
-    for (size_t i = 0; i < lisp->stack.count; ++i) {
+    for (pk_u32 i = 0; i < lisp->stack.count; ++i) {
         pk_gc_mark(lisp, (PKAtom *)lisp->stack.e[i]);
     }
 
     pk_gc_mark(lisp, (PKAtom *)lisp->current_frame.function);
     pk_gc_mark(lisp, (PKAtom *)lisp->current_frame.catch);
-    for (size_t i = 0; i < lisp->frames.count; ++i) {
+    for (pk_u32 i = 0; i < lisp->frames.count; ++i) {
         pk_gc_mark(lisp, (PKAtom *)lisp->frames.e[i].function);
         pk_gc_mark(lisp, (PKAtom *)lisp->frames.e[i].catch);
     }
 
-    for (size_t i = 0; i < lisp->lets.count; ++i) {
+    for (pk_u32 i = 0; i < lisp->lets.count; ++i) {
         PKLet let = lisp->lets.e[i];
         pk_gc_mark(lisp, (PKAtom *)let.symbol);
         pk_gc_mark(lisp, (PKAtom *)let.restore);
@@ -147,7 +147,7 @@ void pk_gc_collect(Pocket lisp) {
 
     // Sweep
     for (PKPool *pool = lisp->pool; pool; pool = pool->next) {
-        for (size_t i = 0; i < PK_POOL_MAX; ++i) {
+        for (pk_u32 i = 0; i < PK_POOL_MAX; ++i) {
             PKAtom *atom = &pool->e[i];
             if ((atom->header.type != PK_ATOMTY_FREE)
                 && !pk_atom_is_immortal(atom)

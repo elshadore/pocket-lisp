@@ -127,9 +127,9 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
     pk_writer_string(lisp, pk_str("*~HEX-DUMP~*\n"));
     pk_writer_string(lisp, pk_str("SECTION-CODE:\n"));
     
-    for (size_t i = 0; i < lfun->bc.length; ++i) {
+    for (pk_u32 i = 0; i < lfun->bc.length; ++i) {
         pk_writer_string(lisp, pk_str("["));
-        pk_writer_fmt(lisp, "%zu", i);
+        pk_writer_fmt(lisp, "%u", i);
         pk_writer_string(lisp, pk_str("] => "));
         
         pk_u8 byte = lfun->bc.e[i];
@@ -137,15 +137,15 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
         pk_writer_string(lisp, ident);
         
         PK_OPCODE_TY ty = pk_opcode_ty(byte);
-        size_t osz = pk_opcode_operand_size(byte);
+        pk_u32 osz = pk_opcode_operand_size(byte);
 
         if (osz > 0) {
             if (i + osz >= lfun->bc.length) {
-                pk_errorf(lisp, "pk_lfun_hexdump_: bytecode truncated, operand missing at offset %zu of %zu",
+                pk_errorf(lisp, "pk_lfun_hexdump_: bytecode truncated, operand missing at offset %u of %u",
                     i, lfun->bc.length);
                 return &PK_ATOM_EMPTY_STRING;
             }
-            size_t data = 0;
+            pk_u32 data = 0;
             if (osz == 1) {
                 data = lfun->bc.e[i + 1];
             } else if (osz == 2) {
@@ -157,7 +157,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
 
             if (ty == PK_OPCODE_TY_LOAD || ty == PK_OPCODE_TY_LOAD_U16 || ty == PK_OPCODE_TY_LOAD_U32) {
                 if (data >= lfun->atoms.length) {
-                    pk_errorf(lisp, "pk_lfun_hexdump_: bad atom index %zu", data);
+                    pk_errorf(lisp, "pk_lfun_hexdump_: bad atom index %u", data);
                     return &PK_ATOM_EMPTY_STRING;
                 }
                 PKAtom *atom = lfun->atoms.e[data];
@@ -165,7 +165,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
                 pk_writer_atom(lisp, atom);
             } else {
                 pk_writer_string(lisp, pk_str(" => "));
-                pk_writer_fmt(lisp, "%zu", data);
+                pk_writer_fmt(lisp, "%u", data);
             }
         }
         pk_writer_newline(lisp);
@@ -174,7 +174,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
     pk_writer_newline(lisp);
     
     pk_writer_string(lisp, pk_str("SECTION-DATA:\n"));
-    for (size_t i = 0; i < lfun->atoms.length; ++i) {
+    for (pk_u32 i = 0; i < lfun->atoms.length; ++i) {
         pk_writer_atom(lisp, lfun->atoms.e[i]);
         pk_writer_newline(lisp);
     }

@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-PKStr pk_str_alloc(Pocket lisp, size_t length) {
+PKStr pk_str_alloc(Pocket lisp, pk_u32 length) {
     if (length == 0) {
         return PK_STR_EMPTY;
     }
@@ -26,7 +26,7 @@ PKStr pk_str_dupe(Pocket lisp, PKStr input) {
 }
 
 PKStr pk_str_from_cstr(char *cstr) {
-    size_t length = strlen(cstr);
+    pk_u32 length = strlen(cstr);
     return (PKStr) {
         .c = cstr,
         .length = length,
@@ -42,7 +42,7 @@ bool pk_str_eq(PKStr a, PKStr b) {
 void pk_str_reverse_mut(PKStr string) {
     if (string.length <= 1) return;
     
-    for (size_t i = 0, j = string.length - 1; i < j; i++, j--) {
+    for (pk_u32 i = 0, j = string.length - 1; i < j; i++, j--) {
         char temp = string.c[i];
         string.c[i] = string.c[j];
         string.c[j] = temp;
@@ -50,7 +50,7 @@ void pk_str_reverse_mut(PKStr string) {
 }
 
 bool pk_str_char_predicate(PKStr string, bool (*predicate)(char c)) {
-    for (size_t i = 0; i < string.length; ++i) {
+    for (pk_u32 i = 0; i < string.length; ++i) {
         if (!predicate(string.c[i])) {
             return false;
         }
@@ -182,7 +182,7 @@ bool pk_str_needs_bars(PKStr string) {
     if (string.length == 0) {
         return true;
     }
-    for (size_t i = 0; i < string.length; ++i) {
+    for (pk_u32 i = 0; i < string.length; ++i) {
         if (!pk_char_is_symbol(string.c[i])) {
             return true;
         }

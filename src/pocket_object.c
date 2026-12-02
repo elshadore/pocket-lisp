@@ -53,8 +53,8 @@ PKAtomObject *pk_atom_object_cons(Pocket lisp, PKAtomSymbol *type, void *user_da
     }
     PKAtomObject *result = pk_atom_object(lisp, type, user_data, gc);
     
-    size_t half = init.length / 2;
-    for (size_t i = 0; i < half; ++i) {
+    pk_u32 half = init.length / 2;
+    for (pk_u32 i = 0; i < half; ++i) {
         PKAtom *key = init.e[i * 2];
         PKAtom *value = init.e[(i * 2) + 1];
         pk_atom_object_put(lisp, result, key, value);
@@ -122,7 +122,7 @@ PKAtomObject *pk_atom_assert_object(Pocket lisp, PKAtom *atom) {
     return (PKAtomObject *)atom;
 }
 
-size_t pk_atom_object_length(Pocket lisp, PKAtomObject *object) {
+pk_u32 pk_atom_object_length(Pocket lisp, PKAtomObject *object) {
     (void)lisp;
     return object->props.count;
 }
