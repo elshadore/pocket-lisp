@@ -121,7 +121,7 @@ void pk_cmp_push_load_number(Pocket lisp, PKCompiler *c, pk_u32 value) {
     if (value > UINT8_MAX) {
         pk_errors(lisp, pk_str("number literal too big for LOAD_NUMBER"));
     }
-    pk_cmp_push_op(lisp, c, PK_OP_LOAD_NUMBER_U8, value, 1);
+    pk_cmp_push_op(lisp, c, PK_OP_LOAD_NUMBER, value, 1);
 }
 
 void pk_cmp_push_fetch(Pocket lisp, PKCompiler *c, pk_u32 value) {
@@ -308,7 +308,7 @@ void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom) {
     }
     if (pk_atom_is_number(atom)) {
         if (pk_atom_number_is_byte((PKAtomNumber *)atom)) {
-            pk_cmp_push_byte(lisp, c, PK_OP_LOAD_NUMBER_U8);
+            pk_cmp_push_byte(lisp, c, PK_OP_LOAD_NUMBER);
             pk_cmp_push_byte(lisp, c, (pk_u8)atom->number.num.as.i);
             return;
         }

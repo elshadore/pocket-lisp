@@ -149,7 +149,7 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_LOAD_NUMBER_U8: {
+        case PK_OP_LOAD_NUMBER: {
             pk_vm_inc(lisp, vm);
             pk_stack_push(lisp, (PKAtom *)pk_atom_byte(lisp, pk_vat(vm)));
             pk_vm_inc(lisp, vm);

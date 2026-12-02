@@ -99,7 +99,7 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
 
         case PK_OP_LOAD_U16: return PK_OPCODE_TY_LOAD_U16;
         case PK_OP_LOAD_U32: return PK_OPCODE_TY_LOAD_U32;
-        case PK_OP_LOAD_NUMBER_U8: return PK_OPCODE_TY_LIT;
+        case PK_OP_LOAD_NUMBER: return PK_OPCODE_TY_LIT;
         case PK_OP_FETCH_U8: return PK_OPCODE_TY_LOAD;
         case PK_OP_FETCH_U16: return PK_OPCODE_TY_LOAD_U16;
         case PK_OP_FETCH_U32: return PK_OPCODE_TY_LOAD_U32;
