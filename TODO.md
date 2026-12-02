@@ -6,20 +6,10 @@ The todo list for POCKET LISP
   
 - [ ] are we actually incrementing correctly in the vm with regard to op size?
 
-- [ ] `PK_OPCODE_TY` doesn't need sizes
-  - `PK_OPCODE_TY_NORMAL`
-  - `PK_OPCODE_TY_LOAD`
-  - `PK_OPCODE_TY_LIT`
-  we can get the size from other way
-  
-  
-  
-  
 - [ ] Upgrade to Arbitary Precision Bytecode
   - Not limited to 8bit args
   
-  
-  
+ - [ ]  appending to arrays check if we exceed u32 max
   
   
 - [ ] `unwind-protect`

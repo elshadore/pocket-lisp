@@ -1126,7 +1126,7 @@ void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom);
 void pk_cmp_load_nil(Pocket lisp, PKCompiler *c);
 void pk_cmp_load_true(Pocket lisp, PKCompiler *c);
 void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, pk_u32 addr, pk_u8 byte);
-void pk_cmp_patch_u32(Pocket lisp, PKCompiler *c, pk_u32 addr, pk_u32 value);
+void pk_cmp_patch_u16(Pocket lisp, PKCompiler *c, pk_u32 addr, pk_u32 value);
 void pk_cmp_lookup(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PK_ENV env);
 void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env);
 void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, pk_u32 stack_offset, PK_ENV env);

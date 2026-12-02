@@ -20,18 +20,16 @@ void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, pk_u32 addr, pk_u8 byte) {
     c->bc.e[addr] = byte;
 }
 
-void pk_cmp_patch_u32(Pocket lisp, PKCompiler *c, pk_u32 addr, pk_u32 value) {
-    if (addr + 4 > c->bc.count) {
+void pk_cmp_patch_u16(Pocket lisp, PKCompiler *c, pk_u32 addr, pk_u32 value) {
+    if (addr + 2 > c->bc.count) {
         pk_errors(lisp, pk_str("bad byte address"));
     }
-    if (value > UINT32_MAX) {
-        pk_errors(lisp, pk_str("cannot accept bytecode values greater than u32"));
+    if (value > UINT16_MAX) {
+        pk_errors(lisp, pk_str("jump operand exceeds u16 maximum"));
     }
-    pk_u32 v = (pk_u32)value;
+    pk_u16 v = (pk_u16)value;
     c->bc.e[addr + 0] = (pk_u8)(v & 0xFF);
     c->bc.e[addr + 1] = (pk_u8)((v >> 8) & 0xFF);
-    c->bc.e[addr + 2] = (pk_u8)((v >> 16) & 0xFF);
-    c->bc.e[addr + 3] = (pk_u8)((v >> 24) & 0xFF);
 }
 
 void pk_cmp_push_byte(Pocket lisp, PKCompiler *c, pk_u8 byte) {
@@ -159,23 +157,35 @@ void pk_cmp_push_call(Pocket lisp, PKCompiler *c, pk_u32 value) {
 }
 
 void pk_cmp_push_jmp_unless(Pocket lisp, PKCompiler *c, pk_u32 value) {
+    if (value > UINT16_MAX) {
+        pk_errors(lisp, pk_str("jump operand exceeds u16 maximum"));
+    }
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
-    pk_cmp_push_u32(lisp, c, value);
+    pk_cmp_push_u16(lisp, c, value);
 }
 
 void pk_cmp_push_jmp_when(Pocket lisp, PKCompiler *c, pk_u32 value) {
+    if (value > UINT16_MAX) {
+        pk_errors(lisp, pk_str("jump operand exceeds u16 maximum"));
+    }
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_WHEN);
-    pk_cmp_push_u32(lisp, c, value);
+    pk_cmp_push_u16(lisp, c, value);
 }
 
 void pk_cmp_push_jmp(Pocket lisp, PKCompiler *c, pk_u32 value) {
+    if (value > UINT16_MAX) {
+        pk_errors(lisp, pk_str("jump operand exceeds u16 maximum"));
+    }
     pk_cmp_push_byte(lisp, c, PK_OP_JMP);
-    pk_cmp_push_u32(lisp, c, value);
+    pk_cmp_push_u16(lisp, c, value);
 }
 
 void pk_cmp_push_jmp_back(Pocket lisp, PKCompiler *c, pk_u32 value) {
+    if (value > UINT16_MAX) {
+        pk_errors(lisp, pk_str("jump operand exceeds u16 maximum"));
+    }
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_BACK);
-    pk_cmp_push_u32(lisp, c, value);
+    pk_cmp_push_u16(lisp, c, value);
 }
 
 void pk_cmp_push_let(Pocket lisp, PKCompiler *c, pk_u32 value) {
@@ -492,7 +502,7 @@ void pk_compile_jmp_rec(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op) {
     }
     pk_cmp_push_byte(lisp, c, jop);
     pk_u32 patch = c->bc.count;
-    pk_cmp_push_u32(lisp, c, 0);
+    pk_cmp_push_u16(lisp, c, 0);
     pk_writer_u32(lisp, (pk_u32)patch);
 
     pk_compile_jmp_rec(lisp, c, args->cons.cdr, op);
@@ -521,7 +531,7 @@ void pk_compile_jmp(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op, pk_u8 em
     PKBlob patches = pk_writer_slice_from(lisp, mark);
     for (pk_u32 i = 0; i + 4 <= patches.length; i += 4) {
         pk_u32 patch = pk_bytes_read_u32(patches.e, i);
-        pk_cmp_patch_u32(lisp, c, patch, end - patch);
+        pk_cmp_patch_u16(lisp, c, patch, end - patch);
     }
 
     pk_writer_restore(lisp, mark);
@@ -591,13 +601,17 @@ void pk_compile_special_while(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_compile_value(lisp, c, predicate);
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
     pk_u32 patch = c->bc.count;
-    pk_cmp_push_u32(lisp, c, 0);
+    pk_cmp_push_u16(lisp, c, 0);
 
     pk_compile_evlist(lisp, c, body);
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_BACK);
     pk_u32 back_operand = c->bc.count;
-    pk_cmp_push_u32(lisp, c, back_operand - start);
-    pk_cmp_patch_u32(lisp, c, patch, (back_operand + 4) - patch);
+    pk_u32 back_dist = back_operand - start;
+    if (back_dist > UINT16_MAX) {
+        pk_errors(lisp, pk_str("jump operand exceeds u16 maximum"));
+    }
+    pk_cmp_push_u16(lisp, c, back_dist);
+    pk_cmp_patch_u16(lisp, c, patch, (back_operand + 2) - patch);
 
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
 }
@@ -616,16 +630,16 @@ void pk_compile_special_if(Pocket lisp, PKCompiler *c, PKAtom *args) {
 
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
     pk_u32 patch_1 = c->bc.count;
-    pk_cmp_push_u32(lisp, c, 0);
+    pk_cmp_push_u16(lisp, c, 0);
 
     pk_compile_value(lisp, c, clause_t);
     pk_cmp_push_byte(lisp, c, PK_OP_JMP);
     pk_u32 patch_2 = c->bc.count;
-    pk_cmp_push_u32(lisp, c, 0);
+    pk_cmp_push_u16(lisp, c, 0);
 
-    pk_cmp_patch_u32(lisp, c, patch_1, (patch_2 + 4) - patch_1);
+    pk_cmp_patch_u16(lisp, c, patch_1, (patch_2 + 2) - patch_1);
     pk_compile_value(lisp, c, clause_f);
-    pk_cmp_patch_u32(lisp, c, patch_2, c->bc.count - patch_2);
+    pk_cmp_patch_u16(lisp, c, patch_2, c->bc.count - patch_2);
 
     pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
 }

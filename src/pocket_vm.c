@@ -206,33 +206,33 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             return;
         }
         case PK_OP_JMP_UNLESS: {
-            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 4);
+            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 2);
             PKAtom *atom = pk_stack_head(lisp);
             if (pk_atom_is_nil(atom)) {
-                pk_vm_jmp(lisp, vm, jmp - 3);
+                pk_vm_jmp(lisp, vm, jmp - 1);
             } else {
                 pk_vm_inc(lisp, vm);
             }
             return;
         }
         case PK_OP_JMP_WHEN: {
-            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 4);
+            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 2);
             PKAtom *atom = pk_stack_head(lisp);
             if (!pk_atom_is_nil(atom)) {
-                pk_vm_jmp(lisp, vm, jmp - 3);
+                pk_vm_jmp(lisp, vm, jmp - 1);
             } else {
                 pk_vm_inc(lisp, vm);
             }
             return;
         }
         case PK_OP_JMP: {
-            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 4);
-            pk_vm_jmp(lisp, vm, jmp - 3);
+            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 2);
+            pk_vm_jmp(lisp, vm, jmp - 1);
             return;
         }
         case PK_OP_JMP_BACK: {
-            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 4);
-            pk_vm_jmp_back(lisp, vm, jmp + 3);
+            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 2);
+            pk_vm_jmp_back(lisp, vm, jmp + 1);
             return;
         }
         case PK_OP_LET_U8: {

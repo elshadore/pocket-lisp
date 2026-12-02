@@ -139,42 +139,41 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
 
 pk_u32 pk_opcode_operand_size(pk_u8 op) {
     switch (op) {
-        case PK_OP_LOAD_U32:
-        case PK_OP_FETCH_U32:
-        case PK_OP_FFETCH_U32:
-        case PK_OP_CALL_U32:
-        case PK_OP_JMP_UNLESS:
-        case PK_OP_JMP:
-        case PK_OP_JMP_BACK:
-        case PK_OP_JMP_WHEN:
-        case PK_OP_LET_U32:
-        case PK_OP_FLET_U32:
-        case PK_OP_MAKE_LIST_U32:
-        case PK_OP_MAKE_LIST_PACKED_U32:
-        case PK_OP_MERGE_LISTS_U32:
-        case PK_OP_STRCAT_U32:
-        case PK_OP_DUPE_U32:
-        case PK_OP_POPN_U32:
-            return 4;
-        case PK_OP_LOAD_U16:
-        case PK_OP_FETCH_U16:
-        case PK_OP_FFETCH_U16:
-        case PK_OP_CALL_U16:
-        case PK_OP_LET_U16:
-        case PK_OP_FLET_U16:
-        case PK_OP_MAKE_LIST_U16:
-        case PK_OP_MAKE_LIST_PACKED_U16:
-        case PK_OP_MERGE_LISTS_U16:
-        case PK_OP_STRCAT_U16:
-        case PK_OP_DUPE_U16:
-        case PK_OP_POPN_U16:
-            return 2;
+        case PK_OP_LOAD_U32: return 4;
+        case PK_OP_FETCH_U32: return 4;
+        case PK_OP_FFETCH_U32: return 4;
+        case PK_OP_CALL_U32: return 4;
+        case PK_OP_LET_U32: return 4;
+        case PK_OP_FLET_U32: return 4;
+        case PK_OP_MAKE_LIST_U32: return 4;
+        case PK_OP_MAKE_LIST_PACKED_U32: return 4;
+        case PK_OP_MERGE_LISTS_U32: return 4;
+        case PK_OP_STRCAT_U32: return 4;
+        case PK_OP_DUPE_U32: return 4;
+        case PK_OP_POPN_U32: return 4;
+        case PK_OP_LOAD_U16: return 2;
+        case PK_OP_FETCH_U16: return 2;
+        case PK_OP_FFETCH_U16: return 2;
+        case PK_OP_CALL_U16: return 2;
+        case PK_OP_JMP_UNLESS: return 2;
+        case PK_OP_JMP: return 2;
+        case PK_OP_JMP_BACK: return 2;
+        case PK_OP_JMP_WHEN: return 2;
+        case PK_OP_LET_U16: return 2;
+        case PK_OP_FLET_U16: return 2;
+        case PK_OP_MAKE_LIST_U16: return 2;
+        case PK_OP_MAKE_LIST_PACKED_U16: return 2;
+        case PK_OP_MERGE_LISTS_U16: return 2;
+        case PK_OP_STRCAT_U16: return 2;
+        case PK_OP_DUPE_U16: return 2;
+        case PK_OP_POPN_U16: return 2;
         default: {
             PK_OPCODE_TY ty = pk_opcode_ty(op);
             if (ty == PK_OPCODE_TY_LOAD || ty == PK_OPCODE_TY_LIT) {
                 return 1;
+            } else {
+                return 0;
             }
-            return 0;
         }
     }
 }
