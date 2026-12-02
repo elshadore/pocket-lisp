@@ -149,7 +149,7 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_LOAD_NUMBER: {
+        case PK_OP_LOAD_NUMBER_U8: {
             pk_vm_inc(lisp, vm);
             pk_stack_push(lisp, (PKAtom *)pk_atom_byte(lisp, pk_vat(vm)));
             pk_vm_inc(lisp, vm);
@@ -183,46 +183,34 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
-        case PK_OP_JMP_UNLESS_U8:
-        case PK_OP_JMP_UNLESS_U16:
-        case PK_OP_JMP_UNLESS_U32: {
-            pk_u32 width = pk_opcode_operand_size(vm->op);
-            pk_u32 jmp = pk_vm_read_operand(lisp, vm, width);
+        case PK_OP_JMP_UNLESS: {
+            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 4);
             PKAtom *atom = pk_stack_head(lisp);
             if (pk_atom_is_nil(atom)) {
-                pk_vm_jmp(lisp, vm, jmp - (width - 1));
+                pk_vm_jmp(lisp, vm, jmp - 3);
             } else {
                 pk_vm_inc(lisp, vm);
             }
             return;
         }
-        case PK_OP_JMP_WHEN_U8:
-        case PK_OP_JMP_WHEN_U16:
-        case PK_OP_JMP_WHEN_U32: {
-            pk_u32 width = pk_opcode_operand_size(vm->op);
-            pk_u32 jmp = pk_vm_read_operand(lisp, vm, width);
+        case PK_OP_JMP_WHEN: {
+            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 4);
             PKAtom *atom = pk_stack_head(lisp);
             if (!pk_atom_is_nil(atom)) {
-                pk_vm_jmp(lisp, vm, jmp - (width - 1));
+                pk_vm_jmp(lisp, vm, jmp - 3);
             } else {
                 pk_vm_inc(lisp, vm);
             }
             return;
         }
-        case PK_OP_JMP_U8:
-        case PK_OP_JMP_U16:
-        case PK_OP_JMP_U32: {
-            pk_u32 width = pk_opcode_operand_size(vm->op);
-            pk_u32 jmp = pk_vm_read_operand(lisp, vm, width);
-            pk_vm_jmp(lisp, vm, jmp - (width - 1));
+        case PK_OP_JMP: {
+            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 4);
+            pk_vm_jmp(lisp, vm, jmp - 3);
             return;
         }
-        case PK_OP_JMP_BACK_U8:
-        case PK_OP_JMP_BACK_U16:
-        case PK_OP_JMP_BACK_U32: {
-            pk_u32 width = pk_opcode_operand_size(vm->op);
-            pk_u32 jmp = pk_vm_read_operand(lisp, vm, width);
-            pk_vm_jmp_back(lisp, vm, jmp + (width - 1));
+        case PK_OP_JMP_BACK: {
+            pk_u32 jmp = pk_vm_read_operand(lisp, vm, 4);
+            pk_vm_jmp_back(lisp, vm, jmp + 3);
             return;
         }
         case PK_OP_LET_U8:

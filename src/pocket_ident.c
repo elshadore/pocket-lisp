@@ -64,6 +64,10 @@ PKStr pk_ident_opcode(pk_u8 op) {
         case PK_OP_LIST_POP: return pk_str("LIST_POP");
         case PK_OP_LIST_POP_OPTIONAL: return pk_str("LIST_POP_OPTIONAL");
         case PK_OP_LIST_POP_REST: return pk_str("LIST_POP_REST");
+        case PK_OP_JMP_UNLESS: return pk_str("JMP_UNLESS");
+        case PK_OP_JMP: return pk_str("JMP");
+        case PK_OP_JMP_BACK: return pk_str("JMP_BACK");
+        case PK_OP_JMP_WHEN: return pk_str("JMP_WHEN");
 
         default: return pk_str("UNKNOWN");
     }
@@ -99,7 +103,7 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
 
         case PK_OP_LOAD_U16: return PK_OPCODE_TY_LOAD_U16;
         case PK_OP_LOAD_U32: return PK_OPCODE_TY_LOAD_U32;
-        case PK_OP_LOAD_NUMBER: return PK_OPCODE_TY_LIT;
+        case PK_OP_LOAD_NUMBER_U8: return PK_OPCODE_TY_LIT;
         case PK_OP_FETCH_U8: return PK_OPCODE_TY_LOAD;
         case PK_OP_FETCH_U16: return PK_OPCODE_TY_LOAD_U16;
         case PK_OP_FETCH_U32: return PK_OPCODE_TY_LOAD_U32;
@@ -109,18 +113,10 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
         case PK_OP_CALL_U8: return PK_OPCODE_TY_LIT;
         case PK_OP_CALL_U16: return PK_OPCODE_TY_LIT_U16;
         case PK_OP_CALL_U32: return PK_OPCODE_TY_LIT_U32;
-        case PK_OP_JMP_UNLESS_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_JMP_UNLESS_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_JMP_UNLESS_U32: return PK_OPCODE_TY_LIT_U32;
-        case PK_OP_JMP_WHEN_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_JMP_WHEN_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_JMP_WHEN_U32: return PK_OPCODE_TY_LIT_U32;
-        case PK_OP_JMP_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_JMP_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_JMP_U32: return PK_OPCODE_TY_LIT_U32;
-        case PK_OP_JMP_BACK_U8: return PK_OPCODE_TY_LIT;
-        case PK_OP_JMP_BACK_U16: return PK_OPCODE_TY_LIT_U16;
-        case PK_OP_JMP_BACK_U32: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_JMP_UNLESS: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_JMP: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_JMP_BACK: return PK_OPCODE_TY_LIT_U32;
+        case PK_OP_JMP_WHEN: return PK_OPCODE_TY_LIT_U32;
         case PK_OP_LET_U8: return PK_OPCODE_TY_LIT;
         case PK_OP_LET_U16: return PK_OPCODE_TY_LIT_U16;
         case PK_OP_LET_U32: return PK_OPCODE_TY_LIT_U32;
