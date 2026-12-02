@@ -125,8 +125,7 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
                 break;
             }
             case PK_ATOMTY_CONS: {
-                pk_cmp_push_byte(lisp, c, PK_OP_DUPE_U8);
-                pk_cmp_push_any(lisp, c, relative);
+                pk_cmp_push_dupe(lisp, c, relative);
                 pk_compile_destructure_list(lisp, c, atom, PK_ENV_VAR);
                 nargs += 1;
                 break;

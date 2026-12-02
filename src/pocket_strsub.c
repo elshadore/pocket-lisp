@@ -89,8 +89,7 @@ void pk_compile_strsub_main(Pocket lisp, PKStrSub *sub) {
     }
 
     if (count > 1) {
-        pk_cmp_push_byte(lisp, sub->cmp, PK_OP_STRCAT_U8);
-        pk_cmp_push_any(lisp, sub->cmp, count);
+        pk_cmp_push_strcat(lisp, sub->cmp, count);
     }
 }
 
