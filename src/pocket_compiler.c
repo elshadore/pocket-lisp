@@ -472,6 +472,9 @@ void pk_compile_protect_evlist(Pocket lisp, PKCompiler *c, PKAtom *args) {
         pk_cmp_load(lisp, c, lfun);
         pk_cmp_push_call(lisp, c, 0);
         iter = iter->cons.cdr;
+        if (pk_atom_is_cons(iter)) {
+            pk_cmp_push_byte(lisp, c, PK_OP_POP);
+        }
     }
 }
 
@@ -504,6 +507,7 @@ void pk_compile_jmp_rec(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op) {
     pk_u32 patch = c->bc.count;
     pk_cmp_push_u16(lisp, c, 0);
     pk_writer_u32(lisp, (pk_u32)patch);
+    pk_cmp_push_byte(lisp, c, PK_OP_POP);
 
     pk_compile_jmp_rec(lisp, c, args->cons.cdr, op);
 }
@@ -602,6 +606,7 @@ void pk_compile_special_while(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
     pk_u32 patch = c->bc.count;
     pk_cmp_push_u16(lisp, c, 0);
+    pk_cmp_push_byte(lisp, c, PK_OP_POP);
 
     pk_compile_evlist(lisp, c, body);
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_BACK);
@@ -631,6 +636,7 @@ void pk_compile_special_if(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_cmp_push_byte(lisp, c, PK_OP_JMP_UNLESS);
     pk_u32 patch_1 = c->bc.count;
     pk_cmp_push_u16(lisp, c, 0);
+    pk_cmp_push_byte(lisp, c, PK_OP_POP);
 
     pk_compile_value(lisp, c, clause_t);
     pk_cmp_push_byte(lisp, c, PK_OP_JMP);
@@ -638,6 +644,7 @@ void pk_compile_special_if(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_cmp_push_u16(lisp, c, 0);
 
     pk_cmp_patch_u16(lisp, c, patch_1, (patch_2 + 2) - patch_1);
+    pk_cmp_push_byte(lisp, c, PK_OP_POP);
     pk_compile_value(lisp, c, clause_f);
     pk_cmp_patch_u16(lisp, c, patch_2, c->bc.count - patch_2);
 
@@ -716,6 +723,9 @@ void pk_compile_evlist(Pocket lisp, PKCompiler *c, PKAtom *args) {
     while (pk_atom_is_cons(iter)) {
         pk_compile_value(lisp, c, iter->cons.car);
         iter = iter->cons.cdr;
+        if (pk_atom_is_cons(iter)) {
+            pk_cmp_push_byte(lisp, c, PK_OP_POP);
+        }
     }
 }
 
