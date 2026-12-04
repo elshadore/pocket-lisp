@@ -1,5 +1,6 @@
 #include "../include/pocket.h"
 #include "repl.h"
+#include <stdio.h>
 
 typedef struct Repl_ {
     int argc;

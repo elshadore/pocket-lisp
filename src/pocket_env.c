@@ -1,23 +1,26 @@
 #include "pocket_internals.h"
 
-PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *or) {
+PKAtom *pk_env_fetch_raw(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
     (void)lisp;
-
-    switch (env) {
-        case PK_ENV_VAR: {
-            return symbol->var;
-        }
-        case PK_ENV_FUN: {
-            return symbol->fun;
-        }
-        default: {
-            return or;
-        }
+    if (env == PK_ENV_VAR) {
+        return symbol->var;
+    } else {
+        return symbol->fun;
+    }
+}
+    
+PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *or) {
+    PKAtom *result = pk_env_fetch_raw(lisp, env, symbol);
+    if (pk_atom_is_undefined(result)) {
+        return or;
+    } else {
+        return result;
     }
 }
 
 PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
-    return pk_env_fetch_or(lisp, env, symbol, &PK_ATOM_UNDEFINED);
+    // NOTE: please don't ask.
+    return pk_env_fetch_raw(lisp, env, symbol);
 }
 
 PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {

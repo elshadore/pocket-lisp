@@ -8,11 +8,15 @@
 (defun document-function (symbol :opt doc)
      (document (ffetch symbol) doc))
 
+(document-function 'document "Documents a propertizable object OBJECT with the :doc property DOC.")
+
 (defun variable-documentation (symbol)
-     (get symbol 'doc))
+     (get-or symbol 'doc))
 
 (defun function-documentation (symbol)
-     (get (ffetch symbol) 'doc))
+     (var fun (ffetch-or symbol))
+     (when fun
+         (get-or fun 'doc)))
      
 (defvar pi 3.1415927410125732421875)
 
@@ -294,3 +298,9 @@
     
 (defun byte- (lhs rhs :rest rest)
     (apply 'wrap- 0 255 lhs rhs rest))
+
+(defun lisp-preview ()
+    (map (list-funs) (lambda (x)
+         (var symbol (car x))
+         (var doc (function-documentation symbol))
+         (cons symbol doc))))

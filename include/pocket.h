@@ -1,8 +1,6 @@
 #ifndef POCKET_LISP_H
 #define POCKET_LISP_H
 
-#include <stdlib.h>
-#include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdarg.h>

@@ -2,6 +2,8 @@
 #define POCKET_LISP_INTERNALS_H
 
 #include "../include/pocket.h"
+#include <stdlib.h>
+#include <stdio.h>
 #include <setjmp.h>
 
 #define PK_FALSE (0)

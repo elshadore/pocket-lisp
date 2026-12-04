@@ -13,10 +13,12 @@
  "     (document (ffetch symbol) doc))\n" \
  "\n" \
  "(defun variable-documentation (symbol)\n" \
- "     (get symbol 'doc))\n" \
+ "     (get-or symbol 'doc))\n" \
  "\n" \
  "(defun function-documentation (symbol)\n" \
- "     (get (ffetch symbol) 'doc))\n" \
+ "     (var fun (ffetch-or symbol))\n" \
+ "     (when fun\n" \
+ "         (get-or fun 'doc)))\n" \
  "     \n" \
  "(defvar pi 3.1415927410125732421875)\n" \
  "\n" \
@@ -297,6 +299,12 @@
  "    (apply 'wrap+ 0 255 lhs rhs rest))\n" \
  "    \n" \
  "(defun byte- (lhs rhs :rest rest)\n" \
- "    (apply 'wrap- 0 255 lhs rhs rest))\n"
+ "    (apply 'wrap- 0 255 lhs rhs rest))\n" \
+ "\n" \
+ "(defun lisp-preview ()\n" \
+ "    (map (list-funs) (lambda (x)\n" \
+ "         (var symbol (car x))\n" \
+ "         (var doc (function-documentation symbol))\n" \
+ "         (cons symbol doc))))\n"
 
 #endif // POCKET_STD_H
