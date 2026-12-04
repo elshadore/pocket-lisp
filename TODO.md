@@ -4,6 +4,8 @@ The todo list for POCKET LISP
 ## V1
 - [ ] .pkd
   - read mode enable/disable reader macros (for .pkd)
+  
+- [ ] move documentation, function-documentation, variable-documentation, ect. to c, and pocket.h
 
 - [ ] User Review of Macro
 - [ ] User Review of wether we are allocating too much on the stack in the bytecode VM

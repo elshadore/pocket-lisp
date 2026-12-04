@@ -97,10 +97,10 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     });
-    root.addIncludePath(wf.getDirectory());
     root.addIncludePath(b.path("src"));
     root.addIncludePath(b.path("repl"));
     root.addIncludePath(b.path("."));
+    root.addIncludePath(wf.getDirectory());
 
     const exe = b.addExecutable(.{
         .name = "pocket",
@@ -177,9 +177,9 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     });
-    static_mod.addIncludePath(wf.getDirectory());
     static_mod.addIncludePath(b.path("src"));
     static_mod.addIncludePath(b.path("."));
+    static_mod.addIncludePath(wf.getDirectory());
     static_mod.addCSourceFiles(.{ .files = &src, .flags = &flags });
     const static_lib = b.addLibrary(.{
         .name = "pocket",
@@ -192,9 +192,9 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     });
-    shared_mod.addIncludePath(wf.getDirectory());
     shared_mod.addIncludePath(b.path("src"));
     shared_mod.addIncludePath(b.path("."));
+    shared_mod.addIncludePath(wf.getDirectory());
     
     const shared_flags = [_][]const u8{
         "-std=c99",

@@ -13,6 +13,14 @@
 (defun variable-documentation (symbol)
      (get-or symbol 'doc))
 
+## Classic when macro. Executes the body is the condition is not nil (true).
+(defmacro when (cond :rest body)
+    `(if ,cond (progn ,@body) nil))
+
+## Classic unless macro. Executes the body if the condition is nil.
+(defmacro unless (cond :rest body)
+    `(if ,cond nil (progn ,@body)))
+
 (defun function-documentation (symbol)
      (var fun (ffetch-or symbol))
      (when fun
@@ -23,14 +31,6 @@
 (defvar tau 6.283185482025146484375)
 
 (defvar epsilon 0.00000011920928955078125)
-
-## Classic when macro. Executes the body is the condition is not nil (true).
-(defmacro when (cond :rest body)
-    `(if ,cond (progn ,@body) nil))
-
-## Classic unless macro. Executes the body if the condition is nil.
-(defmacro unless (cond :rest body)
-    `(if ,cond nil (progn ,@body)))
 
 (defun square (x)
    (* x x))

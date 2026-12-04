@@ -12,8 +12,18 @@
  "(defun document-function (symbol :opt doc)\n" \
  "     (document (ffetch symbol) doc))\n" \
  "\n" \
+ "(document-function 'document \"Documents a propertizable object OBJECT with the :doc property DOC.\")\n" \
+ "\n" \
  "(defun variable-documentation (symbol)\n" \
  "     (get-or symbol 'doc))\n" \
+ "\n" \
+ "## Classic when macro. Executes the body is the condition is not nil (true).\n" \
+ "(defmacro when (cond :rest body)\n" \
+ "    `(if ,cond (progn ,@body) nil))\n" \
+ "\n" \
+ "## Classic unless macro. Executes the body if the condition is nil.\n" \
+ "(defmacro unless (cond :rest body)\n" \
+ "    `(if ,cond nil (progn ,@body)))\n" \
  "\n" \
  "(defun function-documentation (symbol)\n" \
  "     (var fun (ffetch-or symbol))\n" \
@@ -25,14 +35,6 @@
  "(defvar tau 6.283185482025146484375)\n" \
  "\n" \
  "(defvar epsilon 0.00000011920928955078125)\n" \
- "\n" \
- "## Classic when macro. Executes the body is the condition is not nil (true).\n" \
- "(defmacro when (cond :rest body)\n" \
- "    `(if ,cond (progn ,@body) nil))\n" \
- "\n" \
- "## Classic unless macro. Executes the body if the condition is nil.\n" \
- "(defmacro unless (cond :rest body)\n" \
- "    `(if ,cond nil (progn ,@body)))\n" \
  "\n" \
  "(defun square (x)\n" \
  "   (* x x))\n" \
