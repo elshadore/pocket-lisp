@@ -2,13 +2,16 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] .pkd
+  - read mode enable/disable reader macros (for .pkd)
+
 - [ ] User Review of Macro
 - [ ] User Review of wether we are allocating too much on the stack in the bytecode VM
    - i.e we are not popping temp values
   
-- [ ] Lock Special Form Symbols
-  - Cannot Set the Function
-  - Object on Function &<Object:Special-Form-Marker::(:doc "This is quote o algo.")>
+- [ ] Object on Function &<Object:Special-Form-Marker::(:doc "This is quote o algo.")>
+- [ ] `and` and `or` function variants
+  - `(apply 'and '(1 2 3 4 nil 5 6 7))`
   
 - [ ] Pretty Printing
 
@@ -43,7 +46,6 @@ The todo list for POCKET LISP
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter
 
-## V2
 - [ ] `unwind-protect`
 
 - [ ] keyword arguments
@@ -58,20 +60,24 @@ The todo list for POCKET LISP
    
 - [ ] better wrap function
 
-- [ ] `let-if` `let-when`
-
 - [ ] Testing Suite
+
+- [ ] Unicode Strings and Characters (utf8)
+  - [ ] fn, λ, lambda
+  
+## V2
+- [ ] `let-if` `let-when`
 
 - [ ] Think about blob endianness
   - control variable for endianness + system endianness
   
-- [ ] Unicode Strings and Characters (utf8)
-  - [ ] fn, λ, lambda
 - [ ] Inputting and Outputting Bytecode
   - Compiling bytecode to a `.pkc` format.
+  
 - [ ] Immutable Vector Update
   - Move from cons cells to immutable vectors.
 - [ ] Interpretter Objects
+
 - [ ] Stream Objects
 - [ ] STD Filesystem API
   - Files
