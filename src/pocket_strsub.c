@@ -32,7 +32,7 @@ void pk_strsub_mark(PKStrSub *sub) {
 }
 
 void pk_compile_strsub_value(Pocket lisp, PKStrSub *sub, PKStr string) {
-    PKAtom *parsed = pk_parse_atom_from_str(lisp, string, PK_MODE_EXPRESSION);
+    PKAtom *parsed = pk_parse_atom_from_str(lisp, string, PK_MODE_EXPRESSION, false);
     pk_compile_value(lisp, sub->cmp, parsed);
 }
 

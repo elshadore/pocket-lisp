@@ -244,7 +244,13 @@ void pk_hexdump(Pocket lisp, int atom) {
 
 void pk_parse(Pocket lisp, int string, PK_MODE mode) {
     PKAtom *astring = pk_stack_get(lisp, string);
-    PKAtom *result = pk_parse_atom_from_string(lisp, pk_atom_assert_string(lisp, astring), mode);
+    PKAtom *result = pk_parse_atom_from_string(lisp, pk_atom_assert_string(lisp, astring), mode, false);
+    pk_stack_push(lisp, result);
+}
+
+void pk_parse_data(Pocket lisp, int string, PK_MODE mode) {
+    PKAtom *astring = pk_stack_get(lisp, string);
+    PKAtom *result = pk_parse_atom_from_string(lisp, pk_atom_assert_string(lisp, astring), mode, true);
     pk_stack_push(lisp, result);
 }
 

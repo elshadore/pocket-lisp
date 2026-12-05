@@ -478,6 +478,16 @@ void pk_fun_parse_list(void *user_closure, Pocket lisp) {
     pk_parse(lisp, 1, PK_MODE_EXPRLIST);
 }
 
+void pk_fun_parse_data(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_parse_data(lisp, 1, PK_MODE_EXPRESSION);
+}
+
+void pk_fun_parse_data_list(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_parse_data(lisp, 1, PK_MODE_EXPRLIST);
+}
+
 void pk_fun_apply(void *user_closure, Pocket lisp) {
     (void)user_closure;
     PKAtoms slice = pk_stack_slice(lisp);
@@ -1072,6 +1082,8 @@ void pk_std_load_cfun(Pocket lisp) {
 
         {.symbol = pk_str("parse"), .fun = pk_fun_parse, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("parse-list"), .fun = pk_fun_parse_list, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("parse-data"), .fun = pk_fun_parse_data, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("parse-data-list"), .fun = pk_fun_parse_data_list, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("apply"), .fun = pk_fun_apply, .args = 2, .arity = PK_ARITY_VARIADIC},
         {.symbol = pk_str("macro-apply"), .fun = pk_fun_macro_apply, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("funcall"), .fun = pk_fun_funcall, .args = 1, .arity = PK_ARITY_VARIADIC},

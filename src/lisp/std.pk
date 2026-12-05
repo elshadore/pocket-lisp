@@ -304,3 +304,4 @@
          (var symbol (car x))
          (var doc (function-documentation symbol))
          (cons symbol doc))))
+

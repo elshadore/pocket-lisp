@@ -89,13 +89,14 @@ bool pk_parser_is_number_prefix(PKParser *r) {
     return false;
 }
 
-PKParser pk_parser_init(PKStr string) {
+PKParser pk_parser_init(PKStr string, bool data_mode) {
     return (PKParser) {
         .str = string,
         .curr = 0,
         .line = 0,
         .bol = 0,
         .c = string.c[0],
+        .data_mode = data_mode,
     };
 }
 
@@ -456,6 +457,9 @@ PKAtom *pk_parse_atom_cons(Pocket lisp, PKParser *r) {
         } else if (!first && !whitespace && !separated) {
             pk_parser_error(lisp, r, pk_str("list elements must be seperated with whitespace"));
         } else if (pk_pat(r) == '.') {
+            if (r->data_mode) {
+                pk_parser_error(lisp, r, pk_str("packed conses (a . b), are not allowed in data mode"));
+            }
             if (first) {
                 pk_parser_error(lisp, r, pk_str("cannot create a dotted cons without elements before the dot"));
             }
@@ -579,19 +583,44 @@ PKAtom *pk_parse_atom(Pocket lisp, PKParser *r) {
             return &PK_ATOM_NIL;
         }
         case '\'': {
-            return pk_parse_atom_simple_macro(lisp, r, lisp->cache.quote);
+            if (r->data_mode) {
+                pk_parser_error(lisp, r, pk_str("parser macros are disabled for data mode"));
+                return &PK_ATOM_NIL;
+            } else {
+                return pk_parse_atom_simple_macro(lisp, r, lisp->cache.quote);
+            }
         }
         case '`': {
-            return pk_parse_atom_simple_macro(lisp, r, lisp->cache.quasiquote);
+            if (r->data_mode) {
+                pk_parser_error(lisp, r, pk_str("parser macros are disabled for data mode"));
+                return &PK_ATOM_NIL;
+            } else {
+                return pk_parse_atom_simple_macro(lisp, r, lisp->cache.quasiquote);
+            }
         }
         case '$': {
-            return pk_parse_atom_simple_macro(lisp, r, lisp->cache.string_substitute);
+            if (r->data_mode) {
+                pk_parser_error(lisp, r, pk_str("parser macros are disabled for data mode"));
+                return &PK_ATOM_NIL;
+            } else {
+                return pk_parse_atom_simple_macro(lisp, r, lisp->cache.string_substitute);
+            }
         }
         case ',': {
-            return pk_parse_atom_unquote_macro(lisp, r);
+            if (r->data_mode) {
+                pk_parser_error(lisp, r, pk_str("parser macros are disabled for data mode"));
+                return &PK_ATOM_NIL;
+            } else {
+                return pk_parse_atom_unquote_macro(lisp, r);
+            }
         }
         case '\"': {
-            return pk_parse_atom_string(lisp, r);
+            if (r->data_mode) {
+                pk_parser_error(lisp, r, pk_str("parser macros are disabled for data mode"));
+                return &PK_ATOM_NIL;
+            } else {
+                return pk_parse_atom_string(lisp, r);
+            }
         }
         case ':': {
             return pk_parse_atom_keyword(lisp, r);
@@ -610,12 +639,12 @@ PKAtom *pk_parse_atom(Pocket lisp, PKParser *r) {
     }
 }
 
-PKAtom *pk_parse_atom_from_str(Pocket lisp, PKStr string, PK_MODE mode) {
+PKAtom *pk_parse_atom_from_str(Pocket lisp, PKStr string, PK_MODE mode, bool data_mode) {
     if (string.length == 0) {
         return &PK_ATOM_NIL;
     }
 
-    PKParser r = pk_parser_init(string);
+    PKParser r = pk_parser_init(string, data_mode);
     (void)pk_parser_trim_whitespace(&r);
     if (pk_parser_is_finished(&r)) {
         return &PK_ATOM_NIL;
@@ -646,7 +675,7 @@ PKAtom *pk_parse_atom_from_str(Pocket lisp, PKStr string, PK_MODE mode) {
 
     return pk_stack_head_pop(lisp);
 }
-    
-PKAtom *pk_parse_atom_from_string(Pocket lisp, PKAtomString *string, PK_MODE mode) {
-    return pk_parse_atom_from_str(lisp, string->str, mode);
+
+PKAtom *pk_parse_atom_from_string(Pocket lisp, PKAtomString *string, PK_MODE mode, bool data_mode) {
+    return pk_parse_atom_from_str(lisp, string->str, mode, data_mode);
 }

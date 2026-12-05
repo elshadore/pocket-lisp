@@ -88,6 +88,7 @@ typedef struct PKParser_ {
     pk_u32 line;
     pk_u32 bol;
     char c;
+    bool data_mode;
 } PKParser;
 
 #define PK_QQ_EMPTY (PKQQ){ \
@@ -998,8 +999,8 @@ PKAtom *pk_parse_atom_symbol(Pocket lisp, PKParser *r);
 PKAtom *pk_parse_atom_cons(Pocket lisp, PKParser *r);
 PKAtom *pk_parse_atom_blob(Pocket lisp, PKParser *r);
 
-PKAtom *pk_parse_atom_from_str(Pocket lisp, PKStr string, PK_MODE mode);
-PKAtom *pk_parse_atom_from_string(Pocket lisp, PKAtomString *string, PK_MODE mode);
+PKAtom *pk_parse_atom_from_str(Pocket lisp, PKStr string, PK_MODE mode, bool disable_macros);
+PKAtom *pk_parse_atom_from_string(Pocket lisp, PKAtomString *string, PK_MODE mode, bool disable_macros);
     
 void pk_writer_destroy(Pocket lisp);
 void pk_writer_reset(Pocket lisp);

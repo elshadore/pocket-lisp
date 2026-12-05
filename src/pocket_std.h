@@ -307,6 +307,7 @@
  "    (map (list-funs) (lambda (x)\n" \
  "         (var symbol (car x))\n" \
  "         (var doc (function-documentation symbol))\n" \
- "         (cons symbol doc))))\n"
+ "         (cons symbol doc))))\n" \
+ "\n"
 
 #endif // POCKET_STD_H

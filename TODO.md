@@ -4,6 +4,35 @@ The todo list for POCKET LISP
 ## V1
 - [ ] .pkd
   - read mode enable/disable reader macros (for .pkd)
+  - [ ] data read mode should disallow packed conses `(a . b)`
+  
+- [ ] rename parse to parse-expr and parse-list to parse-exprlist
+
+- [ ] el-or
+  - `(el-or '(1 2 3) 10) -> nil`
+  - `(car-or x)`
+  - `(cdr-or x)`
+
+- [ ] lambda properties
+  - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`
+  
+- [ ] remove macro types and instead have a macro property
+
+- [ ] manual `gc_collect` pocket.h function
+  - `(gc-collect)` lisp variant
+  
+- [ ] functions
+  - `(special-form? 'quote)`
+  - `(special-forms) -> (quote lambda ...)`
+  - `(function-args 'foo) -> 3`
+  - `(function-arg-type) -> optional`
+  - `(function-arg-options) -> 0`
+  - `(function-arg-list 'square) -> (x)`
+    - generate lambda lists for c functions
+    - lambda list property? (for customization)
+    
+- [ ] function printing
+  - `&<Function::0:OPTIONAL::(:doc "hello")>`
   
 - [ ] move documentation, function-documentation, variable-documentation, ect. to c, and pocket.h
 
