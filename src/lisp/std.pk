@@ -1,12 +1,12 @@
 (defun document (object :opt doc)
-     (put object 'doc doc)
+     (put object 'doc :doc)
      doc)
      
 (defun document-variable (symbol :opt doc)
-     (document symbol doc))
+     (document symbol :doc))
 
 (defun document-function (symbol :opt doc)
-     (document (ffetch symbol) doc))
+     (document (ffetch symbol) :doc))
 
 (document-function 'document "Documents a propertizable object OBJECT with the :doc property DOC.")
 

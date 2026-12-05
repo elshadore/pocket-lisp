@@ -330,11 +330,3 @@ PKAtomString *pk_atom_assert_string_nil_is_empty(Pocket lisp, PKAtom *atom) {
 bool pk_atom_string_cmp(PKAtomString *string, PKStr comp) {
     return pk_str_eq(string->str, comp);
 }
-
-PKStr pk_atom_string_str(PKAtomString *string) {
-    if (string->slice == PK_TRUE) {
-        return pk_atom_string_str(string->master);
-    } else {
-        return string->str;
-    }
-}

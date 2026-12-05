@@ -155,6 +155,9 @@ PK_API void pk_push_light_user_data(Pocket lisp, pk_u64 light_data, int type, in
 
 PK_API void pk_destroy(Pocket lisp, int atom);
 
+PK_API void pk_document(Pocket lisp, PK_ENV env, int symbol, int documentation);
+PK_API void pk_documentation(Pocket lisp, PK_ENV env, int symbol);
+
 PK_API void pk_append(Pocket lisp, int array, int new);
 PK_API void pk_cat(Pocket lisp, int lhs, int rhs);
 PK_API void pk_el(Pocket lisp, int seq, pk_u32 index);

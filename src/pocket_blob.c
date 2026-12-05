@@ -245,11 +245,3 @@ PKAtom *pk_atom_blob_reduce(Pocket lisp, PKAtomBlob *blob, PKAtom *function, PKA
     pk_stack_pop(lisp);
     return reducer;
 }
-
-PKBlob pk_atom_blob_bytes(PKAtomBlob *blob) {
-    if (blob->slice == PK_TRUE) {
-        return pk_atom_blob_bytes(blob->master);
-    } else {
-        return blob->bytes;
-    }
-}

@@ -2,8 +2,10 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] manual `gc_collect` pocket.h function
-  - `(gc-collect)` lisp variant
+
+- [ ] move documentation, function-documentation, variable-documentation, ect. to c, and pocket.h
+
+- [ ] stacktrace reason
   
 - [ ] el-or
   - `(el-or '(1 2 3) 10) -> nil`
@@ -30,8 +32,6 @@ The todo list for POCKET LISP
 - [ ] function printing
   - `&<Function::0:OPTIONAL::(:doc "hello")>`
   
-- [ ] move documentation, function-documentation, variable-documentation, ect. to c, and pocket.h
-
 - [ ] User Review of Macro
 - [ ] User Review of wether we are allocating too much on the stack in the bytecode VM
    - i.e we are not popping temp values

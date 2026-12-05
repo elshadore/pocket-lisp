@@ -675,7 +675,6 @@ PKAtomString *pk_atom_string_el(Pocket lisp, PKAtomString *string, pk_u32 index)
 PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pattern, bool trim);
 PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, pk_u32 from, pk_u32 to);
 bool pk_atom_string_eq(Pocket lisp, PKAtomString *lhs, PKAtomString *rhs);
-PKStr pk_atom_string_str(PKAtomString *string);
 PKAtomString *pk_atom_string_make(Pocket lisp, pk_u32 count, PKAtomString *fill);
 bool pk_atom_string_is_numeric(PKAtomString *string);
 bool pk_atom_string_is_alphabetic(PKAtomString *string);
@@ -701,7 +700,6 @@ PKAtomBlob *pk_atom_blob_reverse(Pocket lisp, PKBlob input);
 PKAtomBlob *pk_atom_blob_slice(Pocket lisp, PKAtomBlob *blob, pk_u32 from, pk_u32 to);
 PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern, bool trim);
 bool pk_atom_blob_eq(Pocket lisp, PKAtomBlob *lhs, PKAtomBlob *rhs);
-PKBlob pk_atom_blob_bytes(PKAtomBlob *blob);
 PKAtomBlob *pk_atom_blob_make(Pocket lisp, pk_u32 count, PKAtom *fill);
 PKAtomBlob *pk_atom_blob_map(Pocket lisp, PKAtomBlob *blob, PKAtom *function);
 PKAtomBlob *pk_atom_blob_filter(Pocket lisp, PKAtomBlob *blob, PKAtom *function);
