@@ -2,16 +2,12 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] .pkd
-  - read mode enable/disable reader macros (for .pkd)
-  - [ ] data read mode should disallow packed conses `(a . b)`
-  
-- [ ] rename parse to parse-expr and parse-list to parse-exprlist
-
 - [ ] el-or
   - `(el-or '(1 2 3) 10) -> nil`
   - `(car-or x)`
   - `(cdr-or x)`
+
+- [ ] function cloning
 
 - [ ] lambda properties
   - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`

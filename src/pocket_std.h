@@ -30,11 +30,11 @@
  "     (when fun\n" \
  "         (get-or fun 'doc)))\n" \
  "     \n" \
- "(defvar pi 3.1415927410125732421875)\n" \
+ "(defvar PI 3.1415927410125732421875)\n" \
  "\n" \
- "(defvar tau 6.283185482025146484375)\n" \
+ "(defvar TAU 6.283185482025146484375)\n" \
  "\n" \
- "(defvar epsilon 0.00000011920928955078125)\n" \
+ "(defvar EPSILON 0.00000011920928955078125)\n" \
  "\n" \
  "(defun square (x)\n" \
  "   (* x x))\n" \
@@ -204,7 +204,7 @@
  "\n" \
  "## Load code in from a file path FILE.\n" \
  "(defun load (filepath)\n" \
- "    (evlist (parse-list (file-read-string file))))\n" \
+ "    (evlist (parse-exprlist (file-read-string file))))\n" \
  "\n" \
  "(defun table (:rest properties)\n" \
  "    (apply 'object 'Table properties))\n" \

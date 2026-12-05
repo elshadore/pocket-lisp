@@ -468,22 +468,22 @@ void pk_fun_stacktrace(void *user_closure, Pocket lisp) {
 #endif
 }
 
-void pk_fun_parse(void *user_closure, Pocket lisp) {
+void pk_fun_parse_expr(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_parse(lisp, 1, PK_MODE_EXPRESSION);
 }
 
-void pk_fun_parse_list(void *user_closure, Pocket lisp) {
+void pk_fun_parse_exprlist(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_parse(lisp, 1, PK_MODE_EXPRLIST);
 }
 
-void pk_fun_parse_data(void *user_closure, Pocket lisp) {
+void pk_fun_parse_data_expr(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_parse_data(lisp, 1, PK_MODE_EXPRESSION);
 }
 
-void pk_fun_parse_data_list(void *user_closure, Pocket lisp) {
+void pk_fun_parse_data_exprlist(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_parse_data(lisp, 1, PK_MODE_EXPRLIST);
 }
@@ -1080,10 +1080,10 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("hexdump"), .fun = pk_fun_hexdump, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("stacktrace"), .fun = pk_fun_stacktrace, .args = 0, .arity = PK_ARITY_NORMAL},
 
-        {.symbol = pk_str("parse"), .fun = pk_fun_parse, .args = 1, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("parse-list"), .fun = pk_fun_parse_list, .args = 1, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("parse-data"), .fun = pk_fun_parse_data, .args = 1, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("parse-data-list"), .fun = pk_fun_parse_data_list, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("parse-expr"), .fun = pk_fun_parse_expr, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("parse-exprlist"), .fun = pk_fun_parse_exprlist, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("parse-data-expr"), .fun = pk_fun_parse_data_expr, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("parse-data-exprlist"), .fun = pk_fun_parse_data_exprlist, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("apply"), .fun = pk_fun_apply, .args = 2, .arity = PK_ARITY_VARIADIC},
         {.symbol = pk_str("macro-apply"), .fun = pk_fun_macro_apply, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("funcall"), .fun = pk_fun_funcall, .args = 1, .arity = PK_ARITY_VARIADIC},

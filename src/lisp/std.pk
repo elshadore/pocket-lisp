@@ -26,11 +26,11 @@
      (when fun
          (get-or fun 'doc)))
      
-(defvar pi 3.1415927410125732421875)
+(defvar PI 3.1415927410125732421875)
 
-(defvar tau 6.283185482025146484375)
+(defvar TAU 6.283185482025146484375)
 
-(defvar epsilon 0.00000011920928955078125)
+(defvar EPSILON 0.00000011920928955078125)
 
 (defun square (x)
    (* x x))
@@ -200,7 +200,7 @@
 
 ## Load code in from a file path FILE.
 (defun load (filepath)
-    (evlist (parse-list (file-read-string file))))
+    (evlist (parse-exprlist (file-read-string file))))
 
 (defun table (:rest properties)
     (apply 'object 'Table properties))
