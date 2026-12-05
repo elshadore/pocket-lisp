@@ -81,6 +81,11 @@ typedef enum PK_CALL_ {
     PK_CALL_MACRO,
 } PK_CALL;
 
+typedef enum PK_GC_ {
+    PK_GC_AUTO = 0,
+    PK_GC_MANUAL,
+} PK_GC;
+
 typedef enum PK_TYPE_ {
     PK_TYPE_UNKNOWN = 0,
     PK_TYPE_DESTROYED,
@@ -107,6 +112,7 @@ typedef struct PKFunArgs_ {
 
 PK_API Pocket pk_init(void *user_env);
 PK_API void pk_deinit(Pocket lisp);
+PK_API void *pk_user_env(Pocket lisp);
 
 PK_API void pk_pop(Pocket lisp);
 PK_API void pk_pop2(Pocket lisp);
@@ -259,10 +265,13 @@ PK_API void pk_filter(Pocket lisp, int seq, int fun);
 PK_API void pk_fap(Pocket lisp, int seq, int fun);
 PK_API void pk_reduce(Pocket lisp, int seq, int fun, int init);
 
-#ifdef PK_CFLAG_DEBUG
 PK_API void pk_debug_leakcheck(Pocket lisp, const char *tag);
 PK_API void pk_debug_stackdump(Pocket lisp, const char *tag);
 PK_API void pk_debug_envdump(Pocket lisp, const char *tag);
-#endif
+
+PK_API void pk_gc_collect(Pocket lisp);
+PK_API PK_GC pk_gc_mode_set(Pocket lisp, PK_GC mode);
+PK_API PK_GC pk_gc_mode(Pocket lisp);
+
 
 #endif // POCKET_LISP_H

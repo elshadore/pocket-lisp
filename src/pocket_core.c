@@ -36,8 +36,6 @@ void pk_init_cache(Pocket lisp) {
 }
 
 Pocket pk_init(void *user_env) {
-    (void)user_env;
-
     // NOTE: we have to do this because uhhh idk something about setjmp/longjmp clobbering register variables.
     struct PocketLispMachine_ *volatile lisp = (struct PocketLispMachine_ *)malloc(sizeof(PocketLispMachine));
     if (lisp == NULL) {
@@ -45,6 +43,7 @@ Pocket pk_init(void *user_env) {
     }
 
     *lisp = POCKET_LISP_MACHINE_EMPTY;
+    lisp->user_env = user_env;
 
     pk_init_cache(lisp);
 
@@ -62,8 +61,8 @@ Pocket pk_init(void *user_env) {
     pk_jmp_leave(lisp);
 
     // NOTE: When creating the LISP we have gc disabled, we then enable it after init and do a gc collect.
-    lisp->gc_enabled = true;
-    pk_gc_collect(lisp);
+    lisp->gc.enabled = true;
+    pk_gc_collect_internal(lisp, PK_GC_AUTO);
 
     return lisp;
 }
@@ -83,7 +82,7 @@ void pk_deinit(Pocket lisp) {
     pk_hashmap_deinit(lisp, &lisp->symbolizer);
     pk_hashmap_deinit(lisp, &lisp->keywordizer);
     
-    pk_gc_collect(lisp);
+    pk_gc_collect_internal(lisp, PK_GC_AUTO);
 
     #ifdef PK_CFLAG_DEBUG
     pk_debug_leakcheck(lisp, "pk_deinit()");
@@ -101,4 +100,8 @@ void pk_deinit(Pocket lisp) {
     *lisp = POCKET_LISP_MACHINE_EMPTY;
 
     pk_free(lisp, lisp);
+}
+
+void *pk_user_env(Pocket lisp) {
+    return lisp->user_env;
 }

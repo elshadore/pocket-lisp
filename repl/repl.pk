@@ -5,7 +5,7 @@
 
 (defun parse-eval-print (string)
   (print (catch 'error
-      (var forms (parse-list string))
+      (var forms (parse-exprlist string))
       (var result nil)
       (while (not (nil? forms))
          (setq result (eval (car forms)))

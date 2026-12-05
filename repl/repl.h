@@ -9,7 +9,7 @@
  "\n" \
  "(defun parse-eval-print (string)\n" \
  "  (print (catch 'error\n" \
- "      (var forms (parse-list string))\n" \
+ "      (var forms (parse-exprlist string))\n" \
  "      (var result nil)\n" \
  "      (while (not (nil? forms))\n" \
  "         (setq result (eval (car forms)))\n" \

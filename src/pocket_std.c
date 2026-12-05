@@ -983,6 +983,11 @@ void pk_fun_clear_properties(void *user_closure, Pocket lisp) {
     pk_stack_push(lisp, pk_generic_property_clear(lisp, pk_stack_get(lisp, 1)));
 }
 
+void pk_fun_gc_collect(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_gc_collect(lisp);
+}
+
 void pk_std_load_cfun(Pocket lisp) {
     PKFunLoad funs[] = {
         {.symbol = pk_str("identity"), .fun = pk_fun_identity, .args = 1, .arity = PK_ARITY_NORMAL},
@@ -1183,6 +1188,8 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("put-alist"), .fun = pk_fun_put_alist, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("properties->alist"), .fun = pk_fun_properties_to_alist, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("clear-properties"), .fun = pk_fun_clear_properties, .args = 1, .arity = PK_ARITY_NORMAL},
+        
+        {.symbol = pk_str("gc-collect"), .fun = pk_fun_gc_collect, .args = 0, .arity = PK_ARITY_NORMAL},
         
     };
 

@@ -2,21 +2,21 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] el-or
-  - `(el-or '(1 2 3) 10) -> nil`
-  - `(car-or x)`
-  - `(cdr-or x)`
-
-- [ ] function cloning
-
-- [ ] lambda properties
-  - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`
-  
-- [ ] remove macro types and instead have a macro property
-
 - [ ] manual `gc_collect` pocket.h function
   - `(gc-collect)` lisp variant
   
+- [ ] el-or
+  - `(el-or '(1 2 3) 10) -> nil`
+  
+- [ ] lambda properties
+  - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`
+  
+- [ ] function cloning
+
+- [ ] keyword cache
+
+- [ ] remove macro types and instead have a macro property
+
 - [ ] functions
   - `(special-form? 'quote)`
   - `(special-forms) -> (quote lambda ...)`

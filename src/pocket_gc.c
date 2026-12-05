@@ -111,14 +111,36 @@ void pk_gc_mark(Pocket lisp, PKAtom *atom) {
 }
 
 bool pk_gc_set_enable(Pocket lisp, bool enabled) {
-    bool old = lisp->gc_enabled;
-    lisp->gc_enabled = enabled;
+    bool old = lisp->gc.enabled;
+    lisp->gc.enabled = enabled;
     return old;
 }
 
-void pk_gc_collect(Pocket lisp) {
-    if (!lisp->gc_enabled) {
+PK_GC pk_gc_mode_set(Pocket lisp, PK_GC mode) {
+    PK_GC old = lisp->gc.mode;
+    lisp->gc.mode = mode;
+    return old;
+}
+
+PK_GC pk_gc_mode(Pocket lisp) {
+    return lisp->gc.mode;
+}
+
+bool pk_atom_needs_free(PKAtom *atom) {
+    return (atom->header.type != PK_ATOMTY_FREE) && !pk_atom_is_immortal(atom) && !pk_atom_is_marked(atom);
+}
+
+void pk_gc_collect_internal(Pocket lisp, PK_GC mode) {
+    if (!lisp->gc.enabled) {
         return;
+    }
+    if ((lisp->gc.mode == PK_GC_MANUAL) && (mode == PK_GC_AUTO)) {
+        return;
+    }
+    if (lisp->gc.mode == PK_GC_AUTO) {
+        lisp->gc.auto_collections += 1;
+    } else {
+        lisp->gc.manual_collections += 1;
     }
     
     // Mark
@@ -149,12 +171,15 @@ void pk_gc_collect(Pocket lisp) {
     for (PKPool *pool = lisp->pool; pool; pool = pool->next) {
         for (pk_u32 i = 0; i < PK_POOL_MAX; ++i) {
             PKAtom *atom = &pool->e[i];
-            if ((atom->header.type != PK_ATOMTY_FREE)
-                && !pk_atom_is_immortal(atom)
-                && !pk_atom_is_marked(atom)) {
+            if (pk_atom_needs_free(atom)) {
                 pk_atom_free(lisp, atom);
+                lisp->gc.atoms_collected += 1;
             }
             pk_atom_unmark(atom);
         }
     }
+}
+    
+void pk_gc_collect(Pocket lisp) {
+    pk_gc_collect_internal(lisp, PK_GC_MANUAL);
 }

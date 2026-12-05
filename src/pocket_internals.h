@@ -516,7 +516,24 @@ typedef struct PKCache_ {
     PKAtomSymbol *string_substitute;
 } PKCache;
 
+typedef struct PKGarbageCollect_ {
+    PK_GC mode;
+    pk_u32 auto_collections;
+    pk_u32 manual_collections;
+    pk_u32 atoms_collected;
+    bool enabled;
+} PKGarbageCollect;
+
+#define PK_GARBAGE_COLLECT_EMPTY (PKGarbageCollect) { \
+    .mode = PK_GC_AUTO, \
+    .auto_collections = 0, \
+    .manual_collections = 0, \
+    .atoms_collected = 0, \
+    .enabled = false, \
+}
+
 #define POCKET_LISP_MACHINE_EMPTY (PocketLispMachine) { \
+    .user_env = NULL, \
     .stack = PK_ARRAY_EMPTY, \
     .lets = PK_LETS_EMPTY, \
     .frames = PK_FRAMES_EMPTY, \
@@ -525,7 +542,7 @@ typedef struct PKCache_ {
     .cloner = PK_HASHMAP_EMPTY, \
     .writer = PK_WRITER_EMPTY, \
     .gensym_counter = 0, \
-    .gc_enabled = false, \
+    .gc = PK_GARBAGE_COLLECT_EMPTY, \
     .current_frame = PK_FRAME_EMPTY, \
     .throw_symbol = &PK_ATOM_NIL, \
     .throw_value = &PK_ATOM_NIL, \
@@ -535,6 +552,7 @@ typedef struct PKCache_ {
 }
 
 typedef struct PocketLispMachine_ {
+    void *user_env;
     PKArray stack;
     PKLets lets;
     PKFrames frames;
@@ -546,7 +564,7 @@ typedef struct PocketLispMachine_ {
     PKHashmap cloner;
     PKWriter writer;
     pk_u32 gensym_counter;
-    bool gc_enabled;
+    PKGarbageCollect gc;
     PKPool *pool;
     PKAtomFree *free;
     PKCache cache;
@@ -1201,6 +1219,6 @@ void pk_atom_set_immortal(PKAtom *atom);
 void pk_gc_mark_cache(Pocket lisp);
 void pk_gc_mark(Pocket lisp, PKAtom *atom);
 bool pk_gc_set_enable(Pocket lisp, bool enabled);
-void pk_gc_collect(Pocket lisp);
+void pk_gc_collect_internal(Pocket lisp, PK_GC mode);
 
 #endif // POCKET_LISP_INTERNALS_H
