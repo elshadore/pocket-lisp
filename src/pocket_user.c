@@ -549,6 +549,17 @@ bool pk_is_property(Pocket lisp, int object, int key) {
     return pk_generic_property_is_property(lisp, aobject, akey);
 }
 
+void pk_document(Pocket lisp, PK_ENV env, int symbol, int documentation) {
+    PKAtomSymbol *asymbol = pk_atom_assert_symbol(lisp, pk_stack_get(lisp, symbol));
+    PKAtom *adoc = pk_stack_get(lisp, documentation);
+    pk_stack_push(lisp, pk_doc_env_put(lisp, env, asymbol, adoc));
+}
+
+void pk_documentation(Pocket lisp, PK_ENV env, int symbol) {
+    PKAtomSymbol *asymbol = pk_atom_assert_symbol(lisp, pk_stack_get(lisp, symbol));
+    pk_stack_push(lisp, pk_doc_env_get(lisp, env, asymbol));
+}
+
 void pk_properties(Pocket lisp, int stack_pointer) {
     PKAtom *aobject = pk_stack_get(lisp, stack_pointer);
     pk_stack_push(lisp, pk_generic_properties(lisp, aobject));

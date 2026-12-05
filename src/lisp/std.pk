@@ -1,17 +1,4 @@
-(defun document (object :opt doc)
-     (put object 'doc :doc)
-     doc)
-     
-(defun document-variable (symbol :opt doc)
-     (document symbol :doc))
-
-(defun document-function (symbol :opt doc)
-     (document (ffetch symbol) :doc))
-
 (document-function 'document "Documents a propertizable object OBJECT with the :doc property DOC.")
-
-(defun variable-documentation (symbol)
-     (get-or symbol 'doc))
 
 ## Classic when macro. Executes the body is the condition is not nil (true).
 (defmacro when (cond :rest body)
@@ -21,11 +8,6 @@
 (defmacro unless (cond :rest body)
     `(if ,cond nil (progn ,@body)))
 
-(defun function-documentation (symbol)
-     (var fun (ffetch-or symbol))
-     (when fun
-         (get-or fun 'doc)))
-     
 (defvar PI 3.1415927410125732421875)
 
 (defvar TAU 6.283185482025146484375)

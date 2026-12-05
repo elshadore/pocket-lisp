@@ -972,6 +972,11 @@ PKAtom *pk_generic_property_put_alist(Pocket lisp, PKAtom *pobj, PKAtom *alist);
 PKAtom *pk_generic_properties_to_alist(Pocket lisp, PKAtom *pobj);
 PKAtom *pk_generic_property_clear(Pocket lisp, PKAtom *pobj);
 
+PKAtom *pk_doc_put(Pocket lisp, PKAtom *object, PKAtom *doc);
+PKAtom *pk_doc_get(Pocket lisp, PKAtom *object);
+PKAtom *pk_doc_env_put(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *doc);
+PKAtom *pk_doc_env_get(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
+
 void pk_jmp_trigger(Pocket lisp, PKAtomSymbol *symbol, PKAtom *value);
 void pk_jmp_leave(Pocket lisp);
 void pk_jmp_enter(Pocket lisp, PKJmp *jmp);

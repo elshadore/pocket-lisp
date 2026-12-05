@@ -35,6 +35,7 @@ set(POCKET_SRC
     src/pocket_stack.c
     src/pocket_std.c
     src/pocket_destroy.c
+    src/pocket_doc.c
     src/pocket_dsb.c
     src/pocket_string.c
     src/pocket_strsub.c

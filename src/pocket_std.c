@@ -979,6 +979,33 @@ void pk_fun_clear_properties(void *user_closure, Pocket lisp) {
     pk_stack_push(lisp, pk_generic_property_clear(lisp, pk_stack_get(lisp, 1)));
 }
 
+void pk_fun_document(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    PKAtom *object = pk_stack_get(lisp, 1);
+    PKAtom *doc = pk_stack_get(lisp, 2);
+    pk_stack_push(lisp, pk_doc_put(lisp, object, doc));
+}
+
+void pk_fun_document_variable(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_document(lisp, PK_ENV_VAR, 1, 2);
+}
+
+void pk_fun_document_function(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_document(lisp, PK_ENV_FUN, 1, 2);
+}
+
+void pk_fun_variable_documentation(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_documentation(lisp, PK_ENV_VAR, 1);
+}
+
+void pk_fun_function_documentation(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_documentation(lisp, PK_ENV_FUN, 1);
+}
+
 void pk_fun_gc_collect(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_gc_collect(lisp);
@@ -1184,6 +1211,12 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("put-alist"), .fun = pk_fun_put_alist, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("properties->alist"), .fun = pk_fun_properties_to_alist, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("clear-properties"), .fun = pk_fun_clear_properties, .args = 1, .arity = PK_ARITY_NORMAL},
+
+        {.symbol = pk_str("document"), .fun = pk_fun_document, .args = 2, .arity = PK_ARITY_OPTIONAL, .options = 1},
+        {.symbol = pk_str("document-variable"), .fun = pk_fun_document_variable, .args = 2, .arity = PK_ARITY_OPTIONAL, .options = 1},
+        {.symbol = pk_str("document-function"), .fun = pk_fun_document_function, .args = 2, .arity = PK_ARITY_OPTIONAL, .options = 1},
+        {.symbol = pk_str("variable-documentation"), .fun = pk_fun_variable_documentation, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("function-documentation"), .fun = pk_fun_function_documentation, .args = 1, .arity = PK_ARITY_NORMAL},
         
         {.symbol = pk_str("gc-collect"), .fun = pk_fun_gc_collect, .args = 0, .arity = PK_ARITY_NORMAL},
         

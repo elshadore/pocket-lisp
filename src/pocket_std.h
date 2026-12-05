@@ -2,20 +2,7 @@
 #define POCKET_STD_H
 
 #define PK_STD_CODE \
- "(defun document (object :opt doc)\n" \
- "     (put object 'doc doc)\n" \
- "     doc)\n" \
- "     \n" \
- "(defun document-variable (symbol :opt doc)\n" \
- "     (document symbol doc))\n" \
- "\n" \
- "(defun document-function (symbol :opt doc)\n" \
- "     (document (ffetch symbol) doc))\n" \
- "\n" \
  "(document-function 'document \"Documents a propertizable object OBJECT with the :doc property DOC.\")\n" \
- "\n" \
- "(defun variable-documentation (symbol)\n" \
- "     (get-or symbol 'doc))\n" \
  "\n" \
  "## Classic when macro. Executes the body is the condition is not nil (true).\n" \
  "(defmacro when (cond :rest body)\n" \
@@ -25,11 +12,6 @@
  "(defmacro unless (cond :rest body)\n" \
  "    `(if ,cond nil (progn ,@body)))\n" \
  "\n" \
- "(defun function-documentation (symbol)\n" \
- "     (var fun (ffetch-or symbol))\n" \
- "     (when fun\n" \
- "         (get-or fun 'doc)))\n" \
- "     \n" \
  "(defvar PI 3.1415927410125732421875)\n" \
  "\n" \
  "(defvar TAU 6.283185482025146484375)\n" \
