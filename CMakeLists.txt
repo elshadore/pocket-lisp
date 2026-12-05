@@ -12,7 +12,6 @@ set(POCKET_SRC
     src/pocket_call.c
     src/pocket_compiler.c
     src/pocket_core.c
-    src/pocket_debug.c
     src/pocket_env.c
     src/pocket_eval.c
     src/pocket_frame.c
@@ -43,6 +42,7 @@ set(POCKET_SRC
     src/pocket_keyword.c
     src/pocket_text.c
     src/pocket_throw.c
+    src/pocket_trace.c
     src/pocket_user.c
     src/pocket_utils.c
     src/pocket_vm.c

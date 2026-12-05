@@ -461,11 +461,7 @@ void pk_fun_hexdump(void *user_closure, Pocket lisp) {
 
 void pk_fun_stacktrace(void *user_closure, Pocket lisp) {
     (void)user_closure;
-#ifdef PK_CFLAG_DEBUG
-    pk_debug_stackdump(lisp, NULL);
-#else
-    (void)lisp;
-#endif
+    pk_stacktrace(lisp, 1);
 }
 
 void pk_fun_parse_expr(void *user_closure, Pocket lisp) {
@@ -1083,7 +1079,7 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("error"), .fun = pk_fun_error, .args = 1, .arity = PK_ARITY_NORMAL},
 
         {.symbol = pk_str("hexdump"), .fun = pk_fun_hexdump, .args = 1, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("stacktrace"), .fun = pk_fun_stacktrace, .args = 0, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("stacktrace"), .fun = pk_fun_stacktrace, .args = 1, .arity = PK_ARITY_OPTIONAL, .options = 1},
 
         {.symbol = pk_str("parse-expr"), .fun = pk_fun_parse_expr, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("parse-exprlist"), .fun = pk_fun_parse_exprlist, .args = 1, .arity = PK_ARITY_NORMAL},

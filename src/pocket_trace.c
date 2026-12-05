@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-void pk_debug_stackdump_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u32 start, pk_u32 finish) {
+void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u32 start, pk_u32 finish) {
     pk_writer_string(lisp, pk_str("["));
     pk_writer_uint(lisp, (pk_u32)index);
     pk_writer_string(lisp, pk_str("] => "));
@@ -24,86 +24,38 @@ void pk_debug_stackdump_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u32 s
     }
 }
 
-void pk_debug_stackdump(Pocket lisp, const char *tag) {
+void pk_stacktrace_internal(Pocket lisp, PKStr tag) {
     pk_writer_reset(lisp);
 
-    pk_writer_cstr(lisp, "*~DEBUG-DUMP-STACK~*");
-    if (tag != NULL) {
-        pk_writer_cstr(lisp, " (tag = ");
-        pk_writer_cstr(lisp, tag);
-        pk_writer_cstr(lisp, ")");
+    pk_writer_string(lisp, pk_str("*~STACKTRACE~*"));
+    if (tag.c != NULL) {
+        pk_writer_string(lisp, pk_str(" (tag = "));
+        pk_writer_string(lisp, tag);
+        pk_writer_string(lisp, pk_str(")"));
     }
 
     pk_writer_newline(lisp);
 
     PKFrame *frame = &lisp->current_frame;
-    pk_debug_stackdump_stack(lisp, frame->function, 0, frame->stack_offset, lisp->stack.count);
+    pk_stacktrace_internal_stack(lisp, frame->function, 0, frame->stack_offset, lisp->stack.count);
 
     for (pk_u32 i = 0; i < lisp->frames.count; ++i) {
         pk_u32 index = lisp->frames.count - i - 1;
         PKFrame *frame = &lisp->frames.e[index];
-        pk_debug_stackdump_stack(lisp, frame->function, i + 1, frame->stack_offset, frame->stack_length);
+        pk_stacktrace_internal_stack(lisp, frame->function, i + 1, frame->stack_offset, frame->stack_length);
     }
     
-    pk_writer_string(lisp, pk_str("--DEBUG-DUMP-STACK-END--"));
+    pk_writer_string(lisp, pk_str("--STACKTRACE-END--"));
     
     pk_internal_print(lisp, pk_writer_str(lisp));
 
     pk_writer_reset(lisp);
 }
 
-void pk_debug_envdump(Pocket lisp, const char *tag) {
+void pk_debug_deinit(Pocket lisp) {
     pk_writer_reset(lisp);
     
-    pk_writer_string(lisp, pk_str("*~DEBUG-DUMP-ENV~*"));
-    if (tag != NULL) {
-        pk_writer_string(lisp, pk_str(" (tag = "));
-        pk_writer_cstr(lisp, tag);
-        pk_writer_string(lisp, pk_str(")"));
-    }
-
-    pk_writer_newline(lisp);
-    
-    pk_writer_string(lisp, pk_str("ENV:"));
-    pk_writer_newline(lisp);
-    pk_u32 acc = 0;
-    for (PKPool *iter = lisp->pool; iter != NULL; iter = iter->next) {
-        for (pk_u32 i = 0; i < PK_POOL_MAX; ++i) {
-            PKAtom *symbol = &iter->e[i];
-            if (!pk_atom_is_symbol(symbol)) {
-                continue;
-            }
-            pk_writer_string(lisp, pk_str("    ["));
-            pk_writer_uint(lisp, (pk_u32)acc);
-            pk_writer_string(lisp, pk_str("] => "));
-            pk_writer_atom(lisp, symbol);
-            pk_writer_newline(lisp);
-            pk_writer_string(lisp, pk_str("    "));
-            pk_writer_atom(lisp, symbol->symbol.var);
-            pk_writer_newline(lisp);
-            pk_writer_string(lisp, pk_str("    "));
-            pk_writer_atom(lisp, symbol->symbol.fun);
-            pk_writer_newline(lisp);
-            acc += 1;
-        }
-    }
-    
-    pk_writer_string(lisp, pk_str("--DEBUG-DUMP-ENV-END--"));
-    
-    pk_internal_print(lisp, pk_writer_str(lisp));
-
-    pk_writer_reset(lisp);
-}
-
-void pk_debug_leakcheck(Pocket lisp, const char *tag) {
-    pk_writer_reset(lisp);
-    
-    pk_writer_string(lisp, pk_str("*~DEBUG-DUMP-LEAKED-MEMORY~*"));
-    if (tag != NULL) {
-        pk_writer_string(lisp, pk_str(" (tag = "));
-        pk_writer_cstr(lisp, tag);
-        pk_writer_string(lisp, pk_str(")"));
-    }
+    pk_writer_string(lisp, pk_str("*~DEBUG-DEINIT~*"));
 
     pk_writer_newline(lisp);
     pk_u32 count = 0;
@@ -163,10 +115,22 @@ void pk_debug_leakcheck(Pocket lisp, const char *tag) {
     }
 
     pk_writer_string(lisp, pk_str("LEAKED: "));
-    pk_writer_uint(lisp, (pk_u32)count);
+    pk_writer_uint(lisp, count);
+    pk_writer_newline(lisp);
+
+    pk_writer_string(lisp, pk_str("GC STATS:"));
+    pk_writer_newline(lisp);
+    pk_writer_string(lisp, pk_str("    AUTO: "));
+    pk_writer_uint(lisp, lisp->gc.auto_collections);
+    pk_writer_newline(lisp);
+    pk_writer_string(lisp, pk_str("    MANUAL: "));
+    pk_writer_uint(lisp, lisp->gc.manual_collections);
+    pk_writer_newline(lisp);
+    pk_writer_string(lisp, pk_str("    ATOMS COLLECTED: "));
+    pk_writer_uint(lisp, lisp->gc.atoms_collected);
     pk_writer_newline(lisp);
     
-    pk_writer_string(lisp, pk_str("--DEBUG-DUMP-LEAKED-MEMORY-END--"));
+    pk_writer_string(lisp, pk_str("--DEBUG-DEINIT-END--"));
     
     pk_internal_print(lisp, pk_writer_str(lisp));
 

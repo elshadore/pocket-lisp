@@ -7,9 +7,6 @@
 #include "../src/pocket_call.c"
 #include "../src/pocket_compiler.c"
 #include "../src/pocket_core.c"
-
-#include "../src/pocket_debug.c"
-
 #include "../src/pocket_destroy.c"
 #include "../src/pocket_dsb.c"
 #include "../src/pocket_env.c"
@@ -40,6 +37,7 @@
 #include "../src/pocket_keyword.c"
 #include "../src/pocket_text.c"
 #include "../src/pocket_throw.c"
+#include "../src/pocket_trace.c"
 #include "../src/pocket_user.c"
 #include "../src/pocket_utils.c"
 #include "../src/pocket_vm.c"

@@ -218,9 +218,7 @@ PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, pk_u32 args) {
     
     if (setjmp(jmp.buf) != 0) {
         pk_gc_collect_internal(lisp, PK_GC_AUTO);
-        #ifdef PK_CFLAG_DEBUG
-        pk_debug_stackdump(lisp, "ERROR");
-        #endif
+        pk_stacktrace_internal(lisp, pk_str("ERROR"));
         return PK_YIELDED;
     }
     
@@ -246,9 +244,7 @@ PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args, 
 
     if (setjmp(jmp.buf) != 0) {
         pk_gc_collect_internal(lisp, PK_GC_AUTO);
-        #ifdef PK_CFLAG_DEBUG
-        pk_debug_stackdump(lisp, "ERROR");
-        #endif
+        pk_stacktrace_internal(lisp, pk_str("ERROR"));
         return PK_YIELDED;
     }
 

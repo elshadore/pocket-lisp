@@ -85,7 +85,7 @@ void pk_deinit(Pocket lisp) {
     pk_gc_collect_internal(lisp, PK_GC_AUTO);
 
     #ifdef PK_CFLAG_DEBUG
-    pk_debug_leakcheck(lisp, "pk_deinit()");
+    pk_debug_deinit(lisp);
     #endif
 
     {

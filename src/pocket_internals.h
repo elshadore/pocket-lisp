@@ -1215,6 +1215,9 @@ PKAtomBlob *pk_fs_file_read_bytes(Pocket lisp, PKAtomString *file_path);
 PKAtom *pk_fs_read_user_input(Pocket lisp);
 
 void pk_atom_set_immortal(PKAtom *atom);
+
+void pk_stacktrace_internal(Pocket lisp, PKStr tag);
+void pk_debug_deinit(Pocket lisp);
     
 void pk_gc_mark_cache(Pocket lisp);
 void pk_gc_mark(Pocket lisp, PKAtom *atom);

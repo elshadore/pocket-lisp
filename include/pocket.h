@@ -265,9 +265,7 @@ PK_API void pk_filter(Pocket lisp, int seq, int fun);
 PK_API void pk_fap(Pocket lisp, int seq, int fun);
 PK_API void pk_reduce(Pocket lisp, int seq, int fun, int init);
 
-PK_API void pk_debug_leakcheck(Pocket lisp, const char *tag);
-PK_API void pk_debug_stackdump(Pocket lisp, const char *tag);
-PK_API void pk_debug_envdump(Pocket lisp, const char *tag);
+PK_API void pk_stacktrace(Pocket lisp, int reason);
 
 PK_API void pk_gc_collect(Pocket lisp);
 PK_API PK_GC pk_gc_mode_set(Pocket lisp, PK_GC mode);

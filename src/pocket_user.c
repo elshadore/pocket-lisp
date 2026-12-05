@@ -610,3 +610,8 @@ void pk_reduce(Pocket lisp, int seq, int fun, int init) {
     PKAtom *ainit = pk_stack_get(lisp, init);
     pk_stack_push(lisp, pk_atom_list_reduce(lisp, aseq, afun, ainit));
 }
+
+void pk_stacktrace(Pocket lisp, int reason) {
+    (void)reason;
+    pk_stacktrace_internal(lisp, pk_str("ERROR"));
+}
