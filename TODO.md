@@ -6,6 +6,8 @@ The todo list for POCKET LISP
   - printing
   - parsing
   
+- [ ] number parsing review
+  
 - [ ] remove printf
 
 - [ ] Pretty Printing
@@ -40,6 +42,19 @@ The todo list for POCKET LISP
 - [ ] Unicode Strings and Characters (utf8)
   - [ ] fn, λ, lambda
   
+- [ ] integers should be pk_i32
+
+- [ ] Document C Functions
+- [ ] Documentation Properties
+- [ ] README
+
+- [ ] Full Code Review
+  - Fug Bixes
+  
+- [ ] Rust Build
+   - review `mlua` rust package
+   
+# V1 Minor
 - [ ] el-or
   - `(el-or '(1 2 3) 10) -> nil`
   
@@ -77,18 +92,6 @@ The todo list for POCKET LISP
   - gc enabled
   - pretty printing
   
-- [ ] integers should be pk_i32
-
-- [ ] Document C Functions
-- [ ] Documentation Properties
-- [ ] README
-
-- [ ] Full Code Review
-  - Fug Bixes
-  
-- [ ] Rust Build
-   - review `mlua` rust package
-   
 ## V2
 - [ ] `let-if` `let-when`
 
