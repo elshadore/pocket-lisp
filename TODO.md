@@ -2,10 +2,43 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] floats IEEE754
+  - printing
+  - parsing
+  
+- [ ] remove printf
 
-- [ ] move documentation, function-documentation, variable-documentation, ect. to c, and pocket.h
+- [ ] Pretty Printing
+
+- [ ] User Review of Macro
 
 - [ ] stacktrace reason
+  
+- [ ] Emacs Mode Syntax Highlighting
+  - basic syntax highlighter
+
+- [ ] `unwind-protect`
+
+- [ ] keyword arguments
+  `(def foo (a b :key c d e)
+      (print $"{a}, {b}, {c}, {d}, {e}"))`
+
+- [ ] Environment Letting (with Objects)
+  - `(let-environment (var-object fun-object) ...)`
+  
+- [ ] Small, Big, Symbol, Pools
+  
+- [ ] Memory Used
+  - `(memory-used) -> 10000`
+  - keep track of dynamically allocated memory count
+  - also keep track of current pool usage
+  
+- [ ] better wrap function
+
+- [ ] Testing Suite
+
+- [ ] Unicode Strings and Characters (utf8)
+  - [ ] fn, λ, lambda
   
 - [ ] el-or
   - `(el-or '(1 2 3) 10) -> nil`
@@ -32,16 +65,10 @@ The todo list for POCKET LISP
 - [ ] function printing
   - `&<Function::0:OPTIONAL::(:doc "hello")>`
   
-- [ ] User Review of Macro
-- [ ] User Review of wether we are allocating too much on the stack in the bytecode VM
-   - i.e we are not popping temp values
-  
 - [ ] Object on Function &<Object:Special-Form-Marker::(:doc "This is quote o algo.")>
 - [ ] `and` and `or` function variants
   - `(apply 'and '(1 2 3 4 nil 5 6 7))`
   
-- [ ] Pretty Printing
-
 - [ ] Variables
   - number printing style
     - decimal
@@ -49,17 +76,6 @@ The todo list for POCKET LISP
     - hexadecimal
   - gc enabled
   - pretty printing
-  
-- [ ] floats
-  - printing
-  - parsing
-  
-- [ ] Small, Big, Symbol, Pools
-  
-- [ ] Memory Used
-  - `(memory-used) -> 10000`
-  - keep track of dynamically allocated memory count
-  - also keep track of current pool usage
   
 - [ ] integers should be pk_i32
 
@@ -70,28 +86,9 @@ The todo list for POCKET LISP
 - [ ] Full Code Review
   - Fug Bixes
   
-- [ ] Emacs Mode Syntax Highlighting
-  - basic syntax highlighter
-
-- [ ] `unwind-protect`
-
-- [ ] keyword arguments
-  `(def foo (a b :key c d e)
-      (print $"{a}, {b}, {c}, {d}, {e}"))`
-
-- [ ] Environment Letting (with Objects)
-  - `(let-environment (var-object fun-object) ...)`
-  
 - [ ] Rust Build
    - review `mlua` rust package
    
-- [ ] better wrap function
-
-- [ ] Testing Suite
-
-- [ ] Unicode Strings and Characters (utf8)
-  - [ ] fn, λ, lambda
-  
 ## V2
 - [ ] `let-if` `let-when`
 
