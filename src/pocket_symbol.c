@@ -3,7 +3,8 @@
 PKAtomSymbol *pk_atom_gensym(Pocket lisp) {
     for (;;) {
         pk_writer_reset(lisp);
-        pk_writer_string(lisp, pk_str("GENSYM::")); pk_writer_uint(lisp, (pk_u32)lisp->gensym_counter);
+        pk_writer_string(lisp, pk_str("GENSYM::"));
+        pk_writer_u32(lisp, lisp->gensym_counter);
         lisp->gensym_counter += 1;
         PKAtom *get = pk_hashmap_get_str(lisp, &lisp->symbolizer, pk_writer_str(lisp));
         if (pk_atom_is_undefined(get)) {

@@ -80,11 +80,11 @@ PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, pk_u32 fro
     if (orient.out_of_bounds) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("slice indexing out of bounds, from: "));
-        pk_writer_uint(lisp, (pk_u32)(from));
+        pk_writer_u32(lisp, from);
         pk_writer_string(lisp, pk_str(", to: "));
-        pk_writer_uint(lisp, (pk_u32)(to));
+        pk_writer_u32(lisp, to);
         pk_writer_string(lisp, pk_str(", length: "));
-        pk_writer_uint(lisp, (pk_u32)(str.length));
+        pk_writer_u32(lisp, str.length);
         pk_error_writer(lisp);
         return &PK_ATOM_EMPTY_STRING;
     }
@@ -140,9 +140,9 @@ PKAtomString *pk_atom_string_el(Pocket lisp, PKAtomString *string, pk_u32 index)
     if (index >= string->str.length) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("index: "));
-        pk_writer_uint(lisp, (pk_u32)(index));
+        pk_writer_u32(lisp, index);
         pk_writer_string(lisp, pk_str(", longer than the string length: "));
-        pk_writer_uint(lisp, (pk_u32)(string->str.length));
+        pk_writer_u32(lisp, string->str.length);
         pk_error_writer(lisp);
         return &PK_ATOM_EMPTY_STRING;
     }

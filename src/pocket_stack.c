@@ -67,9 +67,9 @@ pk_u32 pk_sp_index(Pocket lisp, int stack_pointer) {
         pk_writer_string(lisp, pk_str("pk_sp_index: stack pointer "));
         pk_writer_int(lisp, (int)(stack_pointer));
         pk_writer_string(lisp, pk_str(" resolves to index "));
-        pk_writer_uint(lisp, (pk_u32)(index));
+        pk_writer_u32(lisp, index);
         pk_writer_string(lisp, pk_str(", past stack count "));
-        pk_writer_uint(lisp, (pk_u32)(lisp->stack.count));
+        pk_writer_u32(lisp, lisp->stack.count);
         pk_error_writer(lisp);
         return 0;
     }
@@ -176,7 +176,7 @@ PKAtom *pk_stack_head_strict(Pocket lisp) {
     if (pk_frame_length(lisp) == 0) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_stack_head_strict: stack underflow, frame holds "));
-        pk_writer_uint(lisp, (pk_u32)(pk_frame_length(lisp)));
+        pk_writer_u32(lisp, pk_frame_length(lisp));
         pk_writer_string(lisp, pk_str(" values"));
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
@@ -193,7 +193,7 @@ PKAtom *pk_stack_pop(Pocket lisp) {
     if (pk_frame_length(lisp) == 0) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_stack_pop: stack underflow, frame holds "));
-        pk_writer_uint(lisp, (pk_u32)(pk_frame_length(lisp)));
+        pk_writer_u32(lisp, pk_frame_length(lisp));
         pk_writer_string(lisp, pk_str(" values"));
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
@@ -228,9 +228,9 @@ PKAtoms pk_stack_slice_down(Pocket lisp, pk_u32 depth) {
     if (depth > slice.length) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_stack_slice_down: wanted "));
-        pk_writer_uint(lisp, (pk_u32)(depth));
+        pk_writer_u32(lisp, depth);
         pk_writer_string(lisp, pk_str(" values, frame only holds "));
-        pk_writer_uint(lisp, (pk_u32)(slice.length));
+        pk_writer_u32(lisp, slice.length);
         pk_error_writer(lisp);
         return PK_ATOMS_EMPTY;
     }

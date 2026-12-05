@@ -462,7 +462,7 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
         default: {
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("illegal op: "));
-            pk_writer_uint(lisp, (pk_u32)(vm->op));
+            pk_writer_u32(lisp, vm->op);
             pk_error_writer(lisp);
             return;
         }

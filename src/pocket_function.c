@@ -11,9 +11,9 @@ PKAtomCFun *pk_atom_cfun(Pocket lisp, void *user_closure, PKFun fun, PK_CALL cal
         if (args->options > args->args) {
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_cfun: "));
-            pk_writer_uint(lisp, (pk_u32)(args->options));
+            pk_writer_u32(lisp, args->options);
             pk_writer_string(lisp, pk_str(" options exceeds the "));
-            pk_writer_uint(lisp, (pk_u32)(args->args));
+            pk_writer_u32(lisp, args->args);
             pk_writer_string(lisp, pk_str(" declared args"));
             pk_error_writer(lisp);
             return NULL;
@@ -137,7 +137,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
     
     for (pk_u32 i = 0; i < lfun->bc.length; ++i) {
         pk_writer_string(lisp, pk_str("["));
-        pk_writer_uint(lisp, (pk_u32)i);
+        pk_writer_u32(lisp, (pk_u32)i);
         pk_writer_string(lisp, pk_str("] => "));
         
         pk_u8 byte = lfun->bc.e[i];
@@ -151,9 +151,9 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
             if (i + osz >= lfun->bc.length) {
                 pk_writer_reset(lisp);
                 pk_writer_string(lisp, pk_str("pk_lfun_hexdump_: bytecode truncated, operand missing at offset "));
-                pk_writer_uint(lisp, (pk_u32)(i));
+                pk_writer_u32(lisp, (pk_u32)(i));
                 pk_writer_string(lisp, pk_str(" of "));
-                pk_writer_uint(lisp, (pk_u32)(lfun->bc.length));
+                pk_writer_u32(lisp, (pk_u32)(lfun->bc.length));
                 pk_error_writer(lisp);
                 return &PK_ATOM_EMPTY_STRING;
             }
@@ -171,7 +171,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
                 if (data >= lfun->atoms.length) {
                     pk_writer_reset(lisp);
                     pk_writer_string(lisp, pk_str("pk_lfun_hexdump_: bad atom index "));
-                    pk_writer_uint(lisp, (pk_u32)(data));
+                    pk_writer_u32(lisp, (pk_u32)(data));
                     pk_error_writer(lisp);
                     return &PK_ATOM_EMPTY_STRING;
                 }
@@ -180,7 +180,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
                 pk_writer_atom(lisp, atom);
             } else {
                 pk_writer_string(lisp, pk_str(" => "));
-                pk_writer_uint(lisp, (pk_u32)data);
+                pk_writer_u32(lisp, (pk_u32)data);
             }
         }
         pk_writer_newline(lisp);

@@ -35,7 +35,7 @@ void pk_writer_raw_byte(Pocket lisp, pk_u8 byte) {
     lisp->writer.e[lisp->writer.count++] = byte;
 }
 
-void pk_writer_u32(Pocket lisp, pk_u32 value) {
+void pk_writer_raw_u32(Pocket lisp, pk_u32 value) {
     pk_writer_raw_byte(lisp, (pk_u8)(value & 0xFF));
     pk_writer_raw_byte(lisp, (pk_u8)((value >> 8) & 0xFF));
     pk_writer_raw_byte(lisp, (pk_u8)((value >> 16) & 0xFF));
@@ -150,7 +150,7 @@ void pk_writer_int(Pocket lisp, int integer) {
     pk_str_reverse_mut(str);
 }
 
-void pk_writer_uint(Pocket lisp, pk_u32 integer) {
+void pk_writer_u32(Pocket lisp, pk_u32 integer) {
     pk_u32 save = lisp->writer.count;
     pk_u32 dec = integer;
     
@@ -288,12 +288,13 @@ void pk_writer_byte_binary(Pocket lisp, pk_u8 byte) {
     pk_str_reverse_mut(str);
 }
 
-void pk_writer_address(Pocket lisp, size_t address) {
-    int i = 0;
+void pk_writer_address(Pocket lisp, uintptr_t address) {
     pk_writer_string(lisp, pk_str("0x"));
-    
-    for (i = (int)(sizeof(size_t) * 2) - 1; i >= 0; i--) {
-        pk_u8 nibble = (pk_u8)((address >> (i * 4)) & 0xf);
+
+    pk_u32 length = sizeof(uintptr_t) * 2;
+    for (pk_u32 i = 0; i < length; ++i) {
+        pk_u32 index = length - i - 1;
+        pk_u8 nibble = (pk_u8)((address >> (index * 4)) & 0xf);
         pk_writer_char(lisp, pk_char_from_hex(nibble));
     }
 }
@@ -344,11 +345,11 @@ void pk_writer_simple_function(Pocket lisp, void *obj, PKStr type, PKArity arity
     pk_writer_string(lisp, pk_str("&<"));
     pk_writer_string(lisp, type);
     pk_writer_string(lisp, pk_str(":"));
-    pk_writer_uint(lisp, (pk_u32)arity.args);
+    pk_writer_u32(lisp, arity.args);
     pk_writer_string(lisp, pk_str(":"));
     pk_writer_string(lisp, pk_ident_arity(arity.type));
     pk_writer_string(lisp, pk_str("::"));
-    pk_writer_address(lisp, (pk_u32)(uintptr_t)obj);
+    pk_writer_address(lisp, (uintptr_t)obj);
     pk_writer_char(lisp, '>');
 }
 
@@ -466,7 +467,7 @@ void pk_writer_write_atom(Pocket lisp, PKAtom *atom) {
                 if (i != 0) {
                     pk_writer_char(lisp, ' ');
                 }
-                pk_writer_uint(lisp, (pk_u32)blob.e[i]);
+                pk_writer_u32(lisp, blob.e[i]);
             }
             pk_writer_char(lisp, ']');
             break;

@@ -2,7 +2,7 @@
 
 void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u32 start, pk_u32 finish) {
     pk_writer_string(lisp, pk_str("["));
-    pk_writer_uint(lisp, (pk_u32)index);
+    pk_writer_u32(lisp, index);
     pk_writer_string(lisp, pk_str("] => "));
     pk_writer_atom(lisp, ident);
     pk_writer_newline(lisp);
@@ -13,7 +13,7 @@ void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u
         pk_u32 abs = start + index;
         PKAtom *atom = lisp->stack.e[abs];
         pk_writer_string(lisp, pk_str("    ["));
-        pk_writer_uint(lisp, (pk_u32)(finish - i));
+        pk_writer_u32(lisp, (finish - i));
         pk_writer_string(lisp, pk_str("]["));
         pk_writer_int(lisp, -((int)i + 1));
         pk_writer_string(lisp, pk_str("/"));
@@ -68,11 +68,11 @@ void pk_debug_deinit(Pocket lisp) {
             }
             PKStr ident = pk_ident_atomty(atom->header.type);
             pk_writer_string(lisp, pk_str("["));
-            pk_writer_uint(lisp, (pk_u32)count);
+            pk_writer_u32(lisp, count);
             pk_writer_string(lisp, pk_str("] => <"));
             pk_writer_address(lisp, (size_t)atom);
             pk_writer_string(lisp, pk_str("> ["));
-            pk_writer_string(lisp, (PKStr){.c = (char *)ident.c, .length = (pk_u32)ident.length});
+            pk_writer_string(lisp, (PKStr){.c = (char *)ident.c, .length = ident.length});
             pk_writer_string(lisp, pk_str("] "));
             switch (atom->header.type) {
                 case PK_ATOMTY_STRING: {
@@ -102,9 +102,9 @@ void pk_debug_deinit(Pocket lisp) {
                     PKStr carty = pk_ident_atomty(atom->cons.car->header.type);
                     PKStr cdrty = pk_ident_atomty(atom->cons.cdr->header.type);
                     pk_writer_string(lisp, pk_str("[car] => "));
-                    pk_writer_string(lisp, (PKStr){.c = (char *)carty.c, .length = (pk_u32)carty.length});
+                    pk_writer_string(lisp, (PKStr){.c = (char *)carty.c, .length = carty.length});
                     pk_writer_string(lisp, pk_str(", [cdr] => "));
-                    pk_writer_string(lisp, (PKStr){.c = (char *)cdrty.c, .length = (pk_u32)cdrty.length});
+                    pk_writer_string(lisp, (PKStr){.c = (char *)cdrty.c, .length = cdrty.length});
                     break;
                 }
                 default: break;
@@ -115,19 +115,19 @@ void pk_debug_deinit(Pocket lisp) {
     }
 
     pk_writer_string(lisp, pk_str("LEAKED: "));
-    pk_writer_uint(lisp, count);
+    pk_writer_u32(lisp, count);
     pk_writer_newline(lisp);
 
     pk_writer_string(lisp, pk_str("GC STATS:"));
     pk_writer_newline(lisp);
     pk_writer_string(lisp, pk_str("    AUTO: "));
-    pk_writer_uint(lisp, lisp->gc.auto_collections);
+    pk_writer_u32(lisp, lisp->gc.auto_collections);
     pk_writer_newline(lisp);
     pk_writer_string(lisp, pk_str("    MANUAL: "));
-    pk_writer_uint(lisp, lisp->gc.manual_collections);
+    pk_writer_u32(lisp, lisp->gc.manual_collections);
     pk_writer_newline(lisp);
     pk_writer_string(lisp, pk_str("    ATOMS COLLECTED: "));
-    pk_writer_uint(lisp, lisp->gc.atoms_collected);
+    pk_writer_u32(lisp, lisp->gc.atoms_collected);
     pk_writer_newline(lisp);
     
     pk_writer_string(lisp, pk_str("--DEBUG-DEINIT-END--"));

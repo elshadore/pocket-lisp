@@ -237,7 +237,7 @@ bool pk_atom_eq_atoms(Pocket lisp, PKAtoms atoms) {
     if (atoms.length < 2) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_eq_atoms: expected at least 2 atoms, got "));
-        pk_writer_uint(lisp, (pk_u32)(atoms.length));
+        pk_writer_u32(lisp, atoms.length);
         pk_error_writer(lisp);
         return false;
     }
@@ -260,7 +260,7 @@ bool pk_atom_object_eq_atoms(Pocket lisp, PKAtoms atoms) {
     if (atoms.length < 2) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_object_eq_atoms: expected at least 2 atoms, got "));
-        pk_writer_uint(lisp, (pk_u32)(atoms.length));
+        pk_writer_u32(lisp, atoms.length);
         pk_error_writer(lisp);
         return false;
     }
@@ -371,7 +371,7 @@ bool pk_atom_struct_eq_atoms(Pocket lisp, PKAtoms atoms) {
     if (atoms.length < 2) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_struct_eq_atoms: expected at least 2 atoms, got "));
-        pk_writer_uint(lisp, (pk_u32)(atoms.length));
+        pk_writer_u32(lisp, (pk_u32)(atoms.length));
         pk_error_writer(lisp);
         return false;
     }
