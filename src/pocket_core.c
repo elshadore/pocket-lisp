@@ -15,7 +15,10 @@ void pk_init_cache(Pocket lisp) {
     c->sym_and = pk_atom_symbol(lisp, pk_str("and"));
     c->sym_or = pk_atom_symbol(lisp, pk_str("or"));
     c->error = pk_atom_symbol(lisp, pk_str("error"));
+    c->error_trace = pk_atom_symbol(lisp, pk_str("*error-trace*"));
     c->throw = pk_atom_symbol(lisp, pk_str("throw"));
+    c->throw_type = pk_atom_symbol(lisp, pk_str("throw-type"));
+    c->throw_value = pk_atom_symbol(lisp, pk_str("throw-value"));
     c->var = pk_atom_symbol(lisp, pk_str("var"));
     c->fvar = pk_atom_symbol(lisp, pk_str("fvar"));
     c->setq = pk_atom_symbol(lisp, pk_str("setq"));

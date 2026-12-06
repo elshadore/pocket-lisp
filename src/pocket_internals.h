@@ -463,7 +463,10 @@ struct PKPool_ {
     .sym_if = NULL, \
     .sym_while = NULL, \
     .error = NULL, \
+    .error_trace = NULL, \
     .throw = NULL, \
+    .throw_type = NULL, \
+    .throw_value = NULL, \
     .var = NULL, \
     .fvar = NULL, \
     .setq = NULL, \
@@ -498,7 +501,10 @@ typedef struct PKCache_ {
     PKAtomSymbol *sym_and;
     PKAtomSymbol *sym_or;
     PKAtomSymbol *error;
+    PKAtomSymbol *error_trace;
     PKAtomSymbol *throw;
+    PKAtomSymbol *throw_type;
+    PKAtomSymbol *throw_value;
     PKAtomSymbol *var;
     PKAtomSymbol *fvar;
     PKAtomSymbol *setq;
