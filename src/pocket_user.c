@@ -178,7 +178,7 @@ void pk_mod(Pocket lisp, int lhs, int rhs) {
 void pk_let(Pocket lisp, PK_ENV env, int symbol, int value) {
     PKAtom *asymbol = pk_stack_get(lisp, symbol);
     PKAtom *avalue = pk_stack_get(lisp, value);
-    (void)pk_env_let(lisp, env, pk_atom_assert_symbol(lisp, asymbol), avalue);
+    (void)pk_env_let(lisp, env, pk_atom_assert_symbol(lisp, asymbol), avalue, NULL);
 }
 
 void pk_set(Pocket lisp, PK_ENV env, int symbol, int value) {

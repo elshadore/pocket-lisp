@@ -57,7 +57,7 @@ PKAtom *pk_env_set(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value)
     return temp;
 }
 
-PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value) {
+PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value, PKAtomObject *object) {
     if (lisp->lets.count >= lisp->lets.capacity) {
         pk_u32 new_capacity = pk_grow_capacity(lisp, lisp->lets.capacity, 32);
         PKLet *new_e = pk_realloc(lisp, lisp->lets.e, new_capacity * sizeof(PKLet));
@@ -71,6 +71,7 @@ PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value)
         .env = env,
         .symbol = symbol,
         .restore = restore,
+        .object = object,
     };
 
     return restore;
@@ -80,7 +81,10 @@ void pk_env_let_unwind(Pocket lisp, pk_u32 n) {
     for (pk_u32 i = 0; i < n; ++i) {
         pk_u32 index = lisp->lets.count - i - 1;
         PKLet unwind = lisp->lets.e[index];
-        pk_env_set(lisp, unwind.env, unwind.symbol, unwind.restore);
+        PKAtom *result = pk_env_set(lisp, unwind.env, unwind.symbol, unwind.restore);
+        if (unwind.object != NULL) {
+            (void)pk_atom_object_put(lisp, unwind.object, (PKAtom *)unwind.symbol, result);
+        }
     }
     lisp->lets.count -= n;
 }

@@ -93,7 +93,7 @@ void pk_vm_op_let(Pocket lisp, PKVM *vm, PK_ENV env, pk_u32 width) {
     
     PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, slice.e[slice.length - 1]);
     PKAtom *value = slice.e[pk_index_relative(offset, slice.length)];
-    (void)pk_env_let(lisp, env, symbol, value);
+    (void)pk_env_let(lisp, env, symbol, value, NULL);
     
     pk_stack_pop_unchecked(lisp, 1);
 

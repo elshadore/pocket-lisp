@@ -433,6 +433,7 @@ typedef struct PKLet_ {
     PK_ENV env;
     PKAtomSymbol *symbol;
     PKAtom *restore;
+    PKAtomObject *object;
 } PKLet;
 
 #define PK_LETS_EMPTY (PKLets){.e = NULL, .count = 0, .capacity = 0}
@@ -870,10 +871,10 @@ PKAtom *pk_atom_array_reduce(Pocket lisp, PKAtomArray *array, PKAtom *function, 
 PKAtom *pk_atom_array_to_list(Pocket lisp, PKAtomArray *array);
 
 PKAtom *pk_env_set(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value);
-PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value);
 PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *or);
 PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
+PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value, PKAtomObject *object);
 void pk_env_let_unwind(Pocket lisp, pk_u32 n);
 PKAtom *pk_env_alist(Pocket lisp, PK_ENV env);
 PKAtom *pk_atom_list_types(Pocket lisp);
