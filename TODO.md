@@ -2,14 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] floats IEEE754
-  - printing
-  - parsing
-  
-- [ ] number parsing review
-  
-- [ ] remove printf
-
 - [ ] Pretty Printing
 
 - [ ] User Review of Macro
@@ -51,6 +43,14 @@ The todo list for POCKET LISP
 - [ ] Full Code Review
   - Fug Bixes
   
+- [ ] floats IEEE754
+  - printing
+  - parsing
+  
+- [ ] number parsing review
+  
+- [ ] remove printf
+
 - [ ] Rust Build
    - review `mlua` rust package
    
