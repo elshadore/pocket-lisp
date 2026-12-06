@@ -506,7 +506,7 @@ void pk_compile_jmp_rec(Pocket lisp, PKCompiler *c, PKAtom *args, pk_u8 op) {
     pk_cmp_push_byte(lisp, c, jop);
     pk_u32 patch = c->bc.count;
     pk_cmp_push_u16(lisp, c, 0);
-    pk_writer_u32(lisp, (pk_u32)patch);
+    pk_writer_raw_u32(lisp, patch);
     pk_cmp_push_byte(lisp, c, PK_OP_POP);
 
     pk_compile_jmp_rec(lisp, c, args->cons.cdr, op);
