@@ -140,7 +140,6 @@ typedef struct PKVM_ {
     PKAtom *lfun;
     pk_u32 curr;
     pk_u8 op;
-    pk_u8 opcode;
     bool finished;
 } PKVM;
 

@@ -7,7 +7,6 @@ PKVM pk_vm_init(PKAtom *lfun) {
         .lfun = lfun,
         .curr = 0,
         .op = lfun->lfun.bc.e[0],
-        .opcode = PK_OP_ILLEGAL,
         .finished = false,
     };
 }
@@ -132,7 +131,6 @@ void pk_vm_op_let_environment(Pocket lisp, PKVM *vm) {
 }
 
 void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
-    vm->opcode = vm->op;
     switch (vm->op) {
         case PK_OP_ILLEGAL: {
             pk_errors(lisp, pk_str("illegal op: 0"));
