@@ -2,15 +2,24 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] `unwind-protect`
- - `(unwind-protect (error "foo")
-        (print "hello")
-        (print "world"))`
-
 - [ ] keyword arguments
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`
 
+- [ ] lambda properties
+  - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`
+  
+- [ ] error update
+  - remove `setjmp` and move to value `PK_RES` based errors / throwing
+  - symbol / environment based
+    - `*error-trace*`
+    - `throw-type`
+    - `throw-value`
+
+- [ ] `unwind-protect`
+ - `(unwind-protect (error "foo")
+        (print "hello")
+        (print "world"))`
 - [ ] Pretty Printing
 
 - [ ] User Review of Macro
@@ -62,9 +71,6 @@ The todo list for POCKET LISP
 # V1 Minor
 - [ ] el-or
   - `(el-or '(1 2 3) 10) -> nil`
-  
-- [ ] lambda properties
-  - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`
   
 - [ ] function cloning
 
