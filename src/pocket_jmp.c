@@ -32,7 +32,7 @@ void pk_jmp_trigger(Pocket lisp, PKAtom *type, PKAtom *value) {
             // TODO: this can potentially cause a crash.
             // We need to make sure we have space on the stack (+1)
             // Before funcalling
-            pk_stack_push(lisp, pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_type));
+            pk_stack_push(lisp, pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_value));
             // pk_stack_head_set_unchecked(lisp, lisp->throw_value);
             
             longjmp(jmp->buf, 1);
