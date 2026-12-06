@@ -108,7 +108,11 @@ void pk_error_oom(Pocket lisp) {
 }
 
 void pk_throw(Pocket lisp, int symbol, int value) {
-    PKAtomSymbol *a = pk_atom_assert_symbol(lisp, pk_stack_get(lisp, symbol));
-    PKAtom *b = pk_stack_get(lisp, value);
-    pk_jmp_trigger(lisp, a, b);
+    PKAtom *a = pk_stack_get(lisp, symbol);
+    if (pk_atom_is_nil(a)) {
+        return;
+    }
+    PKAtomSymbol *b = pk_atom_assert_symbol(lisp, a);
+    PKAtom *c = pk_stack_get(lisp, value);
+    pk_jmp_trigger(lisp, b, c);
 }
