@@ -1,25 +1,27 @@
 #include "pocket_internals.h"
 
 void pk_propagate(Pocket lisp) {
-    if (lisp->throw_symbol == &PK_ATOM_NIL) {
+    PKAtom *throw_type = pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_type);
+    if (pk_atom_is_nil(throw_type)) {
         pk_errors(lisp, pk_str("not in a propagate context"));
     } else {
-        pk_jmp_trigger(lisp, (PKAtomSymbol *)lisp->throw_symbol, lisp->throw_value);
+        PKAtom *throw_value = pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_value);
+        pk_jmp_trigger(lisp, throw_type, throw_value);
     }
 }
 
 void pk_throw_clear(Pocket lisp) {
-    lisp->throw_symbol = &PK_ATOM_NIL;
-    lisp->throw_value = &PK_ATOM_NIL;
+    pk_env_set(lisp, PK_ENV_VAR, lisp->cache.throw_type, &PK_ATOM_NIL);
+    pk_env_set(lisp, PK_ENV_VAR, lisp->cache.throw_value, &PK_ATOM_NIL);
 }
 
 void pk_error_atom(Pocket lisp, PKAtom *message) {
-    pk_jmp_trigger(lisp, lisp->cache.error, message);
+    pk_jmp_trigger(lisp, (PKAtom *)lisp->cache.error, message);
 }
 
 void pk_errors(Pocket lisp, PKStr message) {
     PKAtomString *string = pk_atom_string(lisp, message);
-    pk_jmp_trigger(lisp, lisp->cache.error, (PKAtom *)string);
+    pk_jmp_trigger(lisp, (PKAtom *)lisp->cache.error, (PKAtom *)string);
 }
 
 void pk_error_writer(Pocket lisp) {
@@ -112,7 +114,6 @@ void pk_throw(Pocket lisp, int symbol, int value) {
     if (pk_atom_is_nil(a)) {
         return;
     }
-    PKAtomSymbol *b = pk_atom_assert_symbol(lisp, a);
-    PKAtom *c = pk_stack_get(lisp, value);
-    pk_jmp_trigger(lisp, b, c);
+    PKAtom *b = pk_stack_get(lisp, value);
+    pk_jmp_trigger(lisp, a, b);
 }

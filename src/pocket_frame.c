@@ -30,7 +30,7 @@ void pk_frame_mode_set_protect(Pocket lisp) {
 
 void pk_frame_mode_set_catch(Pocket lisp, PKAtomSymbol *symbol) {
     lisp->current_frame.mode = PK_FRAME_MODE_CATCH;
-    lisp->current_frame.catch = symbol;
+    lisp->current_frame.catch = (PKAtom *)symbol;
 }
 
 void pk_frame_unwind(Pocket lisp) {

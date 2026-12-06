@@ -429,19 +429,11 @@ void pk_error(Pocket lisp, int message) {
 }
 
 void pk_push_throw_type(Pocket lisp) {
-    if (lisp->throw_symbol == NULL) {
-        pk_stack_push(lisp, &PK_ATOM_NIL);
-    } else {
-        pk_stack_push(lisp, lisp->throw_symbol);
-    }
+    pk_stack_push(lisp, pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_type));
 }
 
 void pk_push_throw_value(Pocket lisp) {
-    if (lisp->throw_value == NULL) {
-        pk_stack_push(lisp, &PK_ATOM_NIL);
-    } else {
-        pk_stack_push(lisp, lisp->throw_value);
-    }
+    pk_stack_push(lisp, pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_value));
 }
 
 void pk_assoc(Pocket lisp, int alist, int key) {

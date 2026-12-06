@@ -414,7 +414,7 @@ typedef struct PKFrame_ {
     pk_u32 stack_offset;
     pk_u32 stack_length;
     pk_u32 let_offset;
-    PKAtomSymbol *catch;
+    PKAtom *catch;
     PKJmp *jmp;
     pk_u8 mode;
     PKAtom *function;
@@ -554,8 +554,6 @@ typedef struct PKGarbageCollect_ {
     .gensym_counter = 0, \
     .gc = PK_GARBAGE_COLLECT_EMPTY, \
     .current_frame = PK_FRAME_EMPTY, \
-    .throw_symbol = &PK_ATOM_NIL, \
-    .throw_value = &PK_ATOM_NIL, \
     .pool = NULL, \
     .free = NULL, \
     .cache = PK_CACHE_EMPTY, \
@@ -567,8 +565,6 @@ typedef struct PocketLispMachine_ {
     PKLets lets;
     PKFrames frames;
     PKFrame current_frame;
-    PKAtom *throw_symbol;
-    PKAtom *throw_value;
     PKHashmap symbolizer;
     PKHashmap keywordizer;
     PKHashmap cloner;
@@ -878,6 +874,7 @@ PKAtom *pk_atom_array_to_list(Pocket lisp, PKAtomArray *array);
 PKAtom *pk_env_set(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value);
 PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *or);
+PKAtom *pk_env_fetch_or_nil(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value, PKAtomObject *object);
 void pk_env_let_object(Pocket lisp, PK_ENV env, PKAtom *object);
@@ -988,7 +985,7 @@ PKAtom *pk_doc_get(Pocket lisp, PKAtom *object);
 PKAtom *pk_doc_env_put(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *doc);
 PKAtom *pk_doc_env_get(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 
-void pk_jmp_trigger(Pocket lisp, PKAtomSymbol *symbol, PKAtom *value);
+void pk_jmp_trigger(Pocket lisp, PKAtom *type, PKAtom *value);
 void pk_jmp_leave(Pocket lisp);
 void pk_jmp_enter(Pocket lisp, PKJmp *jmp);
 

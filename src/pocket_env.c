@@ -18,6 +18,10 @@ PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *o
     }
 }
 
+PKAtom *pk_env_fetch_or_nil(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
+    return pk_env_fetch_or(lisp, env, symbol, &PK_ATOM_NIL);
+}
+
 PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
     // NOTE: please don't ask.
     return pk_env_fetch_raw(lisp, env, symbol);

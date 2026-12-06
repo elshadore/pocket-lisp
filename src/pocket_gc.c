@@ -144,9 +144,6 @@ void pk_gc_collect_internal(Pocket lisp, PK_GC mode) {
     }
     
     // Mark
-    pk_gc_mark(lisp, lisp->throw_symbol);
-    pk_gc_mark(lisp, lisp->throw_value);
-    
     for (pk_u32 i = 0; i < lisp->stack.count; ++i) {
         pk_gc_mark(lisp, (PKAtom *)lisp->stack.e[i]);
     }
