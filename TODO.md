@@ -2,23 +2,28 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] Environment Letting (with Objects)
-  - `(let-environment (var-object fun-object) ...)`
-  
 - [ ] `unwind-protect`
+ - `(unwind-protect (error "foo")
+        (print "hello")
+        (print "world"))`
+
+- [ ] keyword arguments
+  `(def foo (a b :key c d e)
+      (print $"{a}, {b}, {c}, {d}, {e}"))`
 
 - [ ] Pretty Printing
 
 - [ ] User Review of Macro
 
+- [ ] move gc mode control into the environment
+  - `(defvar *gc-mode* 'auto)`
+  - `(defvar *gc-mode* 'manual)`
+  - `(defvar *gc-mode* nil)` off
+  
 - [ ] stacktrace reason
   
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter
-
-- [ ] keyword arguments
-  `(def foo (a b :key c d e)
-      (print $"{a}, {b}, {c}, {d}, {e}"))`
 
 - [ ] Small, Big, Symbol, Pools
   
