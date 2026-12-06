@@ -139,7 +139,6 @@ typedef struct PKLambdaArgs_ {
 typedef struct PKVM_ {
     PKAtom *lfun;
     pk_u32 curr;
-    pk_u32 save;
     pk_u8 op;
     pk_u8 opcode;
     bool finished;
@@ -1217,7 +1216,7 @@ void pk_std_load(Pocket lisp);
 void pk_atom_deinit(Pocket lisp, PKAtom *atom);
 PKAtom *pk_atom_destroy(Pocket lisp, PKAtom *atom);
 
-PKVM pk_vm_init(PKAtom *lfun, pk_u32 save);
+PKVM pk_vm_init(PKAtom *lfun);
 void pk_vm_exec(Pocket lisp, PKVM *vm);
 
 void pk_fs_file_write(Pocket lisp, PKAtomString *file_path, PKAtom *input);

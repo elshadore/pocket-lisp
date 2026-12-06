@@ -2,10 +2,9 @@
 
 #define pk_vat(vm_) ((vm_)->op)
 
-PKVM pk_vm_init(PKAtom *lfun, pk_u32 save) {
+PKVM pk_vm_init(PKAtom *lfun) {
     return (PKVM) {
         .lfun = lfun,
-        .save = save,
         .curr = 0,
         .op = lfun->lfun.bc.e[0],
         .opcode = PK_OP_ILLEGAL,
