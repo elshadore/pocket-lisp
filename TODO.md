@@ -10,7 +10,6 @@ The todo list for POCKET LISP
   - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`
   
 - [ ] error update
-  - remove `setjmp` and move to value `PK_RES` based errors / throwing
   - symbol / environment based
     - `*error-trace*`
     - `throw-type`
@@ -21,6 +20,11 @@ The todo list for POCKET LISP
         (print "hello")
         (print "world"))`
 - [ ] Pretty Printing
+
+- [ ] implement `pk_set_props` pocket.h
+
+- [ ] make sure we are when calling a function keeping the stack capacity +1 for the return value
+  - initialize capacities for frames, and stack in init
 
 - [ ] User Review of Macro
 
