@@ -664,6 +664,21 @@ void pk_compile_special_string_substitute(Pocket lisp, PKCompiler *c, PKAtom *ar
     pk_compile_strsub(lisp, c, string->str);
 }
 
+void pk_compile_special_let_environment(Pocket lisp, PKCompiler *c, PKAtom *args) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+    PKAtomCons *b = pk_atom_assert_cons(lisp, a->car);
+    PKAtomCons *d = pk_atom_assert_cons(lisp, b->cdr);
+    (void)pk_atom_assert_nil(lisp, d->cdr);
+
+    pk_compile_value(lisp, c, b->car);
+    pk_compile_value(lisp, c, d->car);
+    pk_cmp_push_byte(lisp, c, PK_OP_LET_ENVIRONMENT);
+
+    pk_compile_evlist(lisp, c, a->cdr);
+
+    pk_cmp_push_byte(lisp, c, PK_OP_BLOCK_END);
+}
+
 bool pk_compile_special(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PKAtom *args) {
     if (symbol == lisp->cache.lambda) {
         pk_compile_special_lambda(lisp, c, args, PK_CALL_FUN);
@@ -693,6 +708,8 @@ bool pk_compile_special(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PKAtom
         pk_compile_let_star(lisp, c, args, PK_ENV_VAR);
     } else if (symbol == lisp->cache.flet_star) {
         pk_compile_let_star(lisp, c, args, PK_ENV_FUN);
+    } else if (symbol == lisp->cache.let_environment) {
+        pk_compile_special_let_environment(lisp, c, args);
     } else if (symbol == lisp->cache.progn) {
         pk_compile_progn(lisp, c, args);
     } else if (symbol == lisp->cache.string_substitute) {

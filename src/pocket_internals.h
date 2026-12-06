@@ -327,6 +327,7 @@ typedef struct PKAtomCFun_ {
 #define PK_OP_LIST_POP_OPTIONAL (60)
 #define PK_OP_LIST_POP_REST (61)
 #define PK_OP_LOAD_NUMBER_U8 (62)
+#define PK_OP_LET_ENVIRONMENT (63)
 
 typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_NORMAL = 0,
@@ -875,6 +876,7 @@ PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *or);
 PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value, PKAtomObject *object);
+void pk_env_let_object(Pocket lisp, PK_ENV env, PKAtom *object);
 void pk_env_let_unwind(Pocket lisp, pk_u32 n);
 PKAtom *pk_env_alist(Pocket lisp, PK_ENV env);
 PKAtom *pk_atom_list_types(Pocket lisp);

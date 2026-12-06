@@ -162,6 +162,9 @@ void pk_gc_collect_internal(Pocket lisp, PK_GC mode) {
         PKLet let = lisp->lets.e[i];
         pk_gc_mark(lisp, (PKAtom *)let.symbol);
         pk_gc_mark(lisp, (PKAtom *)let.restore);
+        if (let.object != NULL) {
+            pk_gc_mark(lisp, (PKAtom *)let.object);
+        }
     }
 
     pk_gc_mark_hashmap(lisp, &lisp->symbolizer);

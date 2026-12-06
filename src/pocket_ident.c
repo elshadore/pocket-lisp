@@ -64,6 +64,7 @@ PKStr pk_ident_opcode(pk_u8 op) {
         case PK_OP_LIST_POP: return pk_str("LIST_POP");
         case PK_OP_LIST_POP_OPTIONAL: return pk_str("LIST_POP_OPTIONAL");
         case PK_OP_LIST_POP_REST: return pk_str("LIST_POP_REST");
+        case PK_OP_LET_ENVIRONMENT: return pk_str("LET_ENVIRONMENT");
         case PK_OP_JMP_UNLESS: return pk_str("JMP_UNLESS");
         case PK_OP_JMP: return pk_str("JMP");
         case PK_OP_JMP_BACK: return pk_str("JMP_BACK");

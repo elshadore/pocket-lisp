@@ -77,6 +77,24 @@ PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value,
     return restore;
 }
 
+void pk_env_let_object(Pocket lisp, PK_ENV env, PKAtom *object) {
+    if (pk_atom_is_nil(object)) {
+        return;
+    }
+
+    PKAtomObject *aobj = pk_atom_assert_object(lisp, object);
+
+    for (pk_u32 i = 0; i < aobj->props.capacity; ++i) {
+        PKHashmapSlot *slot = &aobj->props.e[i];
+        if (slot->state != PK_HASHMAP_SLOT_OCCUPIED) {
+            continue;
+        }
+        if (pk_atom_is_symbol(slot->key)) {
+            (void)pk_env_let(lisp, env, (PKAtomSymbol *)slot->key, slot->value, aobj);
+        }
+    }
+}
+
 void pk_env_let_unwind(Pocket lisp, pk_u32 n) {
     for (pk_u32 i = 0; i < n; ++i) {
         pk_u32 index = lisp->lets.count - i - 1;
