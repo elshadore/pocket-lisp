@@ -2,6 +2,11 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] Environment Letting (with Objects)
+  - `(let-environment (var-object fun-object) ...)`
+  
+- [ ] `unwind-protect`
+
 - [ ] Pretty Printing
 
 - [ ] User Review of Macro
@@ -11,15 +16,10 @@ The todo list for POCKET LISP
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter
 
-- [ ] `unwind-protect`
-
 - [ ] keyword arguments
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`
 
-- [ ] Environment Letting (with Objects)
-  - `(let-environment (var-object fun-object) ...)`
-  
 - [ ] Small, Big, Symbol, Pools
   
 - [ ] Memory Used

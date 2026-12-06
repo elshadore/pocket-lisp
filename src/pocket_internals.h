@@ -470,6 +470,8 @@ struct PKPool_ {
     .fsetq = NULL, \
     .let = NULL, \
     .let_star = NULL, \
+    .let_environment = NULL, \
+    .unwind_protect = NULL, \
     .flet = NULL, \
     .flet_star = NULL, \
     .block = NULL, \
@@ -503,7 +505,9 @@ typedef struct PKCache_ {
     PKAtomSymbol *fsetq;
     PKAtomSymbol *let;
     PKAtomSymbol *let_star;
+    PKAtomSymbol *let_environment;
     PKAtomSymbol *protect;
+    PKAtomSymbol *unwind_protect;
     PKAtomSymbol *flet;
     PKAtomSymbol *flet_star;
     PKAtomSymbol *block;
