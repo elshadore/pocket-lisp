@@ -980,6 +980,7 @@ bool pk_generic_property_is_property(Pocket lisp, PKAtom *pobj, PKAtom *key);
 PKAtom *pk_generic_properties(Pocket lisp, PKAtom *pobj);
 PKAtom *pk_generic_property_put_plist(Pocket lisp, PKAtom *pobj, PKAtom *plist);
 PKAtom *pk_generic_property_put_alist(Pocket lisp, PKAtom *pobj, PKAtom *alist);
+PKAtom *pk_generic_property_set_all(Pocket lisp, PKAtom *pobj, PKAtom *plist);
 PKAtom *pk_generic_properties_to_alist(Pocket lisp, PKAtom *pobj);
 PKAtom *pk_generic_property_clear(Pocket lisp, PKAtom *pobj);
 
@@ -1137,6 +1138,7 @@ PKAtom *pk_atom_property_put_plist(Pocket lisp, PKAtom *object, PKHashmap *props
 PKAtom *pk_atom_property_put_alist(Pocket lisp, PKAtom *object, PKHashmap *props, PKAtom *alist);
 PKAtom *pk_atom_properties_to_alist(Pocket lisp, PKHashmap *props);
 PKAtom *pk_atom_properties_clear(Pocket lisp, PKAtom *object, PKHashmap *props);
+PKAtom *pk_atom_property_set_all(Pocket lisp, PKAtom *object, PKHashmap *props, PKAtom *plist);
 
 pk_u32 pk_hash_djb2(PKStr string);
 pk_u32 pk_hash_pointer(void *ptr);

@@ -471,6 +471,33 @@ PKAtom *pk_generic_property_put_alist(Pocket lisp, PKAtom *pobj, PKAtom *alist) 
     }
 }
 
+PKAtom *pk_generic_property_set_all(Pocket lisp, PKAtom *pobj, PKAtom *plist) {
+    switch (pobj->header.type) {
+        case PK_ATOMTY_SYMBOL: {
+            return pk_atom_property_set_all(lisp, pobj, &pobj->symbol.props, plist);
+        }
+        case PK_ATOMTY_CFUN: {
+            return pk_atom_property_set_all(lisp, pobj, &pobj->cfun.props, plist);
+        }
+        case PK_ATOMTY_CMACRO: {
+            return pk_atom_property_set_all(lisp, pobj, &pobj->cmacro.props, plist);
+        }
+        case PK_ATOMTY_LFUN: {
+            return pk_atom_property_set_all(lisp, pobj, &pobj->lfun.props, plist);
+        }
+        case PK_ATOMTY_LMACRO: {
+            return pk_atom_property_set_all(lisp, pobj, &pobj->lmacro.props, plist);
+        }
+        case PK_ATOMTY_OBJECT: {
+            return pk_atom_property_set_all(lisp, pobj, &pobj->object.props, plist);
+        }
+        default: {
+            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
 PKAtom *pk_generic_properties_to_alist(Pocket lisp, PKAtom *pobj) {
     switch (pobj->header.type) {
         case PK_ATOMTY_SYMBOL: {

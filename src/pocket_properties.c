@@ -91,3 +91,8 @@ PKAtom *pk_atom_properties_clear(Pocket lisp, PKAtom *object, PKHashmap *props) 
     pk_hashmap_deinit(lisp, props);
     return object;
 }
+
+PKAtom *pk_atom_property_set_all(Pocket lisp, PKAtom *object, PKHashmap *props, PKAtom *plist) {
+    pk_atom_properties_clear(lisp, object, props);
+    return pk_atom_property_put_plist(lisp, object, props, plist);
+}

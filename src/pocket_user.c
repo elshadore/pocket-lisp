@@ -557,6 +557,12 @@ void pk_properties(Pocket lisp, int stack_pointer) {
     pk_stack_push(lisp, pk_generic_properties(lisp, aobject));
 }
 
+void pk_set_props(Pocket lisp, int stack_pointer, int props) {
+    PKAtom *aobject = pk_stack_get(lisp, stack_pointer);
+    PKAtom *aprops = pk_stack_get(lisp, props);
+    pk_stack_push(lisp, pk_generic_property_set_all(lisp, aobject, aprops));
+}
+
 PK_TYPE pk_typeof(Pocket lisp, int stack_pointer) {
     return pk_atom_typeof(pk_stack_get(lisp, stack_pointer));
 }
