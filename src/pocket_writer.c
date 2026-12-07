@@ -617,13 +617,33 @@ void pk_writer_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags) {
 }
 
 void pk_writer_atom_with_user_rules(Pocket lisp, PKAtom *atom) {
-    pk_writer_atom(lisp, atom, PK_WRITER_FLAGS_NONE);
+    pk_writer_atom(lisp, atom, pk_writer_environment_rules(lisp));
 }
 
 void pk_writer_atom_with_pretty_rules(Pocket lisp, PKAtom *atom) {
-    pk_writer_atom(lisp, atom, PK_WRITER_FLAGS_PRETTY);
+    pk_writer_atom(lisp, atom, pk_writer_environment_rules(lisp) | PK_WRITER_FLAGS_PRETTY);
 }
 
 void pk_writer_atom_with_error_rules(Pocket lisp, PKAtom *atom) {
-    pk_writer_atom(lisp, atom, PK_WRITER_FLAGS_NONE);
+    pk_writer_atom(lisp, atom, (pk_writer_environment_rules(lisp) & ~PK_WRITER_FLAGS_PRETTY));
+}
+
+PK_WRITER_FLAGS pk_writer_environment_rules(Pocket lisp) {
+    PK_WRITER_FLAGS flags = PK_WRITER_FLAGS_NONE;
+    if (pk_env_fetch_or_is_true(lisp, PK_ENV_VAR, lisp->cache.pretty_printing)) {
+        flags |= PK_WRITER_FLAGS_PRETTY;
+    }
+    {
+        PKAtom *number = pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.number_print_style);
+        if (number == (PKAtom *)lisp->cache.decimal) {
+            //
+        } else if (number == (PKAtom *)lisp->cache.hexadecimal) {
+            flags |= PK_WRITER_FLAGS_HEX;
+        } else if (number == (PKAtom *)lisp->cache.octal) {
+            flags |= PK_WRITER_FLAGS_OCT;
+        } else if (number == (PKAtom *)lisp->cache.binary) {
+            flags |= PK_WRITER_FLAGS_BINARY;
+        }
+    }
+    return flags;
 }

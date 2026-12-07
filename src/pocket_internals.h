@@ -1096,6 +1096,7 @@ PKBlob pk_writer_slice_from(Pocket lisp, pk_u32 save);
 PKStr pk_writer_str(Pocket lisp);
 void pk_writer_symbol(Pocket lisp, PKStr ident);
 
+PK_WRITER_FLAGS pk_writer_environment_rules(Pocket lisp);
 void pk_writer_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags);
 void pk_writer_atom_with_user_rules(Pocket lisp, PKAtom *atom);
 void pk_writer_atom_with_pretty_rules(Pocket lisp, PKAtom *atom);

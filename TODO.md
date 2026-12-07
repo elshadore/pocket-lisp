@@ -16,14 +16,18 @@ The todo list for POCKET LISP
         (print "hello")
         (print "world"))`
         
-- [ ] move gc mode control into the environment
-  - `(defvar *gc-mode* 'auto)`
-  - `(defvar *gc-mode* 'manual)`
-  - `(defvar *gc-mode* nil)` off
-  
 - [ ] make sure we are when calling a function keeping the stack capacity +1 for the return value
   - initialize capacities for frames, and stack in init
 
+- [ ] Variables
+  - number printing style
+    - decimal
+    - octal
+    - hexadecimal
+    - binary
+  - gc enabled
+  - pretty printing
+  
 - [ ] User Review of Macro
 
 - [ ] Emacs Mode Syntax Highlighting
@@ -63,15 +67,14 @@ The todo list for POCKET LISP
 - [ ] Rust Build
    - review `mlua` rust package
    
-# V1 Minor
+- [ ] function cloning
+
+- [ ] keyword cache
+
 - [ ] stacktrace reason
   
 - [ ] allocator object instead of malloc
 - [ ] stream for printing
-
-- [ ] function cloning
-
-- [ ] keyword cache
 
 - [ ] remove macro types and instead have a macro property
 
@@ -85,19 +88,12 @@ The todo list for POCKET LISP
     - generate lambda lists for c functions
     - lambda list property? (for customization)
     
+- [ ] Stream Objects
+
 - [ ] function printing
   - `&<Function::0:OPTIONAL::(:doc "hello")>`
   
 - [ ] Object on Function &<Object:Special-Form-Marker::(:doc "This is quote o algo.")>
-  
-- [ ] Variables
-  - number printing style
-    - decimal
-    - octal
-    - hexadecimal
-    - binary
-  - gc enabled
-  - pretty printing
   
 ## V2
 - [ ] `let-if` `let-when`
@@ -110,9 +106,9 @@ The todo list for POCKET LISP
   
 - [ ] Immutable Vector Update
   - Move from cons cells to immutable vectors.
+  
 - [ ] Interpretter Objects
 
-- [ ] Stream Objects
 - [ ] STD Filesystem API
   - Files
     - read / write
@@ -130,36 +126,34 @@ The todo list for POCKET LISP
   - math
   
 - [ ] Big Numbers
-- [ ] Full Float Parsing and Printing
-  - [ ] Parsing
-  - [ ] Printing
-- [ ] Vectors, Matrices, and Quaternions
   
 - [ ] Namespaces / Modules / Packages
 - [ ] Self-like Object System
 
 - [ ] Read Common Lisp Standard
 - [ ] `ecase`
-- [ ] Error Stack Trace
- - debug-trace variable
+
 - [ ] Emacs Mode
   - [ ] Syntax Highlighting
   - [ ] Identation
     - `(declare (indent 1))`
   - Connect to Lisp Server
+  
 - [ ] STD TCP/UDP
 - [ ] STD JSON
 - [ ] STD HTTP
 - [ ] STD HTML
 - [ ] STD ncurses
+
 - [ ] If we call a Lisp function from withing the VM we should not use the C stack to create a new VM, but reuse the old one.
+
 - [ ] Remove Libc
+
 - [ ] Lexical Capture
   - [ ] Upvalues
   - [ ] Compiling Non Special Variables as Stack Variables
   - [ ] Need Eval to Work
+  
 - [ ] Async
   - [ ] Green Threads
   - [ ] Async Dynamic Scope
-- [ ] dragon game
-  an example videogame
