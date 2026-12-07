@@ -9,32 +9,31 @@ The todo list for POCKET LISP
 - [ ] lambda properties
   - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`
   
+- [ ] `unwind-protect`
+ - `(unwind-protect (error "foo")
+        (print "hello")
+        (print "world"))`
+        
 - [ ] error update
   - symbol / environment based
     - `*error-trace*`
     - `throw-type`
     - `throw-value`
 
-- [ ] `unwind-protect`
- - `(unwind-protect (error "foo")
-        (print "hello")
-        (print "world"))`
+- [ ] stacktrace reason
+  
+- [ ] move gc mode control into the environment
+  - `(defvar *gc-mode* 'auto)`
+  - `(defvar *gc-mode* 'manual)`
+  - `(defvar *gc-mode* nil)` off
+  
 - [ ] Pretty Printing
-
-- [ ] implement `pk_set_props` pocket.h
 
 - [ ] make sure we are when calling a function keeping the stack capacity +1 for the return value
   - initialize capacities for frames, and stack in init
 
 - [ ] User Review of Macro
 
-- [ ] move gc mode control into the environment
-  - `(defvar *gc-mode* 'auto)`
-  - `(defvar *gc-mode* 'manual)`
-  - `(defvar *gc-mode* nil)` off
-  
-- [ ] stacktrace reason
-  
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter
 
@@ -73,6 +72,11 @@ The todo list for POCKET LISP
    - review `mlua` rust package
    
 # V1 Minor
+- [ ] allocator object instead of malloc
+- [ ] stream for printing
+
+- [ ] implement `pk_set_props` pocket.h
+
 - [ ] el-or
   - `(el-or '(1 2 3) 10) -> nil`
   

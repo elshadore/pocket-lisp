@@ -876,6 +876,7 @@ PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_fetch_or(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *or);
 PKAtom *pk_env_fetch_or_nil(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
+bool pk_env_fetch_or_is_true(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value, PKAtomObject *object);
 void pk_env_let_object(Pocket lisp, PK_ENV env, PKAtom *object);
 void pk_env_let_unwind(Pocket lisp, pk_u32 n);

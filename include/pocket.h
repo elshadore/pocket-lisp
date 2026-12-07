@@ -55,20 +55,6 @@ typedef struct PKBlob_ {
     pk_u32 length;
 } PKBlob;
 
-#define pk_try(body_) do { \
-    if ((body_) == PK_YIELDED) { \
-        return PK_YIELDED; \
-    } \
-} while (0)
-
-#define pk_deferc(body_, goto_) do { \
-    if ((body_) == PK_YIELDED) { \
-        goto goto_; \
-    } \
-} while (0)
-
-#define pk_defer(body_) pk_deferc(body_, DEFER)
-
 typedef enum PK_RES_ {
     PK_YIELDED = 0,
     PK_OK = 1,

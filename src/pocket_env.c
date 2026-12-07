@@ -27,6 +27,15 @@ PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol)
     return pk_env_fetch_raw(lisp, env, symbol);
 }
 
+bool pk_env_fetch_or_is_true(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
+    PKAtom *result = pk_env_fetch_raw(lisp, env, symbol);
+    switch (result->header.type) {
+        case PK_ATOMTY_UNDEFINED: return false;
+        case PK_ATOMTY_NIL: return false;
+        default: return true;
+    }
+}
+
 PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
     PKAtom *result = pk_env_fetch_or_undefined(lisp, env, symbol);
     if (pk_atom_is_undefined(result)) {

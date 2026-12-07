@@ -1,9 +1,11 @@
 #include "pocket_internals.h"
 
 PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) {
-    PKStr fname = pk_str("c");
+    PKStr fname = PK_STR_EMPTY;
     if (type == PK_FUNTY_LISP) {
         fname = pk_str("lisp");
+    } else {
+        fname = pk_str("c");
     }
     switch (arity.type) {
         case PK_INT_ARITY_NORMAL: {
@@ -212,13 +214,19 @@ void pk_funcall_(Pocket lisp, PK_CALL call, pk_u32 args) {
     pk_gc_collect_internal(lisp, PK_GC_AUTO);
 }
 
+void pk_error_stacktrace(Pocket lisp) {
+    if (pk_env_fetch_or_is_true(lisp, PK_ENV_VAR, lisp->cache.error_trace)) {
+        pk_stacktrace_internal(lisp, pk_str("ERROR"));
+    }
+}
+
 PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, pk_u32 args) {
     PKJmp jmp;
     pk_jmp_enter(lisp, &jmp);
     
     if (setjmp(jmp.buf) != 0) {
         pk_gc_collect_internal(lisp, PK_GC_AUTO);
-        pk_stacktrace_internal(lisp, pk_str("ERROR"));
+        pk_error_stacktrace(lisp);
         return PK_YIELDED;
     }
     
@@ -244,7 +252,7 @@ PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args, 
 
     if (setjmp(jmp.buf) != 0) {
         pk_gc_collect_internal(lisp, PK_GC_AUTO);
-        pk_stacktrace_internal(lisp, pk_str("ERROR"));
+        pk_error_stacktrace(lisp);
         return PK_YIELDED;
     }
 

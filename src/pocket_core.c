@@ -38,6 +38,8 @@ void pk_init_cache(Pocket lisp) {
     c->unquote = pk_atom_symbol(lisp, pk_str("unquote"));
     c->unquote_splice = pk_atom_symbol(lisp, pk_str("unquote-splice"));
     c->string_substitute = pk_atom_symbol(lisp, pk_str("string-substitute"));
+
+    pk_env_set(lisp, PK_ENV_VAR, lisp->cache.error_trace, &PK_ATOM_TRUE);
 }
 
 Pocket pk_init(void *user_env) {
