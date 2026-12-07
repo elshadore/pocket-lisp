@@ -29,6 +29,7 @@
 #include "../src/pocket_object.c"
 #include "../src/pocket_parser.c"
 #include "../src/pocket_print.c"
+#include "../src/pocket_pretty.c"
 #include "../src/pocket_properties.c"
 #include "../src/pocket_stack.c"
 #include "../src/pocket_std.c"

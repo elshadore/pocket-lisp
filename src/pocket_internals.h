@@ -75,6 +75,7 @@ typedef struct PKSliceOrient_ {
 } PKSliceOrient;
 
 #define PK_WRITER_EMPTY (PKWriter) {.e = NULL, .count = 0, .capacity = 0}
+#define PK_PRETTY_WIDTH 80
 
 typedef struct PKWriter_ {
     pk_u8 *e;
@@ -944,6 +945,8 @@ void pk_atom_princ(Pocket lisp, PKAtom *atom);
 void pk_atom_puts(Pocket lisp, PKAtom *atom);
 void pk_atom_puts_many(Pocket lisp, PKAtoms atoms);
 PKAtomString *pk_atom_format(Pocket lisp, PKAtom *atom);
+void pk_atom_pp(Pocket lisp, PKAtom *atom);
+PKAtomString *pk_atom_pp_string(Pocket lisp, PKAtom *atom);
 
 void pk_frame_push(Pocket lisp, PKAtom *function, pk_u32 arity);
 void pk_frame_mode_set_protect(Pocket lisp);
@@ -1069,6 +1072,10 @@ PKBlob pk_writer_slice_from(Pocket lisp, pk_u32 save);
 PKStr pk_writer_str(Pocket lisp);
 void pk_writer_symbol(Pocket lisp, PKStr ident);
 void pk_writer_atom(Pocket lisp, PKAtom *atom);
+void pk_writer_write_atom(Pocket lisp, PKAtom *atom);
+void pk_writer_atom_object_recursive(Pocket lisp, PKAtomObject *object);
+void pk_writer_simple_object(Pocket lisp, void *obj, PKStr name);
+void pk_pretty_atom(Pocket lisp, PKAtom *atom, pk_u32 width);
     
 PKStr pk_str_alloc(Pocket lisp, pk_u32 length);
 PKStr pk_str_dupe(Pocket lisp, PKStr input);

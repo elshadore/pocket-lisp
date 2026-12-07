@@ -287,3 +287,8 @@
          (var doc (function-documentation symbol))
          (cons symbol doc))))
 
+(defun prettify-file (file)
+    (pp-str (parse-exprlist (file-read-string file))))
+
+(defun prettify-file-save (file :opt save-file)
+    (file-write (or save-file file) (prettify-file file)))
