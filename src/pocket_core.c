@@ -38,8 +38,16 @@ void pk_init_cache(Pocket lisp) {
     c->unquote = pk_atom_symbol(lisp, pk_str("unquote"));
     c->unquote_splice = pk_atom_symbol(lisp, pk_str("unquote-splice"));
     c->string_substitute = pk_atom_symbol(lisp, pk_str("string-substitute"));
+    c->decimal = pk_atom_symbol(lisp, pk_str("decimal"));
+    c->octal = pk_atom_symbol(lisp, pk_str("octal"));
+    c->hexadecimal = pk_atom_symbol(lisp, pk_str("hexadecimal"));
+    c->binary = pk_atom_symbol(lisp, pk_str("binary"));
+    c->number_print_style = pk_atom_symbol(lisp, pk_str("*number-print-style*"));
+    c->pretty_printing = pk_atom_symbol(lisp, pk_str("*pretty-printing*"));
 
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.error_trace, &PK_ATOM_TRUE);
+    pk_env_set(lisp, PK_ENV_VAR, lisp->cache.pretty_printing, &PK_ATOM_TRUE);
+    pk_env_set(lisp, PK_ENV_VAR, lisp->cache.number_print_style, (PKAtom *)c->decimal);
 }
 
 Pocket pk_init(void *user_env) {

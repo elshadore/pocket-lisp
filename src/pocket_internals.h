@@ -494,6 +494,12 @@ struct PKPool_ {
     .unquote = NULL, \
     .unquote_splice = NULL, \
     .string_substitute = NULL, \
+    .decimal = NULL, \
+    .octal = NULL, \
+    .hexadecimal = NULL, \
+    .binary = NULL, \
+    .number_print_style = NULL, \
+    .pretty_printing = NULL, \
 }
 
 typedef struct PKCache_ {
@@ -533,6 +539,12 @@ typedef struct PKCache_ {
     PKAtomSymbol *unquote;
     PKAtomSymbol *unquote_splice;
     PKAtomSymbol *string_substitute;
+    PKAtomSymbol *decimal;
+    PKAtomSymbol *octal;
+    PKAtomSymbol *hexadecimal;
+    PKAtomSymbol *binary;
+    PKAtomSymbol *number_print_style;
+    PKAtomSymbol *pretty_printing;
 } PKCache;
 
 typedef struct PKGarbageCollect_ {

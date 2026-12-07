@@ -95,6 +95,7 @@ The todo list for POCKET LISP
     - decimal
     - octal
     - hexadecimal
+    - binary
   - gc enabled
   - pretty printing
   
