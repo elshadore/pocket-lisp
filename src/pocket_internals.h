@@ -508,6 +508,11 @@ struct PKPool_ {
     .gc_mode = NULL, \
     .sym_auto = NULL, \
     .manual = NULL, \
+    .kw_opt = NULL, \
+    .kw_optional = NULL, \
+    .kw_rest = NULL, \
+    .kw_doc = NULL, \
+    .kw_macro = NULL, \
 }
 
 typedef struct PKCache_ {
@@ -556,6 +561,11 @@ typedef struct PKCache_ {
     PKAtomSymbol *gc_mode;
     PKAtomSymbol *sym_auto;
     PKAtomSymbol *manual;
+    PKAtomKeyword *kw_opt;
+    PKAtomKeyword *kw_optional;
+    PKAtomKeyword *kw_rest;
+    PKAtomKeyword *kw_doc;
+    PKAtomKeyword *kw_macro;
 } PKCache;
 
 typedef struct PKGarbageCollect_ {
