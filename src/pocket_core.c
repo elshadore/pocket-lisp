@@ -2,6 +2,15 @@
 
 void pk_init_cache(Pocket lisp) {
     PKCache *c = &lisp->cache;
+    
+    c->kw_opt = pk_atom_keyword(lisp, pk_str("opt"));
+    c->kw_optional = pk_atom_keyword(lisp, pk_str("optional"));
+    c->kw_rest = pk_atom_keyword(lisp, pk_str("rest"));
+    c->kw_doc = pk_atom_keyword(lisp, pk_str("doc"));
+    c->kw_macro = pk_atom_keyword(lisp, pk_str("macro"));
+    
+    c->special_form_marker = pk_atom_symbol(lisp, pk_str("Special-Form-Marker"));
+
     c->lambda = pk_atom_symbol_special_form(lisp, pk_str("lambda"), pk_str("TODO: special form documentation"));
     c->macro = pk_atom_symbol_special_form(lisp, pk_str("macro"), pk_str("TODO: special form documentation"));
     c->defvar = pk_atom_symbol_special_form(lisp, pk_str("defvar"), pk_str("TODO: special form documentation"));
@@ -49,14 +58,7 @@ void pk_init_cache(Pocket lisp) {
     c->gc_mode = pk_atom_symbol(lisp, pk_str("*gc-mode*"));
     c->sym_auto = pk_atom_symbol(lisp, pk_str("auto"));
     c->manual = pk_atom_symbol(lisp, pk_str("manual"));
-    c->kw_opt = pk_atom_keyword(lisp, pk_str("opt"));
-    c->kw_optional = pk_atom_keyword(lisp, pk_str("optional"));
-    c->kw_rest = pk_atom_keyword(lisp, pk_str("rest"));
-    c->kw_doc = pk_atom_keyword(lisp, pk_str("doc"));
-    c->kw_macro = pk_atom_keyword(lisp, pk_str("macro"));
     
-    c->special_form_marker = pk_atom_symbol(lisp, pk_str("Special-Form-Marker"));
-
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.error_trace, &PK_ATOM_TRUE);
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.pretty_printing, &PK_ATOM_TRUE);
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.number_print_style, (PKAtom *)c->decimal);
