@@ -437,7 +437,7 @@ void pk_writer_atom_blob(Pocket lisp, PKAtomBlob *blob) {
         if (i != 0) {
             pk_writer_char(lisp, ' ');
         }
-        pk_writer_u32(lisp, bytes.e[i]);
+        pk_writer_byte(lisp, bytes.e[i]);
     }
     pk_writer_char(lisp, ']');
 }
