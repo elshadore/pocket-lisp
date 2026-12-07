@@ -19,6 +19,18 @@ void pk_fun_identity(void *user_closure, Pocket lisp) {
     pk_dupe(lisp, 1);
 }
 
+void pk_fun_and(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    PKAtoms slice = pk_stack_slice(lisp);
+    pk_stack_push(lisp, pk_atom_logic_and(lisp, slice));
+}
+
+void pk_fun_or(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    PKAtoms slice = pk_stack_slice(lisp);
+    pk_stack_push(lisp, pk_atom_logic_or(lisp, slice));
+}
+
 void pk_fun_nil(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_push_nil(lisp);
@@ -1014,6 +1026,8 @@ void pk_fun_gc_collect(void *user_closure, Pocket lisp) {
 void pk_std_load_cfun(Pocket lisp) {
     PKFunLoad funs[] = {
         {.symbol = pk_str("identity"), .fun = pk_fun_identity, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("and"), .fun = pk_fun_and, .args = 0, .arity = PK_ARITY_VARIADIC},
+        {.symbol = pk_str("or"), .fun = pk_fun_or, .args = 0, .arity = PK_ARITY_VARIADIC},
         
         {.symbol = pk_str("+"), .fun = pk_fun_add, .args = 2, .arity = PK_ARITY_VARIADIC},
         {.symbol = pk_str("-"), .fun = pk_fun_sub, .args = 2, .arity = PK_ARITY_VARIADIC},

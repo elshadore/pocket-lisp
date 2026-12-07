@@ -227,6 +227,30 @@ bool pk_atom_number_gte_vec(Pocket lisp, PKAtoms vec) {
     PK_TEMPLATE_MATH_LOGIC_VEC_OP(gte)
 }
 
+PKAtom *pk_atom_logic_and(Pocket lisp, PKAtoms vec) {
+    (void)lisp;
+    PKAtom *result = &PK_ATOM_TRUE;
+    for (pk_u32 i = 0; i < vec.length; ++i) {
+        result = vec.e[i];
+        if (pk_atom_is_nil(result)) {
+            return result;
+        }
+    }
+    return result;
+}
+
+PKAtom *pk_atom_logic_or(Pocket lisp, PKAtoms vec) {
+    (void)lisp;
+    PKAtom *result = &PK_ATOM_NIL;
+    for (pk_u32 i = 0; i < vec.length; ++i) {
+        result = vec.e[i];
+        if (!pk_atom_is_nil(result)) {
+            return result;
+        }
+    }
+    return result;
+}
+
 PKAtomNumber *pk_atom_number_sin(Pocket lisp, PKAtomNumber *number) {
     float result = sinf(pk_num_to_float(number->num));
     return pk_atom_num(lisp, pk_num_float(result));

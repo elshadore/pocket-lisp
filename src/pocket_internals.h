@@ -780,6 +780,8 @@ bool pk_atom_number_lt_vec(Pocket lisp, PKAtoms vec);
 bool pk_atom_number_lte_vec(Pocket lisp, PKAtoms vec);
 bool pk_atom_number_gt_vec(Pocket lisp, PKAtoms vec);
 bool pk_atom_number_gte_vec(Pocket lisp, PKAtoms vec);
+PKAtom *pk_atom_logic_and(Pocket lisp, PKAtoms vec);
+PKAtom *pk_atom_logic_or(Pocket lisp, PKAtoms vec);
 
 PKAtomNumber *pk_atom_number_sin(Pocket lisp, PKAtomNumber *number);
 PKAtomNumber *pk_atom_number_cos(Pocket lisp, PKAtomNumber *number);
