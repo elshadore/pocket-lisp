@@ -19,15 +19,6 @@ The todo list for POCKET LISP
 - [ ] make sure we are when calling a function keeping the stack capacity +1 for the return value
   - initialize capacities for frames, and stack in init
 
-- [ ] Variables
-  - number printing style
-    - decimal
-    - octal
-    - hexadecimal
-    - binary
-  - gc enabled
-  - pretty printing
-  
 - [ ] User Review of Macro
 
 - [ ] Emacs Mode Syntax Highlighting

@@ -621,11 +621,11 @@ void pk_writer_atom_with_user_rules(Pocket lisp, PKAtom *atom) {
 }
 
 void pk_writer_atom_with_pretty_rules(Pocket lisp, PKAtom *atom) {
-    pk_writer_atom(lisp, atom, pk_writer_environment_rules(lisp) | PK_WRITER_FLAGS_PRETTY);
+    pk_writer_atom(lisp, atom, (pk_writer_environment_rules(lisp) | PK_WRITER_FLAGS_PRETTY));
 }
 
 void pk_writer_atom_with_error_rules(Pocket lisp, PKAtom *atom) {
-    pk_writer_atom(lisp, atom, (pk_writer_environment_rules(lisp) & ~PK_WRITER_FLAGS_PRETTY));
+    pk_writer_atom(lisp, atom, (PK_WRITER_FLAGS)(pk_writer_environment_rules(lisp) & ~(PK_WRITER_FLAGS)PK_WRITER_FLAGS_PRETTY));
 }
 
 PK_WRITER_FLAGS pk_writer_environment_rules(Pocket lisp) {
