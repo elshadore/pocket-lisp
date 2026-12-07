@@ -2,6 +2,8 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] Pretty Printing
+
 - [ ] keyword arguments
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`
@@ -14,21 +16,11 @@ The todo list for POCKET LISP
         (print "hello")
         (print "world"))`
         
-- [ ] error update
-  - symbol / environment based
-    - `*error-trace*`
-    - `throw-type`
-    - `throw-value`
-
-- [ ] stacktrace reason
-  
 - [ ] move gc mode control into the environment
   - `(defvar *gc-mode* 'auto)`
   - `(defvar *gc-mode* 'manual)`
   - `(defvar *gc-mode* nil)` off
   
-- [ ] Pretty Printing
-
 - [ ] make sure we are when calling a function keeping the stack capacity +1 for the return value
   - initialize capacities for frames, and stack in init
 
@@ -72,12 +64,11 @@ The todo list for POCKET LISP
    - review `mlua` rust package
    
 # V1 Minor
+- [ ] stacktrace reason
+  
 - [ ] allocator object instead of malloc
 - [ ] stream for printing
 
-- [ ] el-or
-  - `(el-or '(1 2 3) 10) -> nil`
-  
 - [ ] function cloning
 
 - [ ] keyword cache
