@@ -26,6 +26,8 @@ The todo list for POCKET LISP
 
 - [ ] Small, Big, Symbol, Pools
   
+- [ ] allocator object instead of malloc
+
 - [ ] Memory Used
   - `(memory-used) -> 10000`
   - keep track of dynamically allocated memory count
@@ -64,7 +66,6 @@ The todo list for POCKET LISP
 
 - [ ] stacktrace reason
   
-- [ ] allocator object instead of malloc
 - [ ] stream for printing
 
 - [ ] remove macro types and instead have a macro property

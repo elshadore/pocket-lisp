@@ -116,6 +116,11 @@ typedef struct PKQQ_ {
     bool packed_cons;
 } PKQQ;
 
+typedef struct PKBodyProps_ {
+    PKAtom *props;
+    PKAtom *body;
+} PKBodyProps;
+
 typedef struct PKCompiler_ PKCompiler;
 struct PKCompiler_ {
     PKBytes bc;

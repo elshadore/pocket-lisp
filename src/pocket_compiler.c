@@ -822,6 +822,10 @@ PKAtomLFun *pk_compile_compile(Pocket lisp, PKCompiler *c, pk_u8 args, pk_u8 ari
     return result;
 }
 
+PKBodyProps pk_strip_props(Pocket lisp, PKAtom *body) {
+    
+}
+
 PKAtomLFun *pk_compile_lambda_(Pocket lisp, PKCompiler *c, PKAtom *args, PKAtom *body) {
     PKLambdaArgs lambda = pk_compile_lambda_args(lisp, c, args);
     pk_compile_evlist(lisp, c, body);
