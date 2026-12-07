@@ -464,6 +464,12 @@ void pk_el(Pocket lisp, int seq, pk_u32 index) {
     pk_stack_push(lisp, pk_generic_el(lisp, aseq, index));
 }
 
+void pk_el_or(Pocket lisp, int seq, pk_u32 index, int or) {
+    PKAtom *aseq = pk_stack_get(lisp, seq);
+    PKAtom *aor = pk_stack_get(lisp, or);
+    pk_stack_push(lisp, pk_generic_el_or(lisp, aseq, index, aor));
+}
+
 void pk_slice(Pocket lisp, int stack_pointer, pk_u32 to, pk_u32 from) {
     PKAtom *aseq = pk_stack_get(lisp, stack_pointer);
     pk_stack_push(lisp, pk_generic_slice(lisp, aseq, from, to));

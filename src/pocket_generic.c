@@ -21,6 +21,42 @@ PKAtom *pk_generic_el(Pocket lisp, PKAtom *atom, pk_u32 index) {
     }
 }
 
+PKAtom *pk_generic_el_or(Pocket lisp, PKAtom *atom, pk_u32 index, PKAtom *or) {
+    switch (atom->header.type) {
+        case PK_ATOMTY_NIL: {
+            return or;
+        }
+        case PK_ATOMTY_CONS: {
+            return pk_atom_list_el_or(lisp, atom, index, or);
+        }
+        case PK_ATOMTY_STRING: {
+            PKAtomString *string = (PKAtomString *)atom;
+            if (index >= string->str.length) {
+                return or;
+            }
+            return (PKAtom *)pk_atom_string_el(lisp, string, index);
+        }
+        case PK_ATOMTY_ARRAY: {
+            PKAtomArray *array = (PKAtomArray *)atom;
+            if (index >= array->atoms.count) {
+                return or;
+            }
+            return (PKAtom *)pk_atom_array_el(lisp, array, index);
+        }
+        case PK_ATOMTY_BLOB: {
+            PKAtomBlob *blob = (PKAtomBlob *)atom;
+            if (index >= blob->bytes.length) {
+                return or;
+            }
+            return pk_atom_blob_el(lisp, blob, index);
+        }
+        default: {
+            pk_error_type4(lisp, atom, PK_TYPE_CONS, PK_TYPE_STRING, PK_TYPE_ARRAY, PK_TYPE_BLOB);
+            return &PK_ATOM_NIL;
+        }
+    }
+}
+
 bool pk_generic_is_element(Pocket lisp, PKAtom *atom, PKAtom *element) {
     switch (atom->header.type) {
         case PK_ATOMTY_NIL: {

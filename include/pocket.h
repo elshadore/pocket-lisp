@@ -161,6 +161,7 @@ PK_API void pk_documentation(Pocket lisp, PK_ENV env, int symbol);
 PK_API void pk_append(Pocket lisp, int array, int new);
 PK_API void pk_cat(Pocket lisp, int lhs, int rhs);
 PK_API void pk_el(Pocket lisp, int seq, pk_u32 index);
+PK_API void pk_el_or(Pocket lisp, int seq, pk_u32 index, int or);
 PK_API void pk_slice(Pocket lisp, int stack_pointer, pk_u32 to, pk_u32 from);
 PK_API bool pk_is_element(Pocket lisp, int seq, int element);
 PK_API pk_u32 pk_length(Pocket lisp, int seq);

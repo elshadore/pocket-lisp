@@ -75,8 +75,6 @@ The todo list for POCKET LISP
 - [ ] allocator object instead of malloc
 - [ ] stream for printing
 
-- [ ] implement `pk_set_props` pocket.h
-
 - [ ] el-or
   - `(el-or '(1 2 3) 10) -> nil`
   

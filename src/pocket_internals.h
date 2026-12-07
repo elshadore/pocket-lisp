@@ -738,6 +738,7 @@ PKAtom *pk_atom_list_rev_packed(Pocket lisp, PKAtoms atoms);
 void pk_atom_list_append(Pocket lisp, PKAtomCons *cons, PKAtom *atom);
 PKAtom *pk_atom_list_reverse(Pocket lisp, PKAtom *list);
 PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, pk_u32 index);
+PKAtom *pk_atom_list_el_or(Pocket lisp, PKAtom *list, pk_u32 index, PKAtom *or);
 pk_u32 pk_atom_list_length(Pocket lisp, PKAtom *list);
 bool pk_atom_list_is_element(Pocket lisp, PKAtom *list, PKAtom *key);
 PKAtom *pk_atom_list_split(Pocket lisp, PKAtom *list, PKAtom *pattern, bool trim);
@@ -955,6 +956,7 @@ void pk_frame_return_push(Pocket lisp);
 pk_u32 pk_frame_length(Pocket lisp);
 
 PKAtom *pk_generic_el(Pocket lisp, PKAtom *atom, pk_u32 index);
+PKAtom *pk_generic_el_or(Pocket lisp, PKAtom *atom, pk_u32 index, PKAtom *or);
 bool pk_generic_is_element(Pocket lisp, PKAtom *atom, PKAtom *element);
 pk_u32 pk_generic_length(Pocket lisp, PKAtom *atom);
 PKAtom *pk_generic_to_list(Pocket lisp, PKAtom *atom);

@@ -440,6 +440,22 @@ PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, pk_u32 index) {
     return &PK_ATOM_NIL;
 }
 
+PKAtom *pk_atom_list_el_or(Pocket lisp, PKAtom *list, pk_u32 index, PKAtom *or) {
+    (void)lisp;
+    PKAtom *iter = list;
+    pk_u32 counter = 0;
+
+    while (pk_atom_is_cons(iter)) {
+        if (counter == index) {
+            return iter->cons.car;
+        }
+        counter += 1;
+        iter = iter->cons.cdr;
+    }
+
+    return or;
+}
+
 pk_u32 pk_atom_list_length(Pocket lisp, PKAtom *list) {
     (void)lisp;
     

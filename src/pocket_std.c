@@ -867,6 +867,12 @@ void pk_fun_el(void *user_closure, Pocket lisp) {
     pk_el(lisp, 1, index);
 }
 
+void pk_fun_el_or(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_u32 index = pk_atom_number_to_size_t(lisp, pk_atom_assert_number(lisp, pk_stack_get(lisp, 2)));
+    pk_el_or(lisp, 1, index, 3);
+}
+
 void pk_fun_slice(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_u32 from = pk_atom_number_to_size_t(lisp, pk_atom_assert_number(lisp, pk_stack_get(lisp, 2)));
@@ -1161,6 +1167,7 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("cat"), .fun = pk_fun_cat, .args = 2, .arity = PK_ARITY_VARIADIC},
         {.symbol = pk_str("split"), .fun = pk_fun_split, .args = 3, .arity = PK_ARITY_OPTIONAL, .options = 1},
         {.symbol = pk_str("el"), .fun = pk_fun_el, .args = 2, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("el-or"), .fun = pk_fun_el_or, .args = 3, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("slice"), .fun = pk_fun_slice, .args = 3, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("element?"), .fun = pk_fun_is_element, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("length"), .fun = pk_fun_length, .args = 1, .arity = PK_ARITY_NORMAL},
