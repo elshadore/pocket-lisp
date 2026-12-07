@@ -39,6 +39,15 @@ PKAtomSymbol *pk_atom_symbol(Pocket lisp, PKStr string) {
     return result;
 }
 
+PKAtomSymbol *pk_atom_symbol_special_form(Pocket lisp, PKStr symbol, PKStr doc) {
+    PKAtomSymbol *result = pk_atom_symbol(lisp, symbol);
+    PKAtomString *string_doc = pk_atom_string(lisp, doc);
+    PKAtomObject *marker = pk_atom_object(lisp, lisp->cache.special_form_marker, NULL, NULL);
+    pk_env_set(lisp, PK_ENV_FUN, result, (PKAtom *)marker);
+    pk_atom_object_put(lisp, marker, (PKAtom *)lisp->cache.kw_doc, (PKAtom *)string_doc);
+    return result;
+}
+    
 PKAtomString *pk_atom_symbol_to_string(Pocket lisp, PKAtomSymbol *symbol) {
     (void)lisp;
     return symbol->name;

@@ -876,6 +876,7 @@ PKNum pk_num_div(Pocket lisp, PKNum lhs, PKNum rhs);
 PKAtomSymbol *pk_atom_gensym(Pocket lisp);
 PKAtomSymbol *pk_atom_symbol(Pocket lisp, PKStr symbol);
 PKAtomSymbol *pk_atom_symbolc(Pocket lisp, char *csymbol);
+PKAtomSymbol *pk_atom_symbol_special_form(Pocket lisp, PKStr symbol, PKStr doc);
 bool pk_atom_symbol_cmp(PKAtomSymbol *symbol, PKStr comp);
 PKAtomString *pk_atom_symbol_to_string(Pocket lisp, PKAtomSymbol *symbol);
 PKAtomKeyword *pk_atom_symbol_to_keyword(Pocket lisp, PKAtomSymbol *symbol);

@@ -2,42 +2,44 @@
 
 void pk_init_cache(Pocket lisp) {
     PKCache *c = &lisp->cache;
-    c->user = pk_atom_symbol(lisp, pk_str("user"));
-    c->fastcall = pk_atom_symbol(lisp, pk_str("fastcall"));
-    c->lambda = pk_atom_symbol(lisp, pk_str("lambda"));
-    c->macro = pk_atom_symbol(lisp, pk_str("macro"));
-    c->defvar = pk_atom_symbol(lisp, pk_str("defvar"));
-    c->defun = pk_atom_symbol(lisp, pk_str("defun"));
-    c->defmacro = pk_atom_symbol(lisp, pk_str("defmacro"));
-    c->progn = pk_atom_symbol(lisp, pk_str("progn"));
-    c->sym_if = pk_atom_symbol(lisp, pk_str("if"));
-    c->sym_while = pk_atom_symbol(lisp, pk_str("while"));
+    c->lambda = pk_atom_symbol_special_form(lisp, pk_str("lambda"), pk_str("TODO: special form documentation"));
+    c->macro = pk_atom_symbol_special_form(lisp, pk_str("macro"), pk_str("TODO: special form documentation"));
+    c->defvar = pk_atom_symbol_special_form(lisp, pk_str("defvar"), pk_str("TODO: special form documentation"));
+    c->defun = pk_atom_symbol_special_form(lisp, pk_str("defun"), pk_str("TODO: special form documentation"));
+    c->defmacro = pk_atom_symbol_special_form(lisp, pk_str("defmacro"), pk_str("TODO: special form documentation"));
+    c->progn = pk_atom_symbol_special_form(lisp, pk_str("progn"), pk_str("TODO: special form documentation"));
+    c->sym_if = pk_atom_symbol_special_form(lisp, pk_str("if"), pk_str("TODO: special form documentation"));
+    c->sym_while = pk_atom_symbol_special_form(lisp, pk_str("while"), pk_str("TODO: special form documentation"));
+    c->var = pk_atom_symbol_special_form(lisp, pk_str("var"), pk_str("TODO: special form documentation"));
+    c->fvar = pk_atom_symbol_special_form(lisp, pk_str("fvar"), pk_str("TODO: special form documentation"));
+    c->setq = pk_atom_symbol_special_form(lisp, pk_str("setq"), pk_str("TODO: special form documentation"));
+    c->fsetq = pk_atom_symbol_special_form(lisp, pk_str("fsetq"), pk_str("TODO: special form documentation"));
+    c->let = pk_atom_symbol_special_form(lisp, pk_str("let"), pk_str("TODO: special form documentation"));
+    c->let_star = pk_atom_symbol_special_form(lisp, pk_str("let*"), pk_str("TODO: special form documentation"));
+    c->let_environment = pk_atom_symbol_special_form(lisp, pk_str("let-environment"), pk_str("TODO: special form documentation"));
+    c->protect = pk_atom_symbol_special_form(lisp, pk_str("protect"), pk_str("TODO: special form documentation"));
+    c->unwind_protect = pk_atom_symbol_special_form(lisp, pk_str("unwind-protect"), pk_str("TODO: special form documentation"));
+    c->flet = pk_atom_symbol_special_form(lisp, pk_str("flet"), pk_str("TODO: special form documentation"));
+    c->flet_star = pk_atom_symbol_special_form(lisp, pk_str("flet*"), pk_str("TODO: special form documentation"));
+    c->apply = pk_atom_symbol_special_form(lisp, pk_str("apply"), pk_str("TODO: special form documentation"));
+    c->macro_apply = pk_atom_symbol_special_form(lisp, pk_str("macro-apply"), pk_str("TODO: special form documentation"));
+    c->quote = pk_atom_symbol_special_form(lisp, pk_str("quote"), pk_str("TODO: special form documentation"));
+    c->quasiquote = pk_atom_symbol_special_form(lisp, pk_str("quasiquote"), pk_str("TODO: special form documentation"));
+    c->unquote = pk_atom_symbol_special_form(lisp, pk_str("unquote"), pk_str("TODO: special form documentation"));
+    c->unquote_splice = pk_atom_symbol_special_form(lisp, pk_str("unquote-splice"), pk_str("TODO: special form documentation"));
+    c->string_substitute = pk_atom_symbol_special_form(lisp, pk_str("string-substitute"), pk_str("TODO: special form documentation"));
+    
     c->sym_and = pk_atom_symbol(lisp, pk_str("and"));
     c->sym_or = pk_atom_symbol(lisp, pk_str("or"));
+    
+    c->block = pk_atom_symbol(lisp, pk_str("block"));
     c->error = pk_atom_symbol(lisp, pk_str("error"));
     c->error_trace = pk_atom_symbol(lisp, pk_str("*error-trace*"));
     c->throw = pk_atom_symbol(lisp, pk_str("throw"));
     c->throw_type = pk_atom_symbol(lisp, pk_str("throw-type"));
     c->throw_value = pk_atom_symbol(lisp, pk_str("throw-value"));
-    c->var = pk_atom_symbol(lisp, pk_str("var"));
-    c->fvar = pk_atom_symbol(lisp, pk_str("fvar"));
-    c->setq = pk_atom_symbol(lisp, pk_str("setq"));
-    c->fsetq = pk_atom_symbol(lisp, pk_str("fsetq"));
-    c->let = pk_atom_symbol(lisp, pk_str("let"));
-    c->let_star = pk_atom_symbol(lisp, pk_str("let*"));
-    c->let_environment = pk_atom_symbol(lisp, pk_str("let-environment"));
-    c->protect = pk_atom_symbol(lisp, pk_str("protect"));
-    c->unwind_protect = pk_atom_symbol(lisp, pk_str("unwind-protect"));
-    c->flet = pk_atom_symbol(lisp, pk_str("flet"));
-    c->flet_star = pk_atom_symbol(lisp, pk_str("flet*"));
-    c->block = pk_atom_symbol(lisp, pk_str("block"));
-    c->apply = pk_atom_symbol(lisp, pk_str("apply"));
-    c->macro_apply = pk_atom_symbol(lisp, pk_str("macro-apply"));
-    c->quote = pk_atom_symbol(lisp, pk_str("quote"));
-    c->quasiquote = pk_atom_symbol(lisp, pk_str("quasiquote"));
-    c->unquote = pk_atom_symbol(lisp, pk_str("unquote"));
-    c->unquote_splice = pk_atom_symbol(lisp, pk_str("unquote-splice"));
-    c->string_substitute = pk_atom_symbol(lisp, pk_str("string-substitute"));
+    c->user = pk_atom_symbol(lisp, pk_str("user"));
+    c->fastcall = pk_atom_symbol(lisp, pk_str("fastcall"));
     c->decimal = pk_atom_symbol(lisp, pk_str("decimal"));
     c->octal = pk_atom_symbol(lisp, pk_str("octal"));
     c->hexadecimal = pk_atom_symbol(lisp, pk_str("hexadecimal"));
@@ -52,6 +54,7 @@ void pk_init_cache(Pocket lisp) {
     c->kw_rest = pk_atom_keyword(lisp, pk_str("rest"));
     c->kw_doc = pk_atom_keyword(lisp, pk_str("doc"));
     c->kw_macro = pk_atom_keyword(lisp, pk_str("macro"));
+    
     c->special_form_marker = pk_atom_symbol(lisp, pk_str("Special-Form-Marker"));
 
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.error_trace, &PK_ATOM_TRUE);
