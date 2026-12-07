@@ -224,6 +224,10 @@ bool pk_atom_eq(Pocket lisp, PKAtom *lhs, PKAtom *rhs) {
         return true;
     }
 
+    if (lhs->header.type != rhs->header.type) {
+        return false;
+    }
+
     switch (lhs->header.type) {
         case PK_ATOMTY_STRING: return pk_atom_string_eq(lisp, (PKAtomString *)lhs, (PKAtomString *)rhs);
         case PK_ATOMTY_KEYWORD: return pk_atom_keyword_eq(lisp, (PKAtomKeyword *)lhs, (PKAtomKeyword *)rhs);
