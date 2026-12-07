@@ -8,9 +8,6 @@ The todo list for POCKET LISP
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`
 
-- [ ] lambda properties
-  - `(lambda () :doc "hello" :macro true (+ 1 2 3 4))`
-  
 - [ ] `unwind-protect`
  - `(unwind-protect (error "foo")
         (print "hello")
@@ -62,7 +59,7 @@ The todo list for POCKET LISP
    
 - [ ] function cloning
 
-- [ ] keyword cache
+- [ ] Stream Objects
 
 - [ ] stacktrace reason
   
@@ -80,8 +77,6 @@ The todo list for POCKET LISP
     - generate lambda lists for c functions
     - lambda list property? (for customization)
     
-- [ ] Stream Objects
-
 - [ ] function printing
   - `&<Function::0:OPTIONAL::(:doc "hello")>`
   

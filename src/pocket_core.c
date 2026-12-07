@@ -52,6 +52,7 @@ void pk_init_cache(Pocket lisp) {
     c->kw_rest = pk_atom_keyword(lisp, pk_str("rest"));
     c->kw_doc = pk_atom_keyword(lisp, pk_str("doc"));
     c->kw_macro = pk_atom_keyword(lisp, pk_str("macro"));
+    c->special_form_marker = pk_atom_symbol(lisp, pk_str("Special-Form-Marker"));
 
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.error_trace, &PK_ATOM_TRUE);
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.pretty_printing, &PK_ATOM_TRUE);

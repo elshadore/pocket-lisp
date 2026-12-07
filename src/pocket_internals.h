@@ -513,6 +513,7 @@ struct PKPool_ {
     .kw_rest = NULL, \
     .kw_doc = NULL, \
     .kw_macro = NULL, \
+    .special_form_marker = NULL, \
 }
 
 typedef struct PKCache_ {
@@ -566,6 +567,7 @@ typedef struct PKCache_ {
     PKAtomKeyword *kw_rest;
     PKAtomKeyword *kw_doc;
     PKAtomKeyword *kw_macro;
+    PKAtomSymbol *special_form_marker;
 } PKCache;
 
 typedef struct PKGarbageCollect_ {
@@ -891,8 +893,8 @@ PKAtom *pk_atom_symbol_properties_clear(Pocket lisp, PKAtomSymbol *symbol);
 
 PKAtomKeyword *pk_atom_keyword(Pocket lisp, PKStr keyword);
 PKAtomKeyword *pk_atom_keywordc(Pocket lisp, char *ckeyword);
-bool pk_atom_keyword_is_opt(PKAtomKeyword *keyword);
-bool pk_atom_keyword_is_rest(PKAtomKeyword *keyword);
+bool pk_atom_keyword_is_rest(Pocket lisp, PKAtomKeyword *keyword);
+bool pk_atom_keyword_is_opt(Pocket lisp, PKAtomKeyword *keyword);
 bool pk_atom_keyword_eq(Pocket lisp, PKAtomKeyword *lhs, PKAtomKeyword *rhs);
 bool pk_atom_keyword_cmp(PKAtomKeyword *keyword, PKStr comp);
 PKAtomString *pk_atom_keyword_to_string(Pocket lisp, PKAtomKeyword *keyword);

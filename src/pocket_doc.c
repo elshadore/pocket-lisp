@@ -1,14 +1,12 @@
 #include "pocket_internals.h"
 
 PKAtom *pk_doc_put(Pocket lisp, PKAtom *object, PKAtom *doc) {
-    PKAtomSymbol *key = pk_atom_symbolc(lisp, "doc");
-    (void)pk_generic_property_put(lisp, object, (PKAtom *)key, doc);
+    (void)pk_generic_property_put(lisp, object, (PKAtom *)lisp->cache.kw_doc, doc);
     return doc;
 }
 
 PKAtom *pk_doc_get(Pocket lisp, PKAtom *object) {
-    PKAtomSymbol *key = pk_atom_symbolc(lisp, "doc");
-    return pk_generic_property_get_or(lisp, object, (PKAtom *)key, &PK_ATOM_NIL);
+    return pk_generic_property_get_or(lisp, object, (PKAtom *)lisp->cache.kw_doc, &PK_ATOM_NIL);
 }
 
 PKAtom *pk_doc_env_put(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *doc) {

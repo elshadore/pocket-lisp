@@ -26,12 +26,12 @@ PKAtomKeyword *pk_atom_keywordc(Pocket lisp, char *ckeyword) {
     return pk_atom_keyword(lisp, keyword);
 }
 
-bool pk_atom_keyword_is_opt(PKAtomKeyword *keyword) {
-    return pk_atom_keyword_cmp(keyword, pk_str("opt")) || pk_atom_keyword_cmp(keyword, pk_str("optional"));
+bool pk_atom_keyword_is_opt(Pocket lisp, PKAtomKeyword *keyword) {
+    return (keyword == lisp->cache.kw_opt) || (keyword == lisp->cache.kw_optional);
 }
 
-bool pk_atom_keyword_is_rest(PKAtomKeyword *keyword) {
-    return pk_atom_keyword_cmp(keyword, pk_str("rest"));
+bool pk_atom_keyword_is_rest(Pocket lisp, PKAtomKeyword *keyword) {
+    return keyword == lisp->cache.kw_rest;
 }
 
 bool pk_atom_keyword_eq(Pocket lisp, PKAtomKeyword *lhs, PKAtomKeyword *rhs) {

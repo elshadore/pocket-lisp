@@ -14,7 +14,7 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list, PK_EN
         PKAtom *atom = iter->cons.car;
         if (pk_atom_is_keyword(atom)) {
             PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
-            if (pk_atom_keyword_is_opt(keyword)) {
+            if (pk_atom_keyword_is_opt(lisp, keyword)) {
                 iter = iter->cons.cdr;
                 while (pk_atom_is_cons(iter)) {
                     PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, iter->cons.car);
@@ -23,7 +23,7 @@ void pk_compile_destructure_list(Pocket lisp, PKCompiler *c, PKAtom *list, PK_EN
                     iter = iter->cons.cdr;
                 }
                 goto DONE;
-            } else if (pk_atom_keyword_is_rest(keyword)) {
+            } else if (pk_atom_keyword_is_rest(lisp, keyword)) {
                 PKAtomCons *rest = pk_atom_assert_cons(lisp, iter->cons.cdr);
                 PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, rest->car);
                 pk_cmp_push_byte(lisp, c, PK_OP_LIST_POP_REST);
@@ -63,14 +63,14 @@ pk_u32 pk_lambda_list_symbol_count(Pocket lisp, PKAtom *args) {
         PKAtom *atom = iter->cons.car;
         if (pk_atom_is_keyword(atom)) {
             PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
-            if (pk_atom_keyword_is_opt(keyword)) {
+            if (pk_atom_keyword_is_opt(lisp, keyword)) {
                 iter = iter->cons.cdr;
                 while (pk_atom_is_cons(iter)) {
                     slots += 1;
                     iter = iter->cons.cdr;
                 }
                 return slots;
-            } else if (pk_atom_keyword_is_rest(keyword)) {
+            } else if (pk_atom_keyword_is_rest(lisp, keyword)) {
                 slots += 1;
                 return slots;
             }
@@ -103,7 +103,7 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
             }
             case PK_ATOMTY_KEYWORD: {
                 PKAtomKeyword *keyword = (PKAtomKeyword *)atom;
-                if (pk_atom_keyword_is_opt(keyword)) {
+                if (pk_atom_keyword_is_opt(lisp, keyword)) {
                     arity = PK_INT_ARITY_OPTIONAL;
                     iter = iter->cons.cdr;
                     while (pk_atom_is_cons(iter)) {
@@ -115,7 +115,7 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
                         iter = iter->cons.cdr;
                     }
                     goto DONE;
-                } else if (pk_atom_keyword_is_rest(keyword)) {
+                } else if (pk_atom_keyword_is_rest(lisp, keyword)) {
                     arity = PK_INT_ARITY_VARIADIC;
                     PKAtomCons *rest = pk_atom_assert_cons(lisp, iter->cons.cdr);
                     PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, rest->car);
