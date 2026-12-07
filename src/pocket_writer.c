@@ -376,11 +376,28 @@ void pk_writer_symbol(Pocket lisp, PKStr ident) {
 }
 
 void pk_writer_atom_number(Pocket lisp, PKAtomNumber *number, PK_WRITER_FLAGS flags) {
-    (void)flags;
-    if (number->num.num_type == PK_NUMTY_INT) {
-        pk_writer_int(lisp, number->num.as.i);
-    } else {
+    if (number->num.num_type != PK_NUMTY_INT) {
         pk_writer_float(lisp, number->num.as.f);
+        return;
+    }
+
+    switch (flags & (PK_WRITER_FLAGS_HEX | PK_WRITER_FLAGS_OCT)) {
+        case PK_WRITER_FLAGS_HEX: {
+            pk_writer_int_hex(lisp, number->num.as.i);
+            break;
+        }
+        case PK_WRITER_FLAGS_OCT: {
+            pk_writer_int_octal(lisp, number->num.as.i);
+            break;
+        }
+        case PK_WRITER_FLAGS_BINARY: {
+            pk_writer_int_binary(lisp, number->num.as.i);
+            break;
+        }
+        default: {
+            pk_writer_int(lisp, number->num.as.i);
+            break;
+        }
     }
 }
 
@@ -430,14 +447,31 @@ void pk_writer_atom_cons(Pocket lisp, PKAtomCons *cons, PK_WRITER_FLAGS flags) {
     pk_writer_char(lisp, ')');
 }
 
-void pk_writer_atom_blob(Pocket lisp, PKAtomBlob *blob) {
+void pk_writer_atom_blob(Pocket lisp, PKAtomBlob *blob, PK_WRITER_FLAGS flags) {
     PKBlob bytes = blob->bytes;
     pk_writer_char(lisp, '[');
     for (pk_u32 i = 0; i < bytes.length; ++i) {
         if (i != 0) {
             pk_writer_char(lisp, ' ');
         }
-        pk_writer_byte(lisp, bytes.e[i]);
+        switch (flags & (PK_WRITER_FLAGS_HEX | PK_WRITER_FLAGS_OCT)) {
+            case PK_WRITER_FLAGS_HEX: {
+                pk_writer_int_hex(lisp, (int)bytes.e[i]);
+                break;
+            }
+            case PK_WRITER_FLAGS_OCT: {
+                pk_writer_int_octal(lisp, (int)bytes.e[i]);
+                break;
+            }
+            case PK_WRITER_FLAGS_BINARY: {
+                pk_writer_int_binary(lisp, (int)bytes.e[i]);
+                break;
+            }
+            default: {
+                pk_writer_byte(lisp, bytes.e[i]);
+                break;
+            }
+        }
     }
     pk_writer_char(lisp, ']');
 }
@@ -535,7 +569,7 @@ void pk_writer_write_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags) {
             break;
         }
         case PK_ATOMTY_BLOB: {
-            pk_writer_atom_blob(lisp, &atom->blob);
+            pk_writer_atom_blob(lisp, &atom->blob, flags);
             break;
         }
         case PK_ATOMTY_ARRAY: {
