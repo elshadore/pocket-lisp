@@ -663,3 +663,8 @@ void pk_pretty_atom(Pocket lisp, PKAtom *atom, pk_u32 width) {
 
     pk_doc_list_deinit(lisp, &docs);
 }
+
+
+/* void pk_my_pretty(Pocket lisp, PKAtom *atom) { */
+/*     pk_writer_reset(lisp); */
+/* } */

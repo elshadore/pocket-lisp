@@ -290,6 +290,14 @@
  "         (var symbol (car x))\n" \
  "         (var doc (function-documentation symbol))\n" \
  "         (cons symbol doc))))\n" \
- "\n"
+ "\n" \
+ "(defun list->lines (list)\n" \
+ "    (reduce list (lambda (acc x) (cat (or acc \"\") x \"\\n\\n\"))))\n" \
+ "\n" \
+ "(defun prettify-file (file)\n" \
+ "    (list->lines (map (parse-exprlist (file-read-string file)) 'pp-str)))\n" \
+ "\n" \
+ "(defun prettify-file-save (file :opt save-file)\n" \
+ "    (file-write (or save-file file) (prettify-file file)))\n"
 
 #endif // POCKET_STD_H

@@ -287,8 +287,11 @@
          (var doc (function-documentation symbol))
          (cons symbol doc))))
 
+(defun list->lines (list)
+    (reduce list (lambda (acc x) (cat (or acc "") x "\n\n"))))
+
 (defun prettify-file (file)
-    (pp-str (parse-exprlist (file-read-string file))))
+    (list->lines (map (parse-exprlist (file-read-string file)) 'pp-str)))
 
 (defun prettify-file-save (file :opt save-file)
     (file-write (or save-file file) (prettify-file file)))

@@ -1,5 +1,11 @@
 (defvar repl-running true)
 
+(defun test-1 ()
+  (pp '(defun cube (x) (* x x x))))
+
+(defun test-2 ()
+  (prettify-file-save "./src/lisp/std.pk" "./example/pretty.pk"))
+
 (defun repl-quit ()
   (setq repl-running nil))
 

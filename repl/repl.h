@@ -4,6 +4,12 @@
 #define REPL_CODE \
  "(defvar repl-running true)\n" \
  "\n" \
+ "(defun test-1 ()\n" \
+ "  (pp '(defun cube (x) (* x x x))))\n" \
+ "\n" \
+ "(defun test-2 ()\n" \
+ "  (prettify-file-save \"./src/lisp/std.pk\" \"./example/pretty.pk\"))\n" \
+ "\n" \
  "(defun repl-quit ()\n" \
  "  (setq repl-running nil))\n" \
  "\n" \
