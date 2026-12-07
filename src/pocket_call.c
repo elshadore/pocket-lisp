@@ -140,7 +140,7 @@ PKAtom *pk_funcall_resolve_function(Pocket lisp, PKAtom *symbol) {
     if (pk_atom_is_undefined(fetch)) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("undefined function: "));
-        pk_writer_atom(lisp, symbol);
+        pk_writer_atom_with_error_rules(lisp, symbol);
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     } else {

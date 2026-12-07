@@ -74,6 +74,14 @@ typedef struct PKSliceOrient_ {
     pk_u8 out_of_bounds;
 } PKSliceOrient;
 
+typedef enum PK_WRITER_FLAGS_ {
+    PK_WRITER_FLAGS_NONE = 0,
+    PK_WRITER_FLAGS_PRETTY = (1 << 0),
+    PK_WRITER_FLAGS_HEX = (1 << 1),
+    PK_WRITER_FLAGS_OCT = (1 << 2),
+    PK_WRITER_FLAGS_BINARY = PK_WRITER_FLAGS_HEX | PK_WRITER_FLAGS_OCT,
+} PK_WRITER_FLAGS;
+
 #define PK_WRITER_EMPTY (PKWriter) {.e = NULL, .count = 0, .capacity = 0}
 #define PK_PRETTY_WIDTH 80
 
@@ -1071,12 +1079,16 @@ PKBlob pk_writer_slice(Pocket lisp);
 PKBlob pk_writer_slice_from(Pocket lisp, pk_u32 save);
 PKStr pk_writer_str(Pocket lisp);
 void pk_writer_symbol(Pocket lisp, PKStr ident);
-void pk_writer_atom(Pocket lisp, PKAtom *atom);
-void pk_writer_write_atom(Pocket lisp, PKAtom *atom);
+
+void pk_writer_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags);
+void pk_writer_atom_with_user_rules(Pocket lisp, PKAtom *atom);
+void pk_writer_atom_with_pretty_rules(Pocket lisp, PKAtom *atom);
+void pk_writer_atom_with_error_rules(Pocket lisp, PKAtom *atom);
+void pk_writer_write_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags);
 void pk_writer_atom_object_recursive(Pocket lisp, PKAtomObject *object);
+void pk_writer_atom_recursive(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags);
 void pk_writer_simple_object(Pocket lisp, void *obj, PKStr name);
-void pk_pretty_atom(Pocket lisp, PKAtom *atom, pk_u32 width);
-    
+
 PKStr pk_str_alloc(Pocket lisp, pk_u32 length);
 PKStr pk_str_dupe(Pocket lisp, PKStr input);
 PKStr pk_str_from_cstr(Pocket lisp, char *cstr);

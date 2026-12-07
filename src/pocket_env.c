@@ -41,7 +41,7 @@ PKAtom *pk_env_fetch(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol) {
     if (pk_atom_is_undefined(result)) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("symbol is undefined: "));
-        pk_writer_atom(lisp, (PKAtom *)symbol);
+        pk_writer_atom_with_error_rules(lisp, (PKAtom *)symbol);
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }

@@ -4,7 +4,7 @@ void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u
     pk_writer_string(lisp, pk_str("["));
     pk_writer_u32(lisp, index);
     pk_writer_string(lisp, pk_str("] => "));
-    pk_writer_atom(lisp, ident);
+    pk_writer_atom_with_error_rules(lisp, ident);
     pk_writer_newline(lisp);
 
     pk_u32 length = finish - start;
@@ -19,7 +19,7 @@ void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u
         pk_writer_string(lisp, pk_str("/"));
         pk_writer_int(lisp, ((int)i + 1));
         pk_writer_string(lisp, pk_str("] => "));
-        pk_writer_atom(lisp, atom);
+        pk_writer_atom_with_error_rules(lisp, atom);
         pk_writer_newline(lisp);
     }
 }

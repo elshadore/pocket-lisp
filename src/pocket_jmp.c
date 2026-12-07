@@ -46,7 +46,7 @@ void pk_jmp_trigger(Pocket lisp, PKAtom *type, PKAtom *value) {
     } else {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("failed to catch throw: "));
-        pk_writer_atom(lisp, type);
+        pk_writer_atom_with_error_rules(lisp, type);
         pk_error_writer(lisp);
     }
 }

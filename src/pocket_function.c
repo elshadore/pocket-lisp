@@ -177,7 +177,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
                 }
                 PKAtom *atom = lfun->atoms.e[data];
                 pk_writer_string(lisp, pk_str(" => "));
-                pk_writer_atom(lisp, atom);
+                pk_writer_atom_with_error_rules(lisp, atom);
             } else {
                 pk_writer_string(lisp, pk_str(" => "));
                 pk_writer_u32(lisp, (pk_u32)data);
@@ -190,7 +190,7 @@ PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun) {
     
     pk_writer_string(lisp, pk_str("SECTION-DATA:\n"));
     for (pk_u32 i = 0; i < lfun->atoms.length; ++i) {
-        pk_writer_atom(lisp, lfun->atoms.e[i]);
+        pk_writer_atom_with_error_rules(lisp, lfun->atoms.e[i]);
         pk_writer_newline(lisp);
     }
     

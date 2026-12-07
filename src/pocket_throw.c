@@ -45,7 +45,7 @@ void pk_error_type(Pocket lisp, PKAtom *found, PK_TYPE expected) {
     pk_writer_string(lisp, pk_str("expected "));
     pk_writer_string(lisp, pk_ident_type(expected));
     pk_writer_string(lisp, pk_str(", got "));
-    pk_writer_atom(lisp, found);
+    pk_writer_atom_with_error_rules(lisp, found);
     pk_error_writer(lisp);
 }
 
@@ -56,7 +56,7 @@ void pk_error_type2(Pocket lisp, PKAtom *found, PK_TYPE expected1, PK_TYPE expec
     pk_writer_string(lisp, pk_str(", "));
     pk_writer_string(lisp, pk_ident_type(expected2));
     pk_writer_string(lisp, pk_str(", got "));
-    pk_writer_atom(lisp, found);
+    pk_writer_atom_with_error_rules(lisp, found);
     pk_error_writer(lisp);
 }
 
@@ -69,7 +69,7 @@ void pk_error_type3(Pocket lisp, PKAtom *found, PK_TYPE expected1, PK_TYPE expec
     pk_writer_string(lisp, pk_str(", "));
     pk_writer_string(lisp, pk_ident_type(expected3));
     pk_writer_string(lisp, pk_str(", got "));
-    pk_writer_atom(lisp, found);
+    pk_writer_atom_with_error_rules(lisp, found);
     pk_error_writer(lisp);
 }
 
@@ -84,7 +84,7 @@ void pk_error_type4(Pocket lisp, PKAtom *found, PK_TYPE expected1, PK_TYPE expec
     pk_writer_string(lisp, pk_str(", "));
     pk_writer_string(lisp, pk_ident_type(expected4));
     pk_writer_string(lisp, pk_str(", got "));
-    pk_writer_atom(lisp, found);
+    pk_writer_atom_with_error_rules(lisp, found);
     pk_error_writer(lisp);
 }
 
@@ -101,7 +101,7 @@ void pk_error_type5(Pocket lisp, PKAtom *found, PK_TYPE expected1, PK_TYPE expec
     pk_writer_string(lisp, pk_str(", "));
     pk_writer_string(lisp, pk_ident_type(expected5));
     pk_writer_string(lisp, pk_str(", got "));
-    pk_writer_atom(lisp, found);
+    pk_writer_atom_with_error_rules(lisp, found);
     pk_error_writer(lisp);
 }
 
