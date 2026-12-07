@@ -7,9 +7,11 @@
   (prettify-file-save "./src/lisp/std.pk" "./example/pretty.pk"))
 
 (defun repl-quit ()
+  :doc "Quits the repl."
   (setq repl-running nil))
 
 (defun parse-eval-print (string)
+  :doc "In pseudo code runs (print (evlist (parse-exprlist)))."
   (print (catch 'error
       (var forms (parse-exprlist string))
       (var result nil)

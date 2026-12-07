@@ -11,9 +11,11 @@
  "  (prettify-file-save \"./src/lisp/std.pk\" \"./example/pretty.pk\"))\n" \
  "\n" \
  "(defun repl-quit ()\n" \
+ "  :doc \"Quits the repl.\"\n" \
  "  (setq repl-running nil))\n" \
  "\n" \
  "(defun parse-eval-print (string)\n" \
+ "  :doc \"In pseudo code runs (print (evlist (parse-exprlist))).\"\n" \
  "  (print (catch 'error\n" \
  "      (var forms (parse-exprlist string))\n" \
  "      (var result nil)\n" \

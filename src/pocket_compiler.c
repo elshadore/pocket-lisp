@@ -790,7 +790,7 @@ void pk_compile_value(Pocket lisp, PKCompiler *c, PKAtom *value) {
     }
 }
 
-PKAtomLFun *pk_compile_compile(Pocket lisp, PKCompiler *c, pk_u8 args, pk_u8 arity, pk_u8 options) {
+PKAtomLFun *pk_compile_compile(Pocket lisp, PKCompiler *c, pk_u8 args, pk_u8 arity, pk_u8 options, PKAtom *props) {
     PKAtomLFun *result = (PKAtomLFun *)pk_atom_alloc(lisp);
 
     for (pk_u32 i = c->atoms.count; i < c->atoms.capacity; ++i) {
@@ -817,21 +817,42 @@ PKAtomLFun *pk_compile_compile(Pocket lisp, PKCompiler *c, pk_u8 args, pk_u8 ari
     };
     result->props = PK_HASHMAP_EMPTY;
 
+    pk_atom_lfun_put_alist(lisp, result, props);
+
     c->transferred = true;
 
     return result;
 }
 
 PKBodyProps pk_strip_props(Pocket lisp, PKAtom *body) {
-    
+    PKAccum props = pk_accum_new(lisp);
+    PKAtom *iter = body;
+    while (pk_atom_is_cons(iter)) {
+        PKAtom *key = iter->cons.car;
+        if (!pk_atom_is_keyword(key)) {
+            break;
+        }
+        PKAtom *rest = iter->cons.cdr;
+        if (!pk_atom_is_cons(rest)) {
+            break;
+        }
+        PKAtom *value = rest->cons.car;
+        pk_accum_push(&props, (PKAtom *)pk_atom_cons(lisp, key, value));
+        iter = rest->cons.cdr;
+    }
+    return (PKBodyProps){
+        .props = props.head,
+        .body = iter,
+    };
 }
 
 PKAtomLFun *pk_compile_lambda_(Pocket lisp, PKCompiler *c, PKAtom *args, PKAtom *body) {
     PKLambdaArgs lambda = pk_compile_lambda_args(lisp, c, args);
-    pk_compile_evlist(lisp, c, body);
+    PKBodyProps bp = pk_strip_props(lisp, body);
+    pk_compile_evlist(lisp, c, bp.body);
     pk_cmp_push_byte(lisp, c, PK_OP_RET);
 
-    return pk_compile_compile(lisp, c, lambda.args, lambda.arity, lambda.option);
+    return pk_compile_compile(lisp, c, lambda.args, lambda.arity, lambda.option, bp.props);
 }
 
 void pk_compile_lambda_body(void *user_closure, Pocket lisp) {
@@ -872,7 +893,7 @@ void pk_atom_compile_body(void *user_closure, Pocket lisp) {
     }
     pk_cmp_push_byte(lisp, &data->c, PK_OP_RET);
 
-    data->result = (PKAtom *)pk_compile_compile(lisp, &data->c, 0, PK_INT_ARITY_NORMAL, 0);
+    data->result = (PKAtom *)pk_compile_compile(lisp, &data->c, 0, PK_INT_ARITY_NORMAL, 0, &PK_ATOM_NIL);
     pk_stack_push(lisp, data->result);
 }
 
