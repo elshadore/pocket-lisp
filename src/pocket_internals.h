@@ -554,7 +554,6 @@ typedef struct PKCache_ {
 } PKCache;
 
 typedef struct PKGarbageCollect_ {
-    PK_GC mode;
     pk_u32 auto_collections;
     pk_u32 manual_collections;
     pk_u32 atoms_collected;
@@ -562,7 +561,6 @@ typedef struct PKGarbageCollect_ {
 } PKGarbageCollect;
 
 #define PK_GARBAGE_COLLECT_EMPTY (PKGarbageCollect) { \
-    .mode = PK_GC_AUTO, \
     .auto_collections = 0, \
     .manual_collections = 0, \
     .atoms_collected = 0, \

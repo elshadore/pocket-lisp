@@ -117,13 +117,38 @@ bool pk_gc_set_enable(Pocket lisp, bool enabled) {
 }
 
 PK_GC pk_gc_mode_set(Pocket lisp, PK_GC mode) {
-    PK_GC old = lisp->gc.mode;
-    lisp->gc.mode = mode;
+    PK_GC old = pk_gc_mode(lisp);
+    switch (mode) {
+        case PK_GC_OFF: {
+            pk_env_set(lisp, PK_ENV_VAR, lisp->cache.gc_mode, &PK_ATOM_NIL);
+            break;
+        }
+        case PK_GC_AUTO: {
+            pk_env_set(lisp, PK_ENV_VAR, lisp->cache.gc_mode, &PK_ATOM_NIL);
+            break;
+        }
+        case PK_GC_MANUAL: {
+            pk_env_set(lisp, PK_ENV_VAR, lisp->cache.gc_mode, &PK_ATOM_NIL);
+            break;
+        }
+        default: break;
+    }
     return old;
 }
 
 PK_GC pk_gc_mode(Pocket lisp) {
-    return lisp->gc.mode;
+    PKAtom *result = pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.gc_mode);
+    if (pk_atom_is_nil(result)) {
+        return PK_GC_OFF;
+    } else if (!pk_atom_is_symbol(result)) {
+        return PK_GC_OFF;
+    } else if (result == (PKAtom *)lisp->cache.manual) {
+        return PK_GC_MANUAL;
+    } else if (result == (PKAtom *)lisp->cache.sym_auto) {
+        return PK_GC_AUTO;
+    } else {
+        return PK_GC_AUTO;
+    }
 }
 
 bool pk_atom_needs_free(PKAtom *atom) {
@@ -134,10 +159,14 @@ void pk_gc_collect_internal(Pocket lisp, PK_GC mode) {
     if (!lisp->gc.enabled) {
         return;
     }
-    if ((lisp->gc.mode == PK_GC_MANUAL) && (mode == PK_GC_AUTO)) {
+    PK_GC set_mode = pk_gc_mode(lisp);
+    if (set_mode == PK_GC_OFF) {
         return;
     }
-    if (lisp->gc.mode == PK_GC_AUTO) {
+    if ((set_mode == PK_GC_MANUAL) && (mode == PK_GC_AUTO)) {
+        return;
+    }
+    if (set_mode == PK_GC_AUTO) {
         lisp->gc.auto_collections += 1;
     } else {
         lisp->gc.manual_collections += 1;

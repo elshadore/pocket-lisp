@@ -82,7 +82,8 @@ typedef enum PK_CALL_ {
 } PK_CALL;
 
 typedef enum PK_GC_ {
-    PK_GC_AUTO = 0,
+    PK_GC_OFF = 0,
+    PK_GC_AUTO,
     PK_GC_MANUAL,
 } PK_GC;
 
