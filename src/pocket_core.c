@@ -44,10 +44,14 @@ void pk_init_cache(Pocket lisp) {
     c->binary = pk_atom_symbol(lisp, pk_str("binary"));
     c->number_print_style = pk_atom_symbol(lisp, pk_str("*number-print-style*"));
     c->pretty_printing = pk_atom_symbol(lisp, pk_str("*pretty-printing*"));
+    c->gc_mode = pk_atom_symbol(lisp, pk_str("*gc-mode*"));
+    c->sym_auto = pk_atom_symbol(lisp, pk_str("auto"));
+    c->manual = pk_atom_symbol(lisp, pk_str("manual"));
 
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.error_trace, &PK_ATOM_TRUE);
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.pretty_printing, &PK_ATOM_TRUE);
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.number_print_style, (PKAtom *)c->decimal);
+    pk_env_set(lisp, PK_ENV_VAR, lisp->cache.gc_mode, (PKAtom *)c->sym_auto);
 }
 
 Pocket pk_init(void *user_env) {

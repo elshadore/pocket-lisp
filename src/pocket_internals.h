@@ -500,6 +500,9 @@ struct PKPool_ {
     .binary = NULL, \
     .number_print_style = NULL, \
     .pretty_printing = NULL, \
+    .gc_mode = NULL, \
+    .sym_auto = NULL, \
+    .manual = NULL, \
 }
 
 typedef struct PKCache_ {
@@ -545,6 +548,9 @@ typedef struct PKCache_ {
     PKAtomSymbol *binary;
     PKAtomSymbol *number_print_style;
     PKAtomSymbol *pretty_printing;
+    PKAtomSymbol *gc_mode;
+    PKAtomSymbol *sym_auto;
+    PKAtomSymbol *manual;
 } PKCache;
 
 typedef struct PKGarbageCollect_ {
