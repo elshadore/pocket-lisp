@@ -13,25 +13,24 @@ pk_u32 pk_grow_capacity(Pocket lisp, pk_u32 old_capacity, pk_u32 init_capacity) 
     }
 }
 
-void *pk_malloc(Pocket lisp, pk_u32 size) {
-    void *result = malloc(size);
-    if ((result == NULL) && (size > 0)) {
+void *pk_malloc(Pocket lisp, size_t size) {
+    void *result = (lisp->alloc)(lisp->user_env, NULL, 0, size);
+    if (result == NULL) {
         pk_error_oom(lisp);
     }
     return result;
 }
 
-void *pk_realloc(Pocket lisp, void *ptr, pk_u32 new_size) {
-    void *result = realloc(ptr, new_size);
+void *pk_realloc(Pocket lisp, void *ptr, size_t old_size, size_t new_size) {
+    void *result = (lisp->alloc)(lisp->user_env, ptr, old_size, new_size);
     if ((result == NULL) && (new_size > 0)) {
         pk_error_oom(lisp);
     }
     return result;
 }
 
-void pk_free(Pocket lisp, void *ptr) {
-    (void)lisp;
-    free(ptr);
+void pk_free(Pocket lisp, void *ptr, size_t old_size) {
+    (lisp->alloc)(lisp->user_env, ptr, old_size, 0);
 }
 
 void pk_pool_expand(Pocket lisp) {

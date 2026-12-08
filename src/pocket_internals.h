@@ -634,9 +634,9 @@ extern PKAtomNumber PK_ATOM_NUMBER_CACHE[PK_ATOM_NUMBER_CACHE_LENGTH];
 
 pk_u32 pk_grow_capacity(Pocket lisp, pk_u32 old_capacity, pk_u32 init_capacity);
     
-void *pk_malloc(Pocket lisp, pk_u32 size);
-void *pk_realloc(Pocket lisp, void *ptr, pk_u32 new_size);
-void pk_free(Pocket lisp, void *ptr);
+void *pk_malloc(Pocket lisp, size_t size);
+void *pk_realloc(Pocket lisp, void *ptr, size_t old_size, size_t new_size);
+void pk_free(Pocket lisp, void *ptr, size_t old_size);
 
 void pk_pool_expand(Pocket lisp);
 

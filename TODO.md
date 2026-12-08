@@ -71,6 +71,11 @@ The todo list for POCKET LISP
     - generate lambda lists for c functions
     - lambda list property? (for customization)
     
+- [ ] rename pp-str
+  - pp -> pretty-print
+  - pp-str -> format-pretty
+  - does format inherit *pretty-print*
+  
 - [ ] Testing Suite
 
 - [ ] Document C Functions

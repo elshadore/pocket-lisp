@@ -1,6 +1,19 @@
 #include "../include/pocket.h"
 #include "repl.h"
+#include <stdlib.h>
 #include <stdio.h>
+
+void *repl_alloc(void *user_env, void *ptr, size_t old_size, size_t new_size) {
+    (void)user_env;
+    if (new_size == 0) {
+        free(ptr);
+        return NULL;
+    } else if (old_size == 0) {
+        return malloc(new_size);
+    } else {
+        return realloc(ptr, new_size);   
+    }
+}
 
 typedef struct Repl_ {
     int argc;
@@ -31,7 +44,7 @@ void run_repl(void *user_closure, Pocket lisp) {
 }
 
 int main(int argc, char **argv) {
-    Pocket lisp = pk_init(NULL, NULL);
+    Pocket lisp = pk_init(NULL, repl_alloc);
     if (lisp == NULL) {
         fprintf(stderr, "lisp failed to init");
         return 1;
