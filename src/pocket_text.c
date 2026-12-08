@@ -45,7 +45,7 @@ bool pk_str_eq(PKStr a, PKStr b) {
 }
 
 bool pk_char_is_utf8_continuation(pk_u8 byte) {
-    return (byte & 0xC0) == 0x80;
+    return (byte & 0b11000000) == 0b10000000;
 }
 
 pk_u32 pk_str_utf8_sequence(PKStr string, pk_u32 index) {
@@ -53,47 +53,47 @@ pk_u32 pk_str_utf8_sequence(PKStr string, pk_u32 index) {
         return 0;
     }
 
-    pk_u8 b0 = (pk_u8)string.c[index];
+    pk_u8 byte0 = (pk_u8)string.c[index];
 
-    if (b0 < 0x80) {
+    if (byte0 < 0b10000000) {
         return 1;
     }
 
-    if (b0 < 0xC2) {
+    if (byte0 < 0b11000010) {
         return 0;
     }
 
-    if (b0 < 0xE0) {
+    if (byte0 < 0b11100000) {
         if (string.length - index < 2) return 0;
         if (!pk_char_is_utf8_continuation((pk_u8)string.c[index + 1])) return 0;
         return 2;
     }
 
-    if (b0 < 0xF0) {
+    if (byte0 < 0b11110000) {
         if (string.length - index < 3) return 0;
 
-        pk_u8 b1 = (pk_u8)string.c[index + 1];
-        pk_u8 b2 = (pk_u8)string.c[index + 2];
+        pk_u8 byte1 = (pk_u8)string.c[index + 1];
+        pk_u8 byte2 = (pk_u8)string.c[index + 2];
 
-        if (!pk_char_is_utf8_continuation(b1)) return 0;
-        if (!pk_char_is_utf8_continuation(b2)) return 0;
-        if (b0 == 0xE0 && b1 < 0xA0) return 0;
-        if (b0 == 0xED && b1 >= 0xA0) return 0;
+        if (!pk_char_is_utf8_continuation(byte1)) return 0;
+        if (!pk_char_is_utf8_continuation(byte2)) return 0;
+        if (byte0 == 0b11100000 && byte1 < 0b10100000) return 0;
+        if (byte0 == 0b11101101 && byte1 >= 0b10100000) return 0;
         return 3;
     }
 
-    if (b0 < 0xF5) {
+    if (byte0 < 0b11110101) {
         if (string.length - index < 4) return 0;
 
-        pk_u8 b1 = (pk_u8)string.c[index + 1];
-        pk_u8 b2 = (pk_u8)string.c[index + 2];
-        pk_u8 b3 = (pk_u8)string.c[index + 3];
+        pk_u8 byte1 = (pk_u8)string.c[index + 1];
+        pk_u8 byte2 = (pk_u8)string.c[index + 2];
+        pk_u8 byte3 = (pk_u8)string.c[index + 3];
 
-        if (!pk_char_is_utf8_continuation(b1)) return 0;
-        if (!pk_char_is_utf8_continuation(b2)) return 0;
-        if (!pk_char_is_utf8_continuation(b3)) return 0;
-        if (b0 == 0xF0 && b1 < 0x90) return 0;
-        if (b0 == 0xF4 && b1 >= 0x90) return 0;
+        if (!pk_char_is_utf8_continuation(byte1)) return 0;
+        if (!pk_char_is_utf8_continuation(byte2)) return 0;
+        if (!pk_char_is_utf8_continuation(byte3)) return 0;
+        if (byte0 == 0b11110000 && byte1 < 0b10010000) return 0;
+        if (byte0 == 0b11110100 && byte1 >= 0b10010000) return 0;
         return 4;
     }
 
