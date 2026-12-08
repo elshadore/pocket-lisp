@@ -488,8 +488,6 @@ void pk_compile_unwind_protect(Pocket lisp, PKCompiler *c, PKAtom *args) {
     PKAtomCons *a = pk_atom_assert_cons(lisp, args);
 
     pk_cmp_push_byte(lisp, c, PK_OP_UNWIND_PROTECT_BEGIN);
-    pk_cmp_load_nil(lisp, c);
-    pk_cmp_load_nil(lisp, c);
 
     PKAtom *lfun = pk_atom_compile(lisp, PK_CALL_FUN, a->car, PK_MODE_EXPRESSION);
     pk_cmp_load(lisp, c, lfun);
