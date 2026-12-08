@@ -299,20 +299,14 @@ PKAtom *pk_generic_property_put(Pocket lisp, PKAtom *pobj, PKAtom *key, PKAtom *
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_put(lisp, (PKAtomCFun *)pobj, key, value);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_put(lisp, (PKAtomCFun *)pobj, key, value);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_put(lisp, (PKAtomLFun *)pobj, key, value);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_put(lisp, (PKAtomLFun *)pobj, key, value);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_put(lisp, (PKAtomObject *)pobj, key, value);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -326,20 +320,14 @@ PKAtom *pk_generic_property_get(Pocket lisp, PKAtom *pobj, PKAtom *key) {
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_get(lisp, (PKAtomCFun *)pobj, key);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_get(lisp, (PKAtomCFun *)pobj, key);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_get(lisp, (PKAtomLFun *)pobj, key);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_get(lisp, (PKAtomLFun *)pobj, key);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_get(lisp, (PKAtomObject *)pobj, key);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -353,20 +341,14 @@ PKAtom *pk_generic_property_get_or(Pocket lisp, PKAtom *pobj, PKAtom *key, PKAto
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_get_or(lisp, (PKAtomCFun *)pobj, key, or);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_get_or(lisp, (PKAtomCFun *)pobj, key, or);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_get_or(lisp, (PKAtomLFun *)pobj, key, or);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_get_or(lisp, (PKAtomLFun *)pobj, key, or);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_get_or(lisp, (PKAtomObject *)pobj, key, or);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -380,20 +362,14 @@ PKAtom *pk_generic_property_remove(Pocket lisp, PKAtom *pobj, PKAtom *key) {
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_remove(lisp, (PKAtomCFun *)pobj, key);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_remove(lisp, (PKAtomCFun *)pobj, key);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_remove(lisp, (PKAtomLFun *)pobj, key);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_remove(lisp, (PKAtomLFun *)pobj, key);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_remove(lisp, (PKAtomObject *)pobj, key);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -407,20 +383,14 @@ bool pk_generic_property_is_property(Pocket lisp, PKAtom *pobj, PKAtom *key) {
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_is_property(lisp, (PKAtomCFun *)pobj, key);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_is_property(lisp, (PKAtomCFun *)pobj, key);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_is_property(lisp, (PKAtomLFun *)pobj, key);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_is_property(lisp, (PKAtomLFun *)pobj, key);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_is_property(lisp, (PKAtomObject *)pobj, key);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return false;
         }
     }
@@ -434,20 +404,14 @@ PKAtom *pk_generic_properties(Pocket lisp, PKAtom *pobj) {
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_to_plist(lisp, (PKAtomCFun *)pobj);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_to_plist(lisp, (PKAtomCFun *)pobj);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_to_plist(lisp, (PKAtomLFun *)pobj);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_to_plist(lisp, (PKAtomLFun *)pobj);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_to_plist(lisp, (PKAtomObject *)pobj);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -461,20 +425,14 @@ PKAtom *pk_generic_property_put_plist(Pocket lisp, PKAtom *pobj, PKAtom *plist) 
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_put_plist(lisp, (PKAtomCFun *)pobj, plist);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_put_plist(lisp, (PKAtomCFun *)pobj, plist);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_put_plist(lisp, (PKAtomLFun *)pobj, plist);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_put_plist(lisp, (PKAtomLFun *)pobj, plist);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_put_plist(lisp, (PKAtomObject *)pobj, plist);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -488,20 +446,14 @@ PKAtom *pk_generic_property_put_alist(Pocket lisp, PKAtom *pobj, PKAtom *alist) 
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_put_alist(lisp, (PKAtomCFun *)pobj, alist);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_put_alist(lisp, (PKAtomCFun *)pobj, alist);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_put_alist(lisp, (PKAtomLFun *)pobj, alist);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_put_alist(lisp, (PKAtomLFun *)pobj, alist);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_put_alist(lisp, (PKAtomObject *)pobj, alist);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -515,20 +467,14 @@ PKAtom *pk_generic_property_set_all(Pocket lisp, PKAtom *pobj, PKAtom *plist) {
         case PK_ATOMTY_CFUN: {
             return pk_atom_property_set_all(lisp, pobj, &pobj->cfun.props, plist);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_property_set_all(lisp, pobj, &pobj->cmacro.props, plist);
-        }
         case PK_ATOMTY_LFUN: {
             return pk_atom_property_set_all(lisp, pobj, &pobj->lfun.props, plist);
-        }
-        case PK_ATOMTY_LMACRO: {
-            return pk_atom_property_set_all(lisp, pobj, &pobj->lmacro.props, plist);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_property_set_all(lisp, pobj, &pobj->object.props, plist);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -542,20 +488,14 @@ PKAtom *pk_generic_properties_to_alist(Pocket lisp, PKAtom *pobj) {
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_to_alist(lisp, (PKAtomCFun *)pobj);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_to_alist(lisp, (PKAtomCFun *)pobj);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_to_alist(lisp, (PKAtomLFun *)pobj);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_to_alist(lisp, (PKAtomLFun *)pobj);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_to_alist(lisp, (PKAtomObject *)pobj);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }
@@ -569,20 +509,14 @@ PKAtom *pk_generic_property_clear(Pocket lisp, PKAtom *pobj) {
         case PK_ATOMTY_CFUN: {
             return pk_atom_cfun_properties_clear(lisp, (PKAtomCFun *)pobj);
         }
-        case PK_ATOMTY_CMACRO: {
-            return pk_atom_cfun_properties_clear(lisp, (PKAtomCFun *)pobj);
-        }
         case PK_ATOMTY_LFUN: {
-            return pk_atom_lfun_properties_clear(lisp, (PKAtomLFun *)pobj);
-        }
-        case PK_ATOMTY_LMACRO: {
             return pk_atom_lfun_properties_clear(lisp, (PKAtomLFun *)pobj);
         }
         case PK_ATOMTY_OBJECT: {
             return pk_atom_object_properties_clear(lisp, (PKAtomObject *)pobj);
         }
         default: {
-            pk_error_type4(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_MACRO, PK_TYPE_OBJECT);
+            pk_error_type3(lisp, pobj, PK_TYPE_SYMBOL, PK_TYPE_FUNCTION, PK_TYPE_OBJECT);
             return &PK_ATOM_NIL;
         }
     }

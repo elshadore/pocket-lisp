@@ -58,8 +58,6 @@ PKAtomKind pk_atom_kind(PKAtom *atom) {
         case PK_ATOMTY_BLOB: return PK_ATOMKIND_VALUE;
         case PK_ATOMTY_CFUN: return PK_ATOMKIND_VALUE;
         case PK_ATOMTY_LFUN: return PK_ATOMKIND_VALUE;
-        case PK_ATOMTY_CMACRO: return PK_ATOMKIND_VALUE;
-        case PK_ATOMTY_LMACRO: return PK_ATOMKIND_VALUE;
         default: return PK_ATOMKIND_VALUE;
     }
 }
@@ -447,8 +445,6 @@ PK_TYPE pk_atom_typeof(PKAtom *atom) {
         case PK_ATOMTY_OBJECT: return PK_TYPE_OBJECT;
         case PK_ATOMTY_CFUN: return PK_TYPE_FUNCTION;
         case PK_ATOMTY_LFUN: return PK_TYPE_FUNCTION;
-        case PK_ATOMTY_CMACRO: return PK_TYPE_MACRO;
-        case PK_ATOMTY_LMACRO: return PK_TYPE_MACRO;
         case PK_ATOMTY_BLOB: return PK_TYPE_BLOB;
         default: return PK_TYPE_UNKNOWN;
     }

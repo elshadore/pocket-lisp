@@ -838,7 +838,7 @@ void pk_fun_is_object(void *user_closure, Pocket lisp) {
 
 void pk_fun_is_macro(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    pk_push_bool(lisp, pk_atom_is_macro(pk_stack_get(lisp, 1)));
+    pk_push_bool(lisp, pk_atom_is_macro(lisp, pk_stack_get(lisp, 1)));
 }
 
 void pk_fun_map(void *user_closure, Pocket lisp) {

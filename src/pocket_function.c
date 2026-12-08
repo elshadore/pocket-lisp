@@ -22,11 +22,7 @@ PKAtomCFun *pk_atom_cfun(Pocket lisp, void *user_closure, PKFun fun, PK_CALL cal
     
     PKAtomCFun *atom = (PKAtomCFun *)pk_atom_alloc(lisp);
 
-    if (call == PK_CALL_FUN) {
-        atom->header.type = PK_ATOMTY_CFUN;
-    } else {
-        atom->header.type = PK_ATOMTY_CMACRO;
-    }
+    atom->header.type = PK_ATOMTY_CFUN;
     
     atom->user_closure = user_closure;
     atom->fun = fun;
@@ -36,6 +32,10 @@ PKAtomCFun *pk_atom_cfun(Pocket lisp, void *user_closure, PKFun fun, PK_CALL cal
         .options = args->options,
     };
     atom->props = PK_HASHMAP_EMPTY;
+
+    if (call == PK_CALL_MACRO) {
+        pk_atom_cfun_put(lisp, atom, (PKAtom *)lisp->cache.kw_macro, &PK_ATOM_TRUE);
+    }
 
     return atom;
 }
@@ -242,18 +242,7 @@ PKAtomLFun *pk_atom_assert_lfun(Pocket lisp, PKAtom *atom) {
 }
 
 PKAtomLFun *pk_atom_assert_lfun_or_lmacro(Pocket lisp, PKAtom *atom) {
-    if (pk_atom_is_lfun(atom)) {
-        return (PKAtomLFun *)atom;
-    }
-    if (pk_atom_is_lmacro(atom)) {
-        return (PKAtomLFun *)atom;
-    }
-    PKStr ty = pk_ident_atomty(atom->header.type);
-    pk_writer_reset(lisp);
-    pk_writer_string(lisp, pk_str("pk_atom_assert_lfun_or_lmacro: expected a lfun or lmacro, got "));
-    pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
-    pk_error_writer(lisp);
-    return (PKAtomLFun *)atom;
+    return pk_atom_assert_lfun(lisp, atom);
 }
 
 PKAtomCFun *pk_atom_assert_cfun(Pocket lisp, PKAtom *atom) {

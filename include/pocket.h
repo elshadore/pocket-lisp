@@ -101,7 +101,6 @@ typedef enum PK_TYPE_ {
     PK_TYPE_ARRAY,
     PK_TYPE_OBJECT,
     PK_TYPE_FUNCTION,
-    PK_TYPE_MACRO,
     PK_TYPE_BLOB,
 } PK_TYPE;
 

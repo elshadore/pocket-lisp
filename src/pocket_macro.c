@@ -185,7 +185,7 @@ bool pk_macroexpand1_(Pocket lisp, int atom) {
 
         PKAtomSymbol *asymbol = (PKAtomSymbol *)head;
         PKAtom *get = pk_env_fetch_or_undefined(lisp, PK_ENV_FUN, asymbol);
-        if (pk_atom_is_macro(get)) {
+        if (pk_atom_is_macro(lisp, get)) {
             PKAtom *rest = a->cons.cdr;
             pk_atom_apply_atom(lisp, PK_CALL_MACRO, get, rest);
             lisp->stack.e[abs] = pk_stack_head(lisp);
@@ -208,14 +208,18 @@ bool pk_macroexpand_(Pocket lisp, int atom) {
     }
 }
 
-bool pk_atom_is_cmacro(PKAtom *atom) {
-    return atom->header.type == PK_ATOMTY_CMACRO;
-}
-
-bool pk_atom_is_lmacro(PKAtom *atom) {
-    return atom->header.type == PK_ATOMTY_LMACRO;
-}
-
-bool pk_atom_is_macro(PKAtom *atom) {
-    return pk_atom_is_cmacro(atom) || pk_atom_is_lmacro(atom);
+bool pk_atom_is_macro(Pocket lisp, PKAtom *atom) {
+    switch (atom->header.type) {
+        case PK_ATOMTY_CFUN: {
+            PKAtom *value = pk_atom_cfun_get_or(lisp, (PKAtomCFun *)atom, (PKAtom *)lisp->cache.kw_macro, &PK_ATOM_NIL);
+            return pk_atom_is_true(value);
+        }
+        case PK_ATOMTY_LFUN: {
+            PKAtom *value = pk_atom_lfun_get_or(lisp, (PKAtomLFun *)atom, (PKAtom *)lisp->cache.kw_macro, &PK_ATOM_NIL);
+            return pk_atom_is_true(value);
+        }
+        default: {
+            return false;
+        }
+    }
 }

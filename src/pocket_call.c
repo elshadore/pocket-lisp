@@ -120,10 +120,8 @@ PKCallConv pk_callconv(Pocket lisp, PKAtom *function, pk_u32 args) {
     switch (function->header.type) {
         case PK_ATOMTY_CFUN: return pk_callconv_(lisp, PK_FUNTY_C, args, function->cfun.arity);
         case PK_ATOMTY_LFUN: return pk_callconv_(lisp, PK_FUNTY_LISP, args, function->lfun.arity);
-        case PK_ATOMTY_CMACRO: return pk_callconv_(lisp, PK_FUNTY_C, args, function->cmacro.arity);
-        case PK_ATOMTY_LMACRO: return pk_callconv_(lisp, PK_FUNTY_LISP, args, function->lmacro.arity);
         default: {
-            pk_error_type2(lisp, function, PK_TYPE_FUNCTION, PK_TYPE_MACRO);
+            pk_error_type(lisp, function, PK_TYPE_FUNCTION);
             return PK_CALLCONV_EMPTY;
         }
     }
@@ -177,36 +175,31 @@ void pk_funcall_(Pocket lisp, PK_CALL call, pk_u32 args) {
     }
 
     pk_frame_push(lisp, symbol, cc.args);
-    
-    if (call == PK_CALL_FUN) {
-        switch (function->header.type) {
-            case PK_ATOMTY_CFUN: {
-                pk_atom_cfun_exec(lisp, (PKAtomCFun *)function);
-                break;
-            }
-            case PK_ATOMTY_LFUN: {
-                pk_atom_lfun_exec(lisp, (PKAtomLFun *)function);
-                break;
-            }
-            default: {
-                pk_error_type(lisp, function, PK_TYPE_FUNCTION);
-                break;
-            }
+
+    {
+        bool macro = pk_atom_is_macro(lisp, function);
+        if (macro && (call == PK_CALL_FUN)) {
+            pk_errors(lisp, pk_str("expected a function, got a macro"));
+            return;
         }
-    } else {
-        switch (function->header.type) {
-            case PK_ATOMTY_CMACRO: {
-                pk_atom_cfun_exec(lisp, (PKAtomCFun *)function);
-                break;
-            }
-            case PK_ATOMTY_LMACRO: {
-                pk_atom_lfun_exec(lisp, (PKAtomLFun *)function);
-                break;
-            }
-            default: {
-                pk_error_type(lisp, function, PK_TYPE_MACRO);
-                break;
-            }
+        if (!macro && (call == PK_CALL_MACRO)) {
+            pk_errors(lisp, pk_str("expected a macro, got a function"));
+            return;
+        }
+    }
+
+    switch (function->header.type) {
+        case PK_ATOMTY_CFUN: {
+            pk_atom_cfun_exec(lisp, (PKAtomCFun *)function);
+            break;
+        }
+        case PK_ATOMTY_LFUN: {
+            pk_atom_lfun_exec(lisp, (PKAtomLFun *)function);
+            break;
+        }
+        default: {
+            pk_error_type(lisp, function, PK_TYPE_FUNCTION);
+            break;
         }
     }
     

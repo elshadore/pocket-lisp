@@ -801,11 +801,7 @@ PKAtomLFun *pk_compile_compile(Pocket lisp, PKCompiler *c, pk_u8 args, pk_u8 ari
         c->bc.e[i] = PK_OP_ILLEGAL;
     }
 
-    if (c->type == PK_CALL_FUN) {
-        result->header.type = PK_ATOMTY_LFUN;
-    } else {
-        result->header.type = PK_ATOMTY_LMACRO;
-    }
+    result->header.type = PK_ATOMTY_LFUN;
     result->atoms.e = c->atoms.e;
     result->atoms.length = c->atoms.capacity;
     result->bc.e = c->bc.e;

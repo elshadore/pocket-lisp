@@ -191,9 +191,7 @@ typedef struct PKCallConv_ {
 #define PK_ATOMTY_OBJECT (12)
 #define PK_ATOMTY_CFUN (13)
 #define PK_ATOMTY_LFUN (14)
-#define PK_ATOMTY_CMACRO (15)
-#define PK_ATOMTY_LMACRO (16)
-#define PK_ATOMTY_BLOB (17)
+#define PK_ATOMTY_BLOB (15)
 
 typedef enum PKAtomKind_ {
     PK_ATOMKIND_VALUE = 0,
@@ -398,8 +396,6 @@ typedef union PKAtomData_ {
     PKAtomCons cons;
     PKAtomCFun cfun;
     PKAtomLFun lfun;
-    PKAtomCFun cmacro;
-    PKAtomLFun lmacro;
     PKAtomArray array;
     PKAtomObject object;
     PKAtomBlob blob;
@@ -689,11 +685,7 @@ bool pk_atom_is_function(PKAtom *atom);
 bool pk_atom_is_array(PKAtom *atom);
 bool pk_atom_is_object(PKAtom *atom);
 bool pk_atom_is_immortal(PKAtom *atom);
-bool pk_atom_is_cmacro(PKAtom *atom);
-bool pk_atom_is_macro(PKAtom *atom);
-bool pk_atom_is_lmacro(PKAtom *atom);
-
-bool pk_atom_is_macro(PKAtom *atom);
+bool pk_atom_is_macro(Pocket lisp, PKAtom *atom);
 
 PKAtom *pk_atom_assert_nil(Pocket lisp, PKAtom *atom);
 PKAtomCons *pk_atom_assert_cons(Pocket lisp, PKAtom *atom);

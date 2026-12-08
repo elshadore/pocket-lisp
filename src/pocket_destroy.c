@@ -14,18 +14,8 @@ void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
             pk_hashmap_deinit(lisp, &atom->lfun.props);
             break;
         }
-        case PK_ATOMTY_LMACRO: {
-            pk_blob_free(lisp, &atom->lmacro.bc);
-            pk_atoms_free(lisp, &atom->lmacro.atoms);
-            pk_hashmap_deinit(lisp, &atom->lmacro.props);
-            break;
-        }
         case PK_ATOMTY_CFUN: {
             pk_hashmap_deinit(lisp, &atom->cfun.props);
-            break;
-        }
-        case PK_ATOMTY_CMACRO: {
-            pk_hashmap_deinit(lisp, &atom->cmacro.props);
             break;
         }
         case PK_ATOMTY_SYMBOL: {

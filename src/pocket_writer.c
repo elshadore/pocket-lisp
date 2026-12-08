@@ -560,14 +560,6 @@ void pk_writer_write_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags) {
             pk_writer_simple_function(lisp, atom, pk_str("Function:Lisp"), atom->lfun.arity);
             break;
         }
-        case PK_ATOMTY_CMACRO: {
-            pk_writer_simple_function(lisp, atom, pk_str("Macro:C"), atom->cmacro.arity);
-            break;
-        }
-        case PK_ATOMTY_LMACRO: {
-            pk_writer_simple_function(lisp, atom, pk_str("Macro:Lisp"), atom->lmacro.arity);
-            break;
-        }
         case PK_ATOMTY_BLOB: {
             pk_writer_atom_blob(lisp, &atom->blob, flags);
             break;
