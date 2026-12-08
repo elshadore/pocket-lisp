@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-void pk_frame_push(Pocket lisp, PKAtom *function, PKAtom *cache, pk_u32 arity) {
+void pk_frame_push(Pocket lisp, PKAtom *ident, PKAtom *cache, pk_u32 arity) {
     if (lisp->frames.count >= lisp->frames.capacity) {
         pk_u32 new_capacity = pk_grow_capacity(lisp, lisp->frames.capacity, 16);
         PKFrame *new_e = pk_realloc(lisp, lisp->frames.e, lisp->frames.capacity * sizeof(PKFrame), new_capacity * sizeof(PKFrame));
@@ -19,7 +19,7 @@ void pk_frame_push(Pocket lisp, PKAtom *function, PKAtom *cache, pk_u32 arity) {
         .stack_length = 0,
         .let_offset = lets_offset,
         .mode = PK_FRAME_MODE_NORMAL,
-        .function = function,
+        .ident = ident,
         .cache = cache,
         .jmp = NULL,
     };

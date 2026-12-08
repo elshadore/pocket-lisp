@@ -37,12 +37,12 @@ void pk_stacktrace_internal(Pocket lisp, PKAtom *reason) {
     pk_writer_newline(lisp);
 
     PKFrame *frame = &lisp->current_frame;
-    pk_stacktrace_internal_stack(lisp, frame->function, 0, frame->stack_offset, lisp->stack.count);
+    pk_stacktrace_internal_stack(lisp, frame->ident, 0, frame->stack_offset, lisp->stack.count);
 
     for (pk_u32 i = 0; i < lisp->frames.count; ++i) {
         pk_u32 index = lisp->frames.count - i - 1;
         PKFrame *frame = &lisp->frames.e[index];
-        pk_stacktrace_internal_stack(lisp, frame->function, i + 1, frame->stack_offset, frame->stack_length);
+        pk_stacktrace_internal_stack(lisp, frame->ident, i + 1, frame->stack_offset, frame->stack_length);
     }
     
     pk_writer_string(lisp, pk_str("--STACKTRACE-END--"));

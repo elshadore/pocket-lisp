@@ -414,7 +414,7 @@ struct PKJmp_ {
     .catch = NULL, \
     .jmp = NULL, \
     .mode = PK_FRAME_MODE_PROTECT, \
-    .function = &PK_ATOM_NIL, \
+    .ident = &PK_ATOM_NIL, \
     .cache = &PK_ATOM_NIL, \
 }
 
@@ -429,7 +429,7 @@ typedef struct PKFrame_ {
     PKAtom *catch;
     PKJmp *jmp;
     pk_u8 mode;
-    PKAtom *function;
+    PKAtom *ident;
     PKAtom *cache;
 } PKFrame;
 
@@ -987,7 +987,7 @@ PKAtomString *pk_atom_format(Pocket lisp, PKAtom *atom);
 void pk_atom_pp(Pocket lisp, PKAtom *atom);
 PKAtomString *pk_atom_pp_string(Pocket lisp, PKAtom *atom);
 
-void pk_frame_push(Pocket lisp, PKAtom *function, PKAtom *cache, pk_u32 arity);
+void pk_frame_push(Pocket lisp, PKAtom *ident, PKAtom *cache, pk_u32 arity);
 void pk_frame_mode_set_protect(Pocket lisp);
 void pk_frame_mode_set_catch(Pocket lisp, PKAtomSymbol *symbol);
 void pk_frame_unwind(Pocket lisp);

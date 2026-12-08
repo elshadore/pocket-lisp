@@ -7,8 +7,6 @@ The todo list for POCKET LISP
 - [ ] function cloning
   - cfunction can be easily cloned
   - lisp function reference
-  - PKVM should cache bytecode and atoms
-  - PKFrame should cache function (we cache symbol, but there is an escape possiblity if we unset the symbol function)
 
 - [ ] Pretty Printing
 
