@@ -79,7 +79,11 @@ void pk_gc_mark(Pocket lisp, PKAtom *atom) {
             break;
         }
         case PK_ATOMTY_LFUN: {
-            pk_gc_mark_atoms(lisp, atom->lfun.atoms);
+            if (atom->lfun.type == PK_LFUNTY_REFERENCE) {
+                pk_gc_mark(lisp, (PKAtom *)atom->lfun.as.reference);
+            } else {
+                pk_gc_mark_atoms(lisp, atom->lfun.as.code.atoms);
+            }
             pk_gc_mark_hashmap(lisp, &atom->lfun.props);
             break;
         }

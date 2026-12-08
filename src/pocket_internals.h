@@ -346,13 +346,25 @@ typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_LIT
 } PK_OPCODE_TY;
 
-typedef struct PKAtomLFun_ {
-    PKAtomHeader header;
-    PKArity arity;
+#define PK_LFUNTY_REFERENCE (0)
+#define PK_LFUNTY_INLINE (1)
+
+typedef struct PKLFunCode_ {
     PKBlob bc;
     PKAtoms atoms;
+} PKLFunCode;
+
+typedef struct PKAtomLFun_ PKAtomLFun;
+struct PKAtomLFun_ {
+    PKAtomHeader header;
+    PKArity arity;
+    pk_u8 type;
+    union {
+        PKAtomLFun *reference;
+        PKLFunCode code;
+    } as;
     PKHashmap props;
-} PKAtomLFun;
+};
 
 typedef struct PKAtomArray_ {
     PKAtomHeader header;
@@ -928,6 +940,9 @@ PKAtom *pk_atom_list_types(Pocket lisp);
     
 void pk_atom_cfun_exec(Pocket lisp, PKAtomCFun *cfun);
 void pk_atom_lfun_exec(Pocket lisp, PKAtomLFun *lfun);
+PKAtomCFun *pk_atom_cfun_clone(Pocket lisp, PKAtomCFun *cfun);
+PKAtomLFun *pk_atom_lfun_reference(Pocket lisp, PKAtomLFun *original);
+PKAtomLFun *pk_atom_lfun_deref(PKAtomLFun *lfun);
 PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun);
 PKAtomString *pk_atom_hexdump(Pocket lisp, PKAtom *atom);
 

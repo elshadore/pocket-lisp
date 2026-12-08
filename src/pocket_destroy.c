@@ -9,8 +9,10 @@ void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
             break;
         }
         case PK_ATOMTY_LFUN: {
-            pk_blob_free(lisp, &atom->lfun.bc);
-            pk_atoms_free(lisp, &atom->lfun.atoms);
+            if (atom->lfun.type != PK_LFUNTY_REFERENCE) {
+                pk_blob_free(lisp, &atom->lfun.as.code.bc);
+                pk_atoms_free(lisp, &atom->lfun.as.code.atoms);
+            }
             pk_hashmap_deinit(lisp, &atom->lfun.props);
             break;
         }

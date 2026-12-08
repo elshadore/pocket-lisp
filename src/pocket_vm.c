@@ -3,8 +3,9 @@
 #define pk_vat(vm_) ((vm_)->op)
 
 PKVM pk_vm_init(PKAtom *lfun) {
-    PKBlob bc = lfun->lfun.bc;
-    PKAtoms atoms = lfun->lfun.atoms;
+    PKLFunCode code = pk_atom_lfun_deref((PKAtomLFun *)lfun)->as.code;
+    PKBlob bc = code.bc;
+    PKAtoms atoms = code.atoms;
     return (PKVM) {
         .bc = bc,
         .atoms = atoms,
