@@ -223,7 +223,7 @@ PKAtomString *pk_atom_string_downcase(Pocket lisp, PKAtomString *string) {
 }
 
 PKAtomString *pk_atom_string_map(Pocket lisp, PKAtomString *string, PKAtom *function) {
-    pk_frame_push(lisp, &PK_ATOM_NIL, 0);
+    pk_frame_push(lisp, &PK_ATOM_NIL, &PK_ATOM_NIL, 0);
 
     for (pk_u32 i = 0; i < string->str.length; ++i) {
         PKAtomString *character = pk_atom_string_char(lisp, string->str.c[i]);
@@ -241,7 +241,7 @@ PKAtomString *pk_atom_string_map(Pocket lisp, PKAtomString *string, PKAtom *func
 }
 
 PKAtomString *pk_atom_string_filter(Pocket lisp, PKAtomString *string, PKAtom *function) {
-    pk_frame_push(lisp, &PK_ATOM_NIL, 0);
+    pk_frame_push(lisp, &PK_ATOM_NIL, &PK_ATOM_NIL, 0);
 
     for (pk_u32 i = 0; i < string->str.length; ++i) {
         PKAtomString *character = pk_atom_string_char(lisp, string->str.c[i]);

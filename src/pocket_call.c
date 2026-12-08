@@ -174,9 +174,7 @@ void pk_funcall_(Pocket lisp, PK_CALL call, pk_u32 args) {
         pk_stack_op_list(lisp, cc.variadic_count);
     }
 
-    pk_frame_push(lisp, symbol, cc.args);
-
-    lisp->current_frame.cache = function;
+    pk_frame_push(lisp, symbol, function, cc.args);
 
     {
         bool macro = pk_atom_is_macro(lisp, function);
@@ -251,7 +249,7 @@ PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args, 
         return PK_YIELDED;
     }
 
-    pk_frame_push(lisp, frame, args);
+    pk_frame_push(lisp, frame, &PK_ATOM_NIL, args);
 
     fun(user_closure, lisp);
 
@@ -264,7 +262,7 @@ PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args, 
 }
 
 PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args) {
-    pk_frame_push(lisp, (PKAtom *)lisp->cache.protect, args);
+    pk_frame_push(lisp, (PKAtom *)lisp->cache.protect, &PK_ATOM_NIL, args);
     pk_frame_mode_set_protect(lisp);
     PK_RES result = pk_int_fastcall(lisp, user_closure, fun, args, (PKAtom *)lisp->cache.protect);
     pk_frame_return_push(lisp);
@@ -272,7 +270,7 @@ PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args) {
 }
 
 PK_RES pk_protect_noreturn(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args) {
-    pk_frame_push(lisp, (PKAtom *)lisp->cache.protect, args);
+    pk_frame_push(lisp, (PKAtom *)lisp->cache.protect, &PK_ATOM_NIL, args);
     pk_frame_mode_set_protect(lisp);
     PK_RES result = pk_int_fastcall(lisp, user_closure, fun, args, (PKAtom *)lisp->cache.protect);
     if (result == PK_YIELDED) {
@@ -284,7 +282,7 @@ PK_RES pk_protect_noreturn(Pocket lisp, void *user_closure, PKFun fun, pk_u32 ar
 }
     
 PK_RES pk_atom_catch(Pocket lisp, PKAtomSymbol *symbol, void *user_closure, PKFun fun, pk_u32 args) {
-    pk_frame_push(lisp, (PKAtom *)symbol, args);
+    pk_frame_push(lisp, (PKAtom *)symbol, &PK_ATOM_NIL, args);
     pk_frame_mode_set_catch(lisp, symbol);
     PK_RES result = pk_int_fastcall(lisp, user_closure, fun, args, (PKAtom *)symbol);
     pk_frame_return_push(lisp);

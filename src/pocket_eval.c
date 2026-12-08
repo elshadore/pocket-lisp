@@ -53,7 +53,7 @@ PK_RES pk_atom_eval_(Pocket lisp, PKAtom *expr) {
 }
 
 PK_RES pk_atom_evlist_(Pocket lisp, PKAtom *exprlist) {
-    pk_frame_push(lisp, exprlist, 0);
+    pk_frame_push(lisp, exprlist, &PK_ATOM_NIL, 0);
     pk_stack_push(lisp, exprlist);
     PKAtom *iter = exprlist;
     while (pk_atom_is_cons(iter)) {

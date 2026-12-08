@@ -126,7 +126,7 @@ void pk_vm_op_let_environment(Pocket lisp, PKVM *vm) {
     PKAtom *fun_object = slice.e[1];
 
     pk_stack_pop_unchecked(lisp, 2);
-    pk_frame_push(lisp, (PKAtom *)lisp->cache.let_environment, 0);
+    pk_frame_push(lisp, (PKAtom *)lisp->cache.let_environment, &PK_ATOM_NIL, 0);
     pk_env_let_object(lisp, PK_ENV_VAR, var_object);
     pk_env_let_object(lisp, PK_ENV_FUN, fun_object);
 
@@ -199,7 +199,7 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             return;
         }
         case PK_OP_BLOCK_BEGIN: {
-            pk_frame_push(lisp, (PKAtom *)lisp->cache.progn, 0);
+            pk_frame_push(lisp, (PKAtom *)lisp->cache.progn, &PK_ATOM_NIL, 0);
             pk_vm_inc(lisp, vm);
             return;
         }
@@ -419,7 +419,7 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             return;
         }
         case PK_OP_PROTECT_BEGIN: {
-            pk_frame_push(lisp, &PK_ATOM_NIL, 0);
+            pk_frame_push(lisp, &PK_ATOM_NIL, &PK_ATOM_NIL, 0);
             pk_frame_mode_set_protect(lisp);
             pk_vm_inc(lisp, vm);
             return;
