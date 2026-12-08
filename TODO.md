@@ -12,9 +12,6 @@ The todo list for POCKET LISP
 
 - [ ] Pretty Printing
 
-- [ ] function printing
-  - `&<Function::0:OPTIONAL::(:doc "hello")>`
-  
 - [ ] keyword arguments
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`

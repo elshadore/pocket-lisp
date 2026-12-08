@@ -176,6 +176,8 @@ void pk_funcall_(Pocket lisp, PK_CALL call, pk_u32 args) {
 
     pk_frame_push(lisp, symbol, cc.args);
 
+    lisp->current_frame.cache = function;
+
     {
         bool macro = pk_atom_is_macro(lisp, function);
         if (macro && (call == PK_CALL_FUN)) {

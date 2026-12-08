@@ -151,7 +151,8 @@ typedef struct PKLambdaArgs_ {
 } PKLambdaArgs;
 
 typedef struct PKVM_ {
-    PKAtom *lfun;
+    PKBlob bc;
+    PKAtoms atoms;
     pk_u32 curr;
     pk_u8 op;
     bool finished;
@@ -414,6 +415,7 @@ struct PKJmp_ {
     .jmp = NULL, \
     .mode = PK_FRAME_MODE_PROTECT, \
     .function = &PK_ATOM_NIL, \
+    .cache = NULL, \
 }
 
 #define PK_FRAME_MODE_NORMAL (0)
@@ -428,6 +430,7 @@ typedef struct PKFrame_ {
     PKJmp *jmp;
     pk_u8 mode;
     PKAtom *function;
+    PKAtom *cache;
 } PKFrame;
 
 #define PK_FRAMES_EMPTY (PKFrames){.e = NULL, .count = 0, .capacity = 0}

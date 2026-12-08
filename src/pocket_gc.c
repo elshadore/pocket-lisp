@@ -169,9 +169,11 @@ void pk_gc_collect_internal(Pocket lisp, PK_GC mode) {
     }
 
     pk_gc_mark(lisp, (PKAtom *)lisp->current_frame.function);
+    pk_gc_mark(lisp, (PKAtom *)lisp->current_frame.cache);
     pk_gc_mark(lisp, (PKAtom *)lisp->current_frame.catch);
     for (pk_u32 i = 0; i < lisp->frames.count; ++i) {
         pk_gc_mark(lisp, (PKAtom *)lisp->frames.e[i].function);
+        pk_gc_mark(lisp, (PKAtom *)lisp->frames.e[i].cache);
         pk_gc_mark(lisp, (PKAtom *)lisp->frames.e[i].catch);
     }
 

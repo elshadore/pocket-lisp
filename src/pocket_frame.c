@@ -20,6 +20,7 @@ void pk_frame_push(Pocket lisp, PKAtom *function, pk_u32 arity) {
         .let_offset = lets_offset,
         .mode = PK_FRAME_MODE_NORMAL,
         .function = function,
+        .cache = NULL,
         .jmp = NULL,
     };
 }
