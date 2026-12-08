@@ -456,15 +456,16 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             PKAtom *value = slice.e[1];
             PKAtom *result = slice.e[2];
 
-            pk_frame_unwind(lisp);
 
             if (!pk_atom_is_nil(type)) {
+                pk_frame_unwind(lisp);
                 pk_jmp_trigger(lisp, type, value);
                 return;
+            } else {
+                pk_frame_return_atom(lisp, result);
+                pk_vm_inc(lisp, vm);
             }
 
-            pk_stack_push(lisp, result);
-            pk_vm_inc(lisp, vm);
             return;
         }
         case PK_OP_RET: {

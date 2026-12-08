@@ -1014,6 +1014,7 @@ void pk_frame_unwindn(Pocket lisp, pk_u32 n);
 void pk_frame_clear(Pocket lisp);
 void pk_frame_return(Pocket lisp);
 void pk_frame_return_push(Pocket lisp);
+void pk_frame_return_atom(Pocket lisp, PKAtom *result);
 pk_u32 pk_frame_length(Pocket lisp);
 
 PKAtom *pk_generic_el(Pocket lisp, PKAtom *atom, pk_u32 index);

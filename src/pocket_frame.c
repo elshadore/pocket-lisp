@@ -69,10 +69,14 @@ void pk_frame_return(Pocket lisp) {
     pk_stack_head_set_unchecked(lisp, result);
 }
 
-void pk_frame_return_push(Pocket lisp) {
-    PKAtom *result = pk_stack_head(lisp);
+void pk_frame_return_atom(Pocket lisp, PKAtom *result) {
     pk_frame_unwind(lisp);
     pk_stack_push(lisp, result);
+}
+    
+void pk_frame_return_push(Pocket lisp) {
+    PKAtom *result = pk_stack_head(lisp);
+    pk_frame_return_atom(lisp, result);
 }
 
 pk_u32 pk_frame_length(Pocket lisp) {
