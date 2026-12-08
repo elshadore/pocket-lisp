@@ -897,7 +897,7 @@ void pk_fun_is_element(void *user_closure, Pocket lisp) {
 
 void pk_fun_length(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    pk_stack_push(lisp, (PKAtom *)pk_atom_size_t(lisp, pk_length(lisp, 1)));
+    pk_stack_push(lisp, (PKAtom *)pk_atom_u32_assert(lisp, pk_length(lisp, 1)));
 }
 
 void pk_fun_to_list(void *user_closure, Pocket lisp) {

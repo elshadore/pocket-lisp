@@ -4,10 +4,6 @@ The todo list for POCKET LISP
 ## V1
 - [ ] User Review of Macro
 
-- [ ] function cloning
-  - cfunction can be easily cloned
-  - lisp function reference
-
 - [ ] Pretty Printing
 
 - [ ] keyword arguments

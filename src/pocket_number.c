@@ -32,7 +32,17 @@ PKAtomNumber *pk_atom_num(Pocket lisp, PKNum num) {
     }
 }
 
-PKAtomNumber *pk_atom_size_t(Pocket lisp, pk_u32 value) {
+PKAtomNumber *pk_atom_u32_clamped(Pocket lisp, pk_u32 value) {
+    int integer = 0;
+    if (value > INT_MAX) {
+        integer = INT_MAX;
+    } else {
+        integer = (int)value;
+    }
+    return pk_atom_int(lisp, integer);
+}
+
+PKAtomNumber *pk_atom_u32_assert(Pocket lisp, pk_u32 value) {
     if (value > INT_MAX) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("cannot create an integer of size: "));
