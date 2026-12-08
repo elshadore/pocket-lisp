@@ -494,6 +494,9 @@ void pk_compile_unwind_protect(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_cmp_push_byte(lisp, c, PK_OP_UNWIND_PROTECT_CALL);
 
     pk_compile_protect_evlist(lisp, c, a->cdr);
+    if (pk_atom_is_cons(a->cdr)) {
+        pk_cmp_push_byte(lisp, c, PK_OP_POP);
+    }
     pk_cmp_push_byte(lisp, c, PK_OP_UNWIND_PROTECT_END);
 }
 
