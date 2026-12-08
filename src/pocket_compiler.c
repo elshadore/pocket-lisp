@@ -341,8 +341,8 @@ void pk_cmp_dupe(Pocket lisp, PKCompiler *c, pk_u32 stack_offset) {
 
 void pk_cmp_deinit(Pocket lisp, PKCompiler *c) {
     if (!c->transferred) {
-        pk_free(lisp, c->atoms.e);
-        pk_free(lisp, c->bc.e);
+        pk_free(lisp, c->atoms.e, c->atoms.capacity * sizeof(PKAtom *));
+        pk_free(lisp, c->bc.e, c->bc.capacity * sizeof(pk_u8));
     }
     PK_CALL type = c->type;
     *c = pk_cmp_new(type);

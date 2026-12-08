@@ -7,7 +7,7 @@ void pk_writer_expand(Pocket lisp, pk_u32 needed) {
         while (new_capacity < new_count) {
             new_capacity *= 2;
         }
-        pk_u8 *new_e = pk_realloc(lisp, lisp->writer.e, new_capacity * sizeof(pk_u8));
+        pk_u8 *new_e = pk_realloc(lisp, lisp->writer.e, lisp->writer.capacity * sizeof(pk_u8), new_capacity * sizeof(pk_u8));
         lisp->writer.e = new_e;
         lisp->writer.capacity = new_capacity;
     }
@@ -26,7 +26,7 @@ void pk_writer_restore(Pocket lisp, pk_u32 save) {
 }
 
 void pk_writer_destroy(Pocket lisp) {
-    pk_free(lisp, lisp->writer.e);
+    pk_free(lisp, lisp->writer.e, lisp->writer.capacity * sizeof(pk_u8));
     lisp->writer = PK_WRITER_EMPTY;
 }
 

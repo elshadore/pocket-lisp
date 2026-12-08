@@ -37,7 +37,7 @@ void pk_hashmap_rehash(Pocket lisp, PKHashmap *map, pk_u32 new_capacity) {
         map->count += 1;
     }
 
-    pk_free(lisp, old_e);
+    pk_free(lisp, old_e, old_capacity * sizeof(PKHashmapSlot));
 }
 
 PKHashmapSlot *pk_hashmap_find(Pocket lisp, PKHashmap *map, PKAtom *key, pk_u32 *vacancy) {
@@ -184,7 +184,7 @@ PKAtom *pk_hashmap_remove(Pocket lisp, PKHashmap *map, PKAtom *key) {
 }
 
 void pk_hashmap_deinit(Pocket lisp, PKHashmap *map) {
-    pk_free(lisp, map->e);
+    pk_free(lisp, map->e, map->capacity * sizeof(PKHashmapSlot));
     *map = PK_HASHMAP_EMPTY;
 }
 

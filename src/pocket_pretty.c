@@ -77,14 +77,15 @@
 /* } */
 
 /* void pk_doc_list_deinit(Pocket lisp, PKDocList *docs) { */
-/*     pk_free(lisp, docs->e); */
+/*     pk_free(lisp, docs->e, docs->capacity * sizeof(PKDoc)); */
 /*     *docs = (PKDocList) {.e = NULL, .count = 0, .capacity = 0}; */
 /* } */
 
 /* pk_u32 pk_doc_push(Pocket lisp, PKDocList *docs, PKDoc doc) { */
 /*     if (docs->count >= docs->capacity) { */
-/*         docs->capacity = pk_grow_capacity(lisp, docs->capacity, 64); */
-/*         docs->e = pk_realloc(lisp, docs->e, docs->capacity * sizeof(PKDoc)); */
+/*         pk_u32 new_capacity = pk_grow_capacity(lisp, docs->capacity, 64); */
+/*         docs->e = pk_realloc(lisp, docs->e, docs->capacity * sizeof(PKDoc), new_capacity * sizeof(PKDoc)); */
+/*         docs->capacity = new_capacity; */
 /*     } */
 /*     docs->e[docs->count] = doc; */
 /*     return docs->count++; */
@@ -447,14 +448,15 @@
 
 /* void pk_render_push(Pocket lisp, PKRenderStack *stack, PKRenderItem item) { */
 /*     if (stack->count >= stack->capacity) { */
-/*         stack->capacity = pk_grow_capacity(lisp, stack->capacity, 64); */
-/*         stack->e = pk_realloc(lisp, stack->e, stack->capacity * sizeof(PKRenderItem)); */
+/*         pk_u32 new_capacity = pk_grow_capacity(lisp, stack->capacity, 64); */
+/*         stack->e = pk_realloc(lisp, stack->e, stack->capacity * sizeof(PKRenderItem), new_capacity * sizeof(PKRenderItem)); */
+/*         stack->capacity = new_capacity; */
 /*     } */
 /*     stack->e[stack->count++] = item; */
 /* } */
 
 /* void pk_render_stack_deinit(Pocket lisp, PKRenderStack *stack) { */
-/*     pk_free(lisp, stack->e); */
+/*     pk_free(lisp, stack->e, stack->capacity * sizeof(PKRenderItem)); */
 /*     *stack = (PKRenderStack) {.e = NULL, .count = 0, .capacity = 0}; */
 /* } */
 

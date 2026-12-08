@@ -11,7 +11,7 @@ FILE *pk_fs_file_open(Pocket lisp, PKStr file_path, const char *mode) {
     cfile_path[file_path.length] = '\0';
 
     FILE *result = fopen(cfile_path, mode);
-    pk_free(lisp, cfile_path);
+    pk_free(lisp, cfile_path, file_path.length * sizeof(char));
     
     if (result == NULL) {
         pk_writer_reset(lisp);

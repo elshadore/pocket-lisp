@@ -67,7 +67,7 @@ void pk_init_cache(Pocket lisp) {
 
 Pocket pk_init(void *user_env, PKAllocFun alloc) {
     // NOTE: we have to do this because uhhh idk something about setjmp/longjmp clobbering register variables.
-    struct PocketLispMachine_ *volatile lisp = (struct PocketLispMachine_ *)malloc(sizeof(PocketLispMachine));
+    struct PocketLispMachine_ *volatile lisp = (struct PocketLispMachine_ *)(alloc)(user_env, NULL, 0, sizeof(PocketLispMachine));
     if (lisp == NULL) {
         return NULL;
     }
@@ -106,9 +106,9 @@ void pk_deinit(Pocket lisp) {
     pk_throw_clear(lisp);
     pk_writer_destroy(lisp);
     pk_array_deinit(lisp, &lisp->stack);
-    pk_free(lisp, lisp->frames.e);
+    pk_free(lisp, lisp->frames.e, lisp->frames.capacity * sizeof(PKFrame));
     lisp->frames = PK_FRAMES_EMPTY;
-    pk_free(lisp, lisp->lets.e);
+    pk_free(lisp, lisp->lets.e, lisp->lets.capacity * sizeof(PKLet));
     lisp->lets = PK_LETS_EMPTY;
     pk_hashmap_deinit(lisp, &lisp->symbolizer);
     pk_hashmap_deinit(lisp, &lisp->keywordizer);
@@ -124,13 +124,16 @@ void pk_deinit(Pocket lisp) {
         while (iter != NULL) {
             PKPool *pool = iter;
             iter = iter->next;
-            pk_free(lisp, pool);
+            pk_free(lisp, pool, sizeof(PKPool));
         }
     }
 
-    *lisp = POCKET_LISP_MACHINE_EMPTY;
-
-    pk_free(lisp, lisp);
+    {
+        PKAllocFun alloc = lisp->alloc;
+        void *user_env = lisp->user_env;
+        *lisp = POCKET_LISP_MACHINE_EMPTY;
+        (alloc)(user_env, lisp, sizeof(PocketLispMachine), 0);
+    }
 }
 
 void *pk_user_env(Pocket lisp) {

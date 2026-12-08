@@ -101,7 +101,7 @@ bool pk_blob_eq(PKBlob a, PKBlob b) {
 }
 
 void pk_blob_free(Pocket lisp, PKBlob *blob) {
-    pk_free(lisp, blob->e);
+    pk_free(lisp, blob->e, blob->length * sizeof(pk_u8));
     *blob = PK_BLOB_EMPTY;
 }
 
@@ -164,7 +164,7 @@ void pk_accum_push(PKAccum *acc, PKAtom *atom) {
 void pk_array_push(Pocket lisp, PKArray *array, PKAtom *atom, pk_u32 init_capacity) {
     if (array->count >= array->capacity) {
         pk_u32 new_capacity = pk_grow_capacity(lisp, array->capacity, init_capacity);
-        PKAtom **new_e = pk_realloc(lisp, array->e, new_capacity * sizeof(PKAtom *));
+        PKAtom **new_e = pk_realloc(lisp, array->e, array->capacity * sizeof(PKAtom *), new_capacity * sizeof(PKAtom *));
         array->e = new_e;
         array->capacity = new_capacity;
     }
@@ -172,7 +172,7 @@ void pk_array_push(Pocket lisp, PKArray *array, PKAtom *atom, pk_u32 init_capaci
 }
 
 void pk_array_deinit(Pocket lisp, PKArray *array) {
-    pk_free(lisp, array->e);
+    pk_free(lisp, array->e, array->capacity * sizeof(PKAtom *));
     *array = PK_ARRAY_EMPTY;
 }
 
@@ -193,7 +193,7 @@ PKAtoms pk_atoms_slice(PKAtoms atoms, pk_u32 slice)  {
 void pk_bytes_push(Pocket lisp, PKBytes *bytes, pk_u8 byte, pk_u32 init_capacity) {
     if (bytes->count >= bytes->capacity) {
         pk_u32 new_capacity = pk_grow_capacity(lisp, bytes->capacity, init_capacity);
-        pk_u8 *new_e = pk_realloc(lisp, bytes->e, new_capacity * sizeof(pk_u8));
+        pk_u8 *new_e = pk_realloc(lisp, bytes->e, bytes->capacity * sizeof(pk_u8), new_capacity * sizeof(pk_u8));
         bytes->e = new_e;
         bytes->capacity = new_capacity;
     }
@@ -208,12 +208,12 @@ PKBlob pk_bytes_slice(PKBytes *bytes) {
 }
 
 void pk_bytes_deinit(Pocket lisp, PKBytes *bytes) {
-    pk_free(lisp, bytes->e);
+    pk_free(lisp, bytes->e, bytes->capacity * sizeof(pk_u8));
     *bytes = PK_BYTES_EMPTY;
 }
 
 void pk_atoms_free(Pocket lisp, PKAtoms *atoms) {
-    pk_free(lisp, atoms->e);
+    pk_free(lisp, atoms->e, atoms->length * sizeof(PKAtom *));
     *atoms = PK_ATOMS_EMPTY;
 }
 

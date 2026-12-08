@@ -1127,6 +1127,7 @@ void pk_writer_atom_recursive(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags);
 void pk_writer_simple_object(Pocket lisp, void *obj, PKStr name);
 
 PKStr pk_str_alloc(Pocket lisp, pk_u32 length);
+void pk_str_free(Pocket lisp, PKStr *string);
 PKStr pk_str_dupe(Pocket lisp, PKStr input);
 PKStr pk_str_from_cstr(Pocket lisp, char *cstr);
 bool pk_str_eq(PKStr a, PKStr b);

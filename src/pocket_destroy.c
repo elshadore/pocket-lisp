@@ -4,19 +4,19 @@ void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
     switch (atom->header.type) {
         case PK_ATOMTY_STRING: {
             if (atom->string.master == NULL) {
-                pk_free(lisp, atom->string.str.c);
+                pk_str_free(lisp, &atom->string.str);
             }
             break;
         }
         case PK_ATOMTY_LFUN: {
-            pk_free(lisp, atom->lfun.bc.e);
-            pk_free(lisp, atom->lfun.atoms.e);
+            pk_blob_free(lisp, &atom->lfun.bc);
+            pk_atoms_free(lisp, &atom->lfun.atoms);
             pk_hashmap_deinit(lisp, &atom->lfun.props);
             break;
         }
         case PK_ATOMTY_LMACRO: {
-            pk_free(lisp, atom->lmacro.bc.e);
-            pk_free(lisp, atom->lmacro.atoms.e);
+            pk_blob_free(lisp, &atom->lmacro.bc);
+            pk_atoms_free(lisp, &atom->lmacro.atoms);
             pk_hashmap_deinit(lisp, &atom->lmacro.props);
             break;
         }

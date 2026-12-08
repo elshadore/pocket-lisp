@@ -11,6 +11,11 @@ PKStr pk_str_alloc(Pocket lisp, pk_u32 length) {
     };
 }
 
+void pk_str_free(Pocket lisp, PKStr *string) {
+    pk_free(lisp, string->c, string->length * sizeof(char));
+    *string = PK_STR_EMPTY;
+}
+
 PKStr pk_str_dupe(Pocket lisp, PKStr input) {
     if (input.length == 0) {
         return PK_STR_EMPTY;
