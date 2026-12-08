@@ -2,8 +2,6 @@
 The todo list for POCKET LISP
 
 ## V1
-- [ ] allocator object instead of malloc
-
 - [ ] remove macro types and instead have a macro property
 
 - [ ] User Review of Macro

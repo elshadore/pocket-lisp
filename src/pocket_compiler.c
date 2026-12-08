@@ -341,8 +341,8 @@ void pk_cmp_dupe(Pocket lisp, PKCompiler *c, pk_u32 stack_offset) {
 
 void pk_cmp_deinit(Pocket lisp, PKCompiler *c) {
     if (!c->transferred) {
-        pk_free(lisp, c->atoms.e, c->atoms.capacity * sizeof(PKAtom *));
-        pk_free(lisp, c->bc.e, c->bc.capacity * sizeof(pk_u8));
+        pk_array_deinit(lisp, &c->atoms);
+        pk_bytes_deinit(lisp, &c->bc);
     }
     PK_CALL type = c->type;
     *c = pk_cmp_new(type);
@@ -818,6 +818,10 @@ PKAtomLFun *pk_compile_compile(Pocket lisp, PKCompiler *c, pk_u8 args, pk_u8 ari
     result->props = PK_HASHMAP_EMPTY;
 
     pk_atom_lfun_put_alist(lisp, result, props);
+
+    if (c->type == PK_CALL_MACRO) {
+        pk_atom_lfun_put(lisp, result, (PKAtom *)lisp->cache.kw_macro, &PK_ATOM_TRUE);
+    }
 
     c->transferred = true;
 
