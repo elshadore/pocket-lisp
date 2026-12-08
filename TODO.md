@@ -2,6 +2,9 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] Unicode Strings and Characters (utf8)
+  - [ ] fn, λ, lambda
+  
 - [ ] User Review of Macro
 
 - [ ] Pretty Printing
@@ -21,11 +24,6 @@ The todo list for POCKET LISP
   - also keep track of current pool usage
   
 - [ ] better wrap function
-
-- [ ] Unicode Strings and Characters (utf8)
-  - [ ] fn, λ, lambda
-  
-- [ ] integers should be pk_i32
 
 - [ ] floats IEEE754
   - printing
