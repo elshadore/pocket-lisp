@@ -1131,6 +1131,7 @@ void pk_writer_newline(Pocket lisp);
 PKBlob pk_writer_slice(Pocket lisp);
 PKBlob pk_writer_slice_from(Pocket lisp, pk_u32 save);
 PKStr pk_writer_str(Pocket lisp);
+PKStr pk_writer_str_from(Pocket lisp, pk_u32 save);
 void pk_writer_symbol(Pocket lisp, PKStr ident);
 void pk_writer_properties(Pocket lisp, PKHashmap *props, PK_WRITER_FLAGS flags);
 

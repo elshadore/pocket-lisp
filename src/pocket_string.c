@@ -27,9 +27,17 @@ PKAtomString *pk_atom_string(Pocket lisp, PKStr string) {
         }
     }
 
-    PKStr dupe = pk_str_dupe(lisp, string);
-    
-    return pk_atom_string_nomemcpy(lisp, dupe, NULL, PK_FALSE);
+    if (pk_str_utf8_is_valid(lisp, string)) {
+        PKStr dupe = pk_str_dupe(lisp, string);
+        return pk_atom_string_nomemcpy(lisp, dupe, NULL, PK_FALSE);
+    } else {
+        pk_u32 save = pk_writer_save(lisp);
+        pk_writer_string_utf8(lisp, string);
+        PKStr dupe = pk_str_dupe(lisp, pk_writer_str_from(lisp, save));
+        PKAtomString *result = pk_atom_string_nomemcpy(lisp, dupe, NULL, PK_FALSE);
+        pk_writer_restore(lisp, save);
+        return result;
+    }
 }
 
 PKAtomString *pk_atom_string_char(Pocket lisp, char c) {

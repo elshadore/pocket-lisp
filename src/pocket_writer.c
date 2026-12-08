@@ -343,6 +343,13 @@ PKStr pk_writer_str(Pocket lisp) {
     };
 }
 
+PKStr pk_writer_str_from(Pocket lisp, pk_u32 save) {
+    return (PKStr) {
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+}
+
 void pk_writer_simple_object(Pocket lisp, void *obj, PKStr name) {
     pk_writer_string(lisp, pk_str("&<"));
     pk_writer_string(lisp, name);
