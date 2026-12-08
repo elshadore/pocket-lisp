@@ -1,5 +1,8 @@
 #include "pocket_internals.h"
 
+void pk_atom_clone_props_recursive(Pocket lisp, PKHashmap *from, PKAtom *target, PKHashmap *to);
+PKAtom *pk_atom_clone_recursive(Pocket lisp, PKAtom *atom);
+
 PKAtom *pk_atom_new_nil(Pocket lisp) {
     PKAtom *result = pk_atom_alloc(lisp);
     result->header.type = PK_ATOMTY_NIL;
@@ -62,6 +65,15 @@ PKAtomKind pk_atom_kind(PKAtom *atom) {
     }
 }
 
+void pk_atom_clone_props_recursive(Pocket lisp, PKHashmap *from, PKAtom *target, PKHashmap *to) {
+    for (pk_u32 i = 0; i < from->capacity; ++i) {
+        PKHashmapSlot *slot = &from->e[i];
+        if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
+            (void)pk_atom_property_put(lisp, target, to, slot->key, pk_atom_clone_recursive(lisp, slot->value));
+        }
+    }
+}
+
 PKAtom *pk_atom_clone_recursive(Pocket lisp, PKAtom *atom) {
     if (pk_atom_kind(atom) == PK_ATOMKIND_VALUE && !pk_atom_is_function(atom)) {
         return atom;
@@ -103,24 +115,14 @@ PKAtom *pk_atom_clone_recursive(Pocket lisp, PKAtom *atom) {
             PKAtomCFun *original = (PKAtomCFun *)atom;
             PKAtomCFun *result = pk_atom_cfun_clone(lisp, original);
             pk_hashmap_insert(lisp, &lisp->cloner, atom, (PKAtom *)result, PK_HASHMAP_INSERT_NORMAL);
-            for (pk_u32 i = 0; i < original->props.capacity; ++i) {
-                PKHashmapSlot *slot = &original->props.e[i];
-                if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
-                    (void)pk_atom_cfun_put(lisp, result, slot->key, pk_atom_clone_recursive(lisp, slot->value));
-                }
-            }
+            pk_atom_clone_props_recursive(lisp, &original->props, (PKAtom *)result, &result->props);
             return (PKAtom *)result;
         }
         case PK_ATOMTY_LFUN: {
             PKAtomLFun *original = (PKAtomLFun *)atom;
             PKAtomLFun *result = pk_atom_lfun_reference(lisp, pk_atom_lfun_deref(original));
             pk_hashmap_insert(lisp, &lisp->cloner, atom, (PKAtom *)result, PK_HASHMAP_INSERT_NORMAL);
-            for (pk_u32 i = 0; i < original->props.capacity; ++i) {
-                PKHashmapSlot *slot = &original->props.e[i];
-                if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
-                    (void)pk_atom_lfun_put(lisp, result, slot->key, pk_atom_clone_recursive(lisp, slot->value));
-                }
-            }
+            pk_atom_clone_props_recursive(lisp, &original->props, (PKAtom *)result, &result->props);
             return (PKAtom *)result;
         }
         case PK_ATOMTY_OBJECT: {
@@ -149,13 +151,7 @@ PKAtom *pk_atom_clone_recursive(Pocket lisp, PKAtom *atom) {
                 }
             }
             pk_hashmap_insert(lisp, &lisp->cloner, atom, (PKAtom *)result, PK_HASHMAP_INSERT_NORMAL);
-            PKHashmap *props = &original->props;
-            for (pk_u32 i = 0; i < props->capacity; ++i) {
-                PKHashmapSlot *slot = &props->e[i];
-                if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
-                    (void)pk_atom_object_put(lisp, result, slot->key, pk_atom_clone_recursive(lisp, slot->value));
-                }
-            }
+            pk_atom_clone_props_recursive(lisp, &original->props, (PKAtom *)result, &result->props);
             return (PKAtom *)result;
         }
         default: {
