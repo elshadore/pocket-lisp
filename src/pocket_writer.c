@@ -341,15 +341,15 @@ void pk_writer_atom_object_recursive(Pocket lisp, PKAtomObject *object) {
     pk_writer_char(lisp, '>');
 }
 
-void pk_writer_simple_function(Pocket lisp, void *obj, PKStr type, PKArity arity) {
-    pk_writer_string(lisp, pk_str("&<"));
-    pk_writer_string(lisp, type);
-    pk_writer_string(lisp, pk_str(":"));
+void pk_writer_atom_function(Pocket lisp, PKArity arity, PKHashmap *props, PK_WRITER_FLAGS flags) {
+    pk_writer_string(lisp, pk_str("&<Function:"));
     pk_writer_u32(lisp, arity.args);
     pk_writer_string(lisp, pk_str(":"));
     pk_writer_string(lisp, pk_ident_arity(arity.type));
-    pk_writer_string(lisp, pk_str("::"));
-    pk_writer_address(lisp, (uintptr_t)obj);
+    if (props->count > 0) {
+        pk_writer_string(lisp, pk_str("::"));
+        pk_writer_properties(lisp, props, flags);
+    }
     pk_writer_char(lisp, '>');
 }
 
@@ -490,30 +490,37 @@ void pk_writer_atom_array(Pocket lisp, PKAtomArray *array, PK_WRITER_FLAGS flags
     pk_writer_string(lisp, pk_str(")>"));
 }
 
+void pk_writer_properties(Pocket lisp, PKHashmap *props, PK_WRITER_FLAGS flags) {
+    pk_writer_char(lisp, '(');
+    bool first = true;
+    for (pk_u32 i = 0; i < props->capacity; ++i) {
+        PKHashmapSlot *slot = &props->e[i];
+        if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
+            if (!first) {
+                pk_writer_char(lisp, ' ');
+            }
+            pk_writer_atom_recursive(lisp, slot->key, flags);
+            pk_writer_char(lisp, ' ');
+            pk_writer_atom_recursive(lisp, slot->value, flags);
+            first = false;
+        }
+    }
+    pk_writer_char(lisp, ')');
+}
+
 void pk_writer_atom_object(Pocket lisp, PKAtomObject *object, PK_WRITER_FLAGS flags) {
     PKAtom *atom = (PKAtom *)object;
+    (void)pk_hashmap_insert(lisp, &lisp->cloner, atom, atom, PK_HASHMAP_INSERT_NORMAL);
+    
     PKAtomSymbol *type = pk_atom_object_deref(object)->as.type;
     PKHashmap *map = &object->props;
+    
     pk_writer_string(lisp, pk_str("&<Object:"));
     pk_writer_symbol(lisp, type->name->str);
+    
     if (map->count > 0) {
         pk_writer_string(lisp, pk_str("::"));
-        pk_writer_char(lisp, '(');
-        (void)pk_hashmap_insert(lisp, &lisp->cloner, atom, atom, PK_HASHMAP_INSERT_NORMAL);
-        bool first = true;
-        for (pk_u32 i = 0; i < map->capacity; ++i) {
-            PKHashmapSlot *slot = &map->e[i];
-            if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
-                if (!first) {
-                    pk_writer_char(lisp, ' ');
-                }
-                pk_writer_atom_recursive(lisp, slot->key, flags);
-                pk_writer_char(lisp, ' ');
-                pk_writer_atom_recursive(lisp, slot->value, flags);
-                first = false;
-            }
-        }
-        pk_writer_char(lisp, ')');
+        pk_writer_properties(lisp, map, flags);
     }
     pk_writer_char(lisp, '>');
 }
@@ -553,11 +560,11 @@ void pk_writer_write_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags) {
             break;
         }
         case PK_ATOMTY_CFUN: {
-            pk_writer_simple_function(lisp, atom, pk_str("Function:C"), atom->cfun.arity);
+            pk_writer_atom_function(lisp, atom->cfun.arity, &atom->cfun.props, flags);
             break;
         }
         case PK_ATOMTY_LFUN: {
-            pk_writer_simple_function(lisp, atom, pk_str("Function:Lisp"), atom->lfun.arity);
+            pk_writer_atom_function(lisp, atom->lfun.arity, &atom->lfun.props, flags);
             break;
         }
         case PK_ATOMTY_BLOB: {

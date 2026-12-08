@@ -73,10 +73,10 @@ PKStr pk_ident_opcode(pk_u8 op) {
 
 PKStr pk_ident_arity(pk_u8 arity) {
     switch (arity) {
-        case PK_INT_ARITY_NORMAL: return pk_str("Normal");
-        case PK_INT_ARITY_OPTIONAL: return pk_str("Optional");
-        case PK_INT_ARITY_VARIADIC: return pk_str("Variadic");
-        default: return pk_str("Unknown");
+        case PK_INT_ARITY_NORMAL: return pk_str("NORMAL");
+        case PK_INT_ARITY_OPTIONAL: return pk_str("OPTIONAL");
+        case PK_INT_ARITY_VARIADIC: return pk_str("VARIADIC");
+        default: return pk_str("UNKNOWN");
     }
 }
 

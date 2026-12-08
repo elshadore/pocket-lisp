@@ -1107,6 +1107,7 @@ PKBlob pk_writer_slice(Pocket lisp);
 PKBlob pk_writer_slice_from(Pocket lisp, pk_u32 save);
 PKStr pk_writer_str(Pocket lisp);
 void pk_writer_symbol(Pocket lisp, PKStr ident);
+void pk_writer_properties(Pocket lisp, PKHashmap *props, PK_WRITER_FLAGS flags);
 
 PK_WRITER_FLAGS pk_writer_environment_rules(Pocket lisp);
 void pk_writer_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags);
@@ -1117,6 +1118,8 @@ void pk_writer_write_atom(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags);
 void pk_writer_atom_object_recursive(Pocket lisp, PKAtomObject *object);
 void pk_writer_atom_recursive(Pocket lisp, PKAtom *atom, PK_WRITER_FLAGS flags);
 void pk_writer_simple_object(Pocket lisp, void *obj, PKStr name);
+void pk_writer_atom_object(Pocket lisp, PKAtomObject *object, PK_WRITER_FLAGS flags);
+void pk_writer_atom_function(Pocket lisp, PKArity arity, PKHashmap *props, PK_WRITER_FLAGS flags);
 
 PKStr pk_str_alloc(Pocket lisp, pk_u32 length);
 void pk_str_free(Pocket lisp, PKStr *string);
