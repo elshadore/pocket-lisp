@@ -1058,6 +1058,7 @@ void pk_jmp_leave(Pocket lisp);
 void pk_jmp_enter(Pocket lisp, PKJmp *jmp);
 
 void pk_stack_push(Pocket lisp, PKAtom *atom);
+void pk_stack_push_unsafe_no_memalloc(Pocket lisp, PKAtom *atom);
 void pk_stack_push_many(Pocket lisp, PKAtoms atoms);
 pk_u32 pk_sp_index(Pocket lisp, int stack_pointer);
 PKAtom *pk_stack_get(Pocket lisp, int stack_pointer);

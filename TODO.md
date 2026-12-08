@@ -10,14 +10,6 @@ The todo list for POCKET LISP
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`
 
-- [ ] `unwind-protect`
- - `(unwind-protect (error "foo")
-        (print "hello")
-        (print "world"))`
-        
-- [ ] make sure we are when calling a function keeping the stack capacity +1 for the return value
-  - initialize capacities for frames, and stack in init
-
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter
 

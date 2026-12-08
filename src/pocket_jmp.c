@@ -19,6 +19,8 @@ void pk_jmp_enter(Pocket lisp, PKJmp *jmp) {
 }
 
 void pk_jmp_trigger(Pocket lisp, PKAtom *type, PKAtom *value) {
+    // NOTE: all this code should be throw/error proof until the end part.
+    
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.throw_type, type);
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.throw_value, value);
 
@@ -29,17 +31,18 @@ void pk_jmp_trigger(Pocket lisp, PKAtom *type, PKAtom *value) {
             PKJmp *jmp = lisp->current_frame.jmp;
             lisp->current_frame.jmp = NULL;
 
-            // TODO: this can potentially cause a crash.
-            // We need to make sure we have space on the stack (+1)
-            // Before funcalling
-            pk_stack_push(lisp, pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_value));
-            // pk_stack_head_set_unchecked(lisp, lisp->throw_value);
+            PKAtom *result = pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_value);
+            
+            // NOTE: we always reserve at least one on the stack when we push a frame (pk_frame_push).
+            // This means we can push safely to the stack without having to allocate memory (with can cause an oom).
+            pk_stack_push_unsafe_no_memalloc(lisp, result);
             
             longjmp(jmp->buf, 1);
             return;
         }
     }
 
+    // NOTE: from here we can throw/error
     if (type == (PKAtom *)lisp->cache.error) {
         fprintf(stderr, "FATAL ERROR: unprotected stack");
         abort();

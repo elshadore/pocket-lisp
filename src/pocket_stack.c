@@ -132,6 +132,15 @@ void pk_stack_push(Pocket lisp, PKAtom *atom) {
     pk_array_push(lisp, &lisp->stack, atom, 128);
 }
 
+void pk_stack_push_unsafe_no_memalloc(Pocket lisp, PKAtom *atom) {
+    lisp->stack.e[lisp->stack.count++] = atom;
+}
+
+void pk_stack_reserve_one(Pocket lisp) {
+    pk_array_push(lisp, &lisp->stack, &PK_ATOM_NIL, 128);
+    lisp->stack.count -= 1;
+}
+
 void pk_stack_push_many(Pocket lisp, PKAtoms atoms) {
     for (pk_u32 i = 0; i < atoms.length; ++i) {
         pk_stack_push(lisp, atoms.e[i]);
