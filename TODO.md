@@ -31,13 +31,6 @@ The todo list for POCKET LISP
   
 - [ ] number parsing review
   
-- [ ] remove printf
-  - maybe not??
-
-- [ ] Stream Objects
-
-- [ ] stream for printing
-
 - [ ] functions
   - `(special-form? 'quote)`
   - `(special-forms) -> (quote lambda ...)`
@@ -62,10 +55,14 @@ The todo list for POCKET LISP
 - [ ] Full Code Review
   - Fug Bixes
   
+## V2
 - [ ] Rust Build
    - review `mlua` rust package
     
-## V2
+- [ ] Stream Objects
+
+- [ ] stream for printing
+
 - [ ] `let-if` `let-when`
 
 - [ ] Think about blob endianness
