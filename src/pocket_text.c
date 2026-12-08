@@ -100,16 +100,23 @@ pk_u32 pk_str_utf8_sequence(PKStr string, pk_u32 index) {
     return 0;
 }
 
-void pk_str_assert_utf8(Pocket lisp, PKStr string) {
+bool pk_str_utf8_is_valid(Pocket lisp, PKStr string) {
+    (void)lisp;
     pk_u32 i = 0;
 
     while (i < string.length) {
         pk_u32 length = pk_str_utf8_sequence(string, i);
         if (length == 0) {
-            pk_errors(lisp, pk_str("string is not valid utf-8"));
-            return;
+            return false;
         }
         i += length;
+    }
+    return true;
+}
+    
+void pk_str_utf8_assert(Pocket lisp, PKStr string) {
+    if (!pk_str_utf8_is_valid(lisp, string)) {
+        pk_errors(lisp, pk_str("string is not valid utf-8"));
     }
 }
 
