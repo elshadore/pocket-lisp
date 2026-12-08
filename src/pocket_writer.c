@@ -62,6 +62,25 @@ void pk_writer_string(Pocket lisp, PKStr string) {
     });
 }
 
+void pk_writer_string_utf8(Pocket lisp, PKStr string) {
+    pk_u32 i = 0;
+
+    while (i < string.length) {
+        pk_u32 length = pk_str_utf8_sequence(string, i);
+
+        if (length == 0) {
+            pk_writer_string(lisp, pk_str("\xEF\xBF\xBD"));
+            i += 1;
+        } else {
+            pk_writer_bytes(lisp, (PKBlob) {
+                .e = (pk_u8 *)string.c + i,
+                .length = length,
+            });
+            i += length;
+        }
+    }
+}
+
 void pk_writer_cstr(Pocket lisp, const char *cstr) {
     pk_u32 length = pk_size_t_to_u32(lisp, strlen(cstr));
     pk_writer_string(lisp, (PKStr) {

@@ -44,6 +44,75 @@ bool pk_str_eq(PKStr a, PKStr b) {
     return (bool)(memcmp(a.c, b.c, a.length) == 0);
 }
 
+bool pk_char_is_utf8_continuation(pk_u8 byte) {
+    return (byte & 0xC0) == 0x80;
+}
+
+pk_u32 pk_str_utf8_sequence(PKStr string, pk_u32 index) {
+    if (index >= string.length) {
+        return 0;
+    }
+
+    pk_u8 b0 = (pk_u8)string.c[index];
+
+    if (b0 < 0x80) {
+        return 1;
+    }
+
+    if (b0 < 0xC2) {
+        return 0;
+    }
+
+    if (b0 < 0xE0) {
+        if (string.length - index < 2) return 0;
+        if (!pk_char_is_utf8_continuation((pk_u8)string.c[index + 1])) return 0;
+        return 2;
+    }
+
+    if (b0 < 0xF0) {
+        if (string.length - index < 3) return 0;
+
+        pk_u8 b1 = (pk_u8)string.c[index + 1];
+        pk_u8 b2 = (pk_u8)string.c[index + 2];
+
+        if (!pk_char_is_utf8_continuation(b1)) return 0;
+        if (!pk_char_is_utf8_continuation(b2)) return 0;
+        if (b0 == 0xE0 && b1 < 0xA0) return 0;
+        if (b0 == 0xED && b1 >= 0xA0) return 0;
+        return 3;
+    }
+
+    if (b0 < 0xF5) {
+        if (string.length - index < 4) return 0;
+
+        pk_u8 b1 = (pk_u8)string.c[index + 1];
+        pk_u8 b2 = (pk_u8)string.c[index + 2];
+        pk_u8 b3 = (pk_u8)string.c[index + 3];
+
+        if (!pk_char_is_utf8_continuation(b1)) return 0;
+        if (!pk_char_is_utf8_continuation(b2)) return 0;
+        if (!pk_char_is_utf8_continuation(b3)) return 0;
+        if (b0 == 0xF0 && b1 < 0x90) return 0;
+        if (b0 == 0xF4 && b1 >= 0x90) return 0;
+        return 4;
+    }
+
+    return 0;
+}
+
+void pk_str_assert_utf8(Pocket lisp, PKStr string) {
+    pk_u32 i = 0;
+
+    while (i < string.length) {
+        pk_u32 length = pk_str_utf8_sequence(string, i);
+        if (length == 0) {
+            pk_errors(lisp, pk_str("string is not valid utf-8"));
+            return;
+        }
+        i += length;
+    }
+}
+
 void pk_str_reverse_mut(PKStr string) {
     if (string.length <= 1) return;
     
