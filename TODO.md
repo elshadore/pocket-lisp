@@ -2,8 +2,23 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] allocator object instead of malloc
+
+- [ ] remove macro types and instead have a macro property
+
+- [ ] User Review of Macro
+
+- [ ] function cloning
+  - cfunction can be easily cloned
+  - lisp function reference
+  - PKVM should cache bytecode and atoms
+  - PKFrame should cache function (we cache symbol, but there is an escape possiblity if we unset the symbol function)
+
 - [ ] Pretty Printing
 
+- [ ] function printing
+  - `&<Function::0:OPTIONAL::(:doc "hello")>`
+  
 - [ ] keyword arguments
   `(def foo (a b :key c d e)
       (print $"{a}, {b}, {c}, {d}, {e}"))`
@@ -16,15 +31,11 @@ The todo list for POCKET LISP
 - [ ] make sure we are when calling a function keeping the stack capacity +1 for the return value
   - initialize capacities for frames, and stack in init
 
-- [ ] User Review of Macro
-
 - [ ] Emacs Mode Syntax Highlighting
   - basic syntax highlighter
 
 - [ ] Small, Big, Symbol, Pools
   
-- [ ] allocator object instead of malloc
-
 - [ ] Memory Used
   - `(memory-used) -> 10000`
   - keep track of dynamically allocated memory count
@@ -32,20 +43,11 @@ The todo list for POCKET LISP
   
 - [ ] better wrap function
 
-- [ ] Testing Suite
-
 - [ ] Unicode Strings and Characters (utf8)
   - [ ] fn, λ, lambda
   
 - [ ] integers should be pk_i32
 
-- [ ] Document C Functions
-- [ ] Documentation Properties
-- [ ] README
-
-- [ ] Full Code Review
-  - Fug Bixes
-  
 - [ ] floats IEEE754
   - printing
   - parsing
@@ -53,19 +55,11 @@ The todo list for POCKET LISP
 - [ ] number parsing review
   
 - [ ] remove printf
-
-- [ ] Rust Build
-   - review `mlua` rust package
-   
-- [ ] function cloning
+  - maybe not??
 
 - [ ] Stream Objects
 
-- [ ] stacktrace reason
-  
 - [ ] stream for printing
-
-- [ ] remove macro types and instead have a macro property
 
 - [ ] functions
   - `(special-form? 'quote)`
@@ -77,11 +71,18 @@ The todo list for POCKET LISP
     - generate lambda lists for c functions
     - lambda list property? (for customization)
     
-- [ ] function printing
-  - `&<Function::0:OPTIONAL::(:doc "hello")>`
+- [ ] Testing Suite
+
+- [ ] Document C Functions
+- [ ] Documentation Properties
+- [ ] README
+
+- [ ] Full Code Review
+  - Fug Bixes
   
-- [ ] Object on Function &<Object:Special-Form-Marker::(:doc "This is quote o algo.")>
-  
+- [ ] Rust Build
+   - review `mlua` rust package
+    
 ## V2
 - [ ] `let-if` `let-when`
 

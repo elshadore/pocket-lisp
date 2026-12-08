@@ -65,7 +65,7 @@ void pk_init_cache(Pocket lisp) {
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.gc_mode, (PKAtom *)c->sym_auto);
 }
 
-Pocket pk_init(void *user_env) {
+Pocket pk_init(void *user_env, PKAllocFun alloc) {
     // NOTE: we have to do this because uhhh idk something about setjmp/longjmp clobbering register variables.
     struct PocketLispMachine_ *volatile lisp = (struct PocketLispMachine_ *)malloc(sizeof(PocketLispMachine));
     if (lisp == NULL) {
@@ -74,6 +74,7 @@ Pocket pk_init(void *user_env) {
 
     *lisp = POCKET_LISP_MACHINE_EMPTY;
     lisp->user_env = user_env;
+    lisp->alloc = alloc;
 
     pk_init_cache(lisp);
 

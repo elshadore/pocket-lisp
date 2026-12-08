@@ -34,6 +34,7 @@ typedef struct PocketLispMachine_ *Pocket;
 
 typedef void (*PKFun)(void *user_closure, Pocket lisp);
 typedef void (*PKGCFun)(void *user_data);
+typedef void *(*PKAllocFun)(void *user_env, void *ptr, size_t old_size, size_t new_size);
 
 #define PK_PRINTF_FMT(fmt_, vargs_) __attribute__((format (printf, fmt_, vargs_)))
 
@@ -111,7 +112,7 @@ typedef struct PKFunArgs_ {
     int kwargs;
 } PKFunArgs;
 
-PK_API Pocket pk_init(void *user_env);
+Pocket pk_init(void *user_env, PKAllocFun alloc);
 PK_API void pk_deinit(Pocket lisp);
 PK_API void *pk_user_env(Pocket lisp);
 

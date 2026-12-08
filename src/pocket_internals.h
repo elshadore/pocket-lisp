@@ -586,6 +586,7 @@ typedef struct PKGarbageCollect_ {
 
 #define POCKET_LISP_MACHINE_EMPTY (PocketLispMachine) { \
     .user_env = NULL, \
+    .alloc = NULL, \
     .stack = PK_ARRAY_EMPTY, \
     .lets = PK_LETS_EMPTY, \
     .frames = PK_FRAMES_EMPTY, \
@@ -603,6 +604,7 @@ typedef struct PKGarbageCollect_ {
 
 typedef struct PocketLispMachine_ {
     void *user_env;
+    PKAllocFun alloc;
     PKArray stack;
     PKLets lets;
     PKFrames frames;
@@ -1290,7 +1292,7 @@ PKAtom *pk_fs_read_user_input(Pocket lisp);
 
 void pk_atom_set_immortal(PKAtom *atom);
 
-void pk_stacktrace_internal(Pocket lisp, PKStr tag);
+void pk_stacktrace_internal(Pocket lisp, PKAtom *reason);
 void pk_debug_deinit(Pocket lisp);
     
 void pk_gc_mark_cache(Pocket lisp);

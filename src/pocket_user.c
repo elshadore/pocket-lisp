@@ -627,6 +627,6 @@ void pk_reduce(Pocket lisp, int seq, int fun, int init) {
 }
 
 void pk_stacktrace(Pocket lisp, int reason) {
-    (void)reason;
-    pk_stacktrace_internal(lisp, pk_str("ERROR"));
+    PKAtom *areason = pk_stack_get(lisp, reason);
+    pk_stacktrace_internal(lisp, areason);
 }

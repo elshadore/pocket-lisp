@@ -31,7 +31,7 @@ void run_repl(void *user_closure, Pocket lisp) {
 }
 
 int main(int argc, char **argv) {
-    Pocket lisp = pk_init(NULL);
+    Pocket lisp = pk_init(NULL, NULL);
     if (lisp == NULL) {
         fprintf(stderr, "lisp failed to init");
         return 1;

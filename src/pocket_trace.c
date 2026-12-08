@@ -24,13 +24,13 @@ void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u
     }
 }
 
-void pk_stacktrace_internal(Pocket lisp, PKStr tag) {
+void pk_stacktrace_internal(Pocket lisp, PKAtom *reason) {
     pk_writer_reset(lisp);
 
     pk_writer_string(lisp, pk_str("*~STACKTRACE~*"));
-    if (tag.c != NULL) {
-        pk_writer_string(lisp, pk_str(" (tag = "));
-        pk_writer_string(lisp, tag);
+    if (!pk_atom_is_nil(reason)) {
+        pk_writer_string(lisp, pk_str(" ("));
+        pk_writer_atom_with_error_rules(lisp, reason);
         pk_writer_string(lisp, pk_str(")"));
     }
 

@@ -216,7 +216,7 @@ void pk_funcall_(Pocket lisp, PK_CALL call, pk_u32 args) {
 
 void pk_error_stacktrace(Pocket lisp) {
     if (pk_env_fetch_or_is_true(lisp, PK_ENV_VAR, lisp->cache.error_trace)) {
-        pk_stacktrace_internal(lisp, pk_str("ERROR"));
+        pk_stacktrace_internal(lisp, (PKAtom *)lisp->cache.error);
     }
 }
 
