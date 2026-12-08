@@ -484,6 +484,21 @@ void pk_compile_protect(Pocket lisp, PKCompiler *c, PKAtom *args) {
     pk_cmp_push_byte(lisp, c, PK_OP_PROTECT_END);
 }
 
+void pk_compile_unwind_protect(Pocket lisp, PKCompiler *c, PKAtom *args) {
+    PKAtomCons *a = pk_atom_assert_cons(lisp, args);
+
+    pk_cmp_push_byte(lisp, c, PK_OP_UNWIND_PROTECT_BEGIN);
+    pk_cmp_load_nil(lisp, c);
+    pk_cmp_load_nil(lisp, c);
+
+    PKAtom *lfun = pk_atom_compile(lisp, PK_CALL_FUN, a->car, PK_MODE_EXPRESSION);
+    pk_cmp_load(lisp, c, lfun);
+    pk_cmp_push_byte(lisp, c, PK_OP_UNWIND_PROTECT_CALL);
+
+    pk_compile_protect_evlist(lisp, c, a->cdr);
+    pk_cmp_push_byte(lisp, c, PK_OP_UNWIND_PROTECT_END);
+}
+
 void pk_compile_quasiquote(Pocket lisp, PKCompiler *c, PKAtom *value) {
     PKAtom *spliced = NULL;
     pk_compile_quasiquote_value(lisp, c, value, &spliced);
@@ -720,6 +735,8 @@ bool pk_compile_special(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PKAtom
         pk_compile_var(lisp, c, args, PK_ENV_FUN);
     } else if (symbol == lisp->cache.protect) {
         pk_compile_protect(lisp, c, args);
+    } else if (symbol == lisp->cache.unwind_protect) {
+        pk_compile_unwind_protect(lisp, c, args);
     } else if (symbol == lisp->cache.sym_and) {
         pk_compile_jmp(lisp, c, args, PK_OP_JMP_UNLESS, PK_OP_LOAD_TRUE);
     } else if (symbol == lisp->cache.sym_or) {

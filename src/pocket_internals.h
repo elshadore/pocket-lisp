@@ -339,6 +339,9 @@ typedef struct PKAtomCFun_ {
 #define PK_OP_LIST_POP_REST (61)
 #define PK_OP_LOAD_NUMBER_U8 (62)
 #define PK_OP_LET_ENVIRONMENT (63)
+#define PK_OP_UNWIND_PROTECT_BEGIN (64)
+#define PK_OP_UNWIND_PROTECT_CALL (65)
+#define PK_OP_UNWIND_PROTECT_END (66)
 
 typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_NORMAL = 0,

@@ -430,6 +430,39 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
+        case PK_OP_UNWIND_PROTECT_BEGIN: {
+            pk_frame_push(lisp, (PKAtom *)lisp->cache.unwind_protect, &PK_ATOM_NIL, 0);
+            pk_frame_mode_set_protect(lisp);
+            pk_vm_inc(lisp, vm);
+            return;
+        }
+        case PK_OP_UNWIND_PROTECT_CALL: {
+            PK_RES res = pk_int_funcall(lisp, PK_CALL_FUN, 0);
+            if (res == PK_YIELDED) {
+                PKAtom *type = pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_type);
+                PKAtom *value = pk_env_fetch_or_nil(lisp, PK_ENV_VAR, lisp->cache.throw_value);
+                pk_stack_set(lisp, 1, type);
+                pk_stack_set(lisp, 2, value);
+            }
+            pk_vm_inc(lisp, vm);
+            return;
+        }
+        case PK_OP_UNWIND_PROTECT_END: {
+            PKAtom *type = pk_stack_get(lisp, 1);
+            PKAtom *value = pk_stack_get(lisp, 2);
+            PKAtom *result = pk_stack_get(lisp, 3);
+
+            pk_frame_unwind(lisp);
+
+            if (!pk_atom_is_nil(type)) {
+                pk_jmp_trigger(lisp, type, value);
+                return;
+            }
+
+            pk_stack_push(lisp, result);
+            pk_vm_inc(lisp, vm);
+            return;
+        }
         case PK_OP_RET: {
             vm->finished = true;
             return;

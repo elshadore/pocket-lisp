@@ -62,6 +62,9 @@ PKStr pk_ident_opcode(pk_u8 op) {
         case PK_OP_LIST_POP_OPTIONAL: return pk_str("LIST_POP_OPTIONAL");
         case PK_OP_LIST_POP_REST: return pk_str("LIST_POP_REST");
         case PK_OP_LET_ENVIRONMENT: return pk_str("LET_ENVIRONMENT");
+        case PK_OP_UNWIND_PROTECT_BEGIN: return pk_str("UNWIND_PROTECT_BEGIN");
+        case PK_OP_UNWIND_PROTECT_CALL: return pk_str("UNWIND_PROTECT_CALL");
+        case PK_OP_UNWIND_PROTECT_END: return pk_str("UNWIND_PROTECT_END");
         case PK_OP_JMP_UNLESS: return pk_str("JMP_UNLESS");
         case PK_OP_JMP: return pk_str("JMP");
         case PK_OP_JMP_BACK: return pk_str("JMP_BACK");
