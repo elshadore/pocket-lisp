@@ -2,10 +2,24 @@
 The todo list for POCKET LISP
 
 ## V1
+- [ ] Concept:
+  rework the language to be more of a data processing language, than an embedded (lua) language.
+  the language can still be embeddedable, but can come with a more powerful and encompassing vm.
+  - streams
+  - processes
+  - async
+  - powerful repl
+  - libraries / modules
+  linux style compilation in which these features can be disabled. and the language can be sandboxed.
+  - immutable vectors (instead of conses)
+  - data oriented
+  
 - [ ] Unicode Strings and Characters (utf8)
   - [ ] fn, λ, lambda
   
 - [ ] User Review of Macro
+
+- [ ] remove allocator objects
 
 - [ ] Pretty Printing
 
