@@ -31,7 +31,7 @@ PKAtom *pk_generic_el_or(Pocket lisp, PKAtom *atom, size_t index, PKAtom *or) {
         }
         case PK_ATOMTY_STRING: {
             PKAtomString *string = (PKAtomString *)atom;
-            if (index >= string->str.length) {
+            if (index >= pk_atom_string_length(lisp, string)) {
                 return or;
             }
             return (PKAtom *)pk_atom_string_el(lisp, string, index);

@@ -100,6 +100,60 @@ size_t pk_str_utf8_sequence(PKStr string, size_t index) {
     return 0;
 }
 
+pk_u32 pk_str_utf8_decode(PKStr string, size_t index, size_t *sequence) {
+    size_t seq = pk_str_utf8_sequence(string, index);
+    if (seq == 0) {
+        *sequence = index < string.length ? 1 : 0;
+        return 0xFFFD;
+    }
+    *sequence = seq;
+    const pk_u8 *bytes = (const pk_u8 *)string.c;
+    switch (seq) {
+        case 1:
+            return bytes[index];
+        case 2:
+            return ((pk_u32)(bytes[index] & 0b00011111) << 6)
+                | (pk_u32)(bytes[index + 1] & 0b00111111);
+        case 3:
+            return ((pk_u32)(bytes[index] & 0b00001111) << 12)
+                | ((pk_u32)(bytes[index + 1] & 0b00111111) << 6)
+                | (pk_u32)(bytes[index + 2] & 0b00111111);
+        default:
+            return ((pk_u32)(bytes[index] & 0b00000111) << 18)
+                | ((pk_u32)(bytes[index + 1] & 0b00111111) << 12)
+                | ((pk_u32)(bytes[index + 2] & 0b00111111) << 6)
+                | (pk_u32)(bytes[index + 3] & 0b00111111);
+    }
+}
+
+size_t pk_str_utf8_count(PKStr string) {
+    size_t count = 0;
+    size_t i = 0;
+    while (i < string.length) {
+        size_t seq = pk_str_utf8_sequence(string, i);
+        i += seq == 0 ? 1 : seq;
+        count += 1;
+    }
+    return count;
+}
+
+size_t pk_str_utf8_offset(PKStr string, size_t index) {
+    size_t offset = 0;
+    for (size_t i = 0; i < index && offset < string.length; ++i) {
+        size_t seq = pk_str_utf8_sequence(string, offset);
+        offset += seq == 0 ? 1 : seq;
+    }
+    return offset;
+}
+
+size_t pk_str_utf8_next(PKStr string, size_t index) {
+    if (index >= string.length) {
+        return string.length;
+    }
+    size_t seq = pk_str_utf8_sequence(string, index);
+    return index + (seq == 0 ? 1 : seq);
+}
+
 bool pk_str_utf8_is_valid(Pocket lisp, PKStr string) {
     (void)lisp;
     size_t i = 0;
@@ -128,18 +182,39 @@ void pk_str_reverse_mut(PKStr string) {
         string.c[i] = string.c[j];
         string.c[j] = temp;
     }
+
+    size_t i = 0;
+    while (i < string.length) {
+        size_t j = i;
+        while (j < string.length && pk_char_is_utf8_continuation((pk_u8)string.c[j])) {
+            j += 1;
+        }
+        if (j >= string.length) {
+            break;
+        }
+        for (size_t a = i, b = j; a < b; a++, b--) {
+            char temp = string.c[a];
+            string.c[a] = string.c[b];
+            string.c[b] = temp;
+        }
+        i = j + 1;
+    }
 }
 
-bool pk_str_char_predicate(PKStr string, bool (*predicate)(char c)) {
-    for (size_t i = 0; i < string.length; ++i) {
-        if (!predicate(string.c[i])) {
+bool pk_str_char_predicate(PKStr string, bool (*predicate)(pk_u32 c)) {
+    size_t i = 0;
+    while (i < string.length) {
+        size_t seq = 0;
+        pk_u32 c = pk_str_utf8_decode(string, i, &seq);
+        if (!predicate(c)) {
             return false;
         }
+        i += seq;
     }
     return true;
 }
 
-bool pk_char_is_upcase(char c) {
+bool pk_char_is_upcase(pk_u32 c) {
     if (c >= 'a' && c <= 'z') {
         return false;
     } else {
@@ -147,7 +222,7 @@ bool pk_char_is_upcase(char c) {
     }
 }
 
-bool pk_char_is_downcase(char c) {
+bool pk_char_is_downcase(pk_u32 c) {
     if (c >= 'A' && c <= 'Z') {
         return false;
     } else {
@@ -155,17 +230,17 @@ bool pk_char_is_downcase(char c) {
     }
 }
 
-char pk_char_to_upcase(char c) {
+pk_u32 pk_char_to_upcase(pk_u32 c) {
     if (c >= 'a' && c <= 'z') {
-        return (char)(c - ('a' - 'A'));
+        return c - ('a' - 'A');
     } else {
         return c;
     }
 }
 
-char pk_char_to_downcase(char c) {
+pk_u32 pk_char_to_downcase(pk_u32 c) {
     if (c >= 'A' && c <= 'Z') {
-        return (char)(c + ('a' - 'A'));
+        return c + ('a' - 'A');
     } else {
         return c;
     }

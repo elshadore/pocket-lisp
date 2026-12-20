@@ -86,17 +86,24 @@ PKAtomString *pk_fs_file_read_string(Pocket lisp, PKAtomString *file_path) {
         fclose(file);
         pk_errors(lisp, pk_str("cannot get file size"));
     }
+    if (length == 0) {
+        fclose(file);
+        return &PK_ATOM_EMPTY_STRING;
+    }
     rewind(file);
 
-    PKAtomString *result = pk_atom_string_alloc(lisp, (size_t)length);
+    PKStr buffer = pk_str_alloc(lisp, (size_t)length);
 
-    size_t read = fread(result->str.c, 1, (size_t)length, file);
+    size_t read = fread(buffer.c, 1, (size_t)length, file);
     fclose(file);
 
     if ((size_t)length != read) {
+        pk_str_free(lisp, &buffer);
         pk_errors(lisp, pk_str("cannot read file"));
     }
 
+    PKAtomString *result = pk_atom_string(lisp, buffer);
+    pk_str_free(lisp, &buffer);
     return result;
 }
 

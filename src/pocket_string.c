@@ -82,9 +82,24 @@ PKAtomString *pk_atom_string_reverse(Pocket lisp, PKStr input) {
     return pk_atom_string_nomemcpy(lisp, dupe, NULL, PK_FALSE);
 }
 
+PKAtomString *pk_atom_string_slice_bytes(Pocket lisp, PKAtomString *string, size_t from, size_t to) {
+    if (from >= to) {
+        return &PK_ATOM_EMPTY_STRING;
+    }
+    PKStr slice = (PKStr) {
+        .c = string->str.c + from,
+        .length = to - from,
+    };
+    if (slice.length == 1) {
+        return pk_atom_string_char(lisp, slice.c[0]);
+    }
+    return pk_atom_string_nomemcpy(lisp, slice, string, PK_TRUE);
+}
+
 PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, size_t from, size_t to) {
     PKStr str = string->str;
-    PKSliceOrient orient = pk_slice_orient(str.length, from, to);
+    size_t length = pk_str_utf8_count(str);
+    PKSliceOrient orient = pk_slice_orient(length, from, to);
     if (orient.out_of_bounds) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("slice indexing out of bounds, from: "));
@@ -92,22 +107,23 @@ PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, size_t fro
         pk_writer_string(lisp, pk_str(", to: "));
         pk_writer_size_t(lisp, to);
         pk_writer_string(lisp, pk_str(", length: "));
-        pk_writer_size_t(lisp, str.length);
+        pk_writer_size_t(lisp, length);
         pk_error_writer(lisp);
         return &PK_ATOM_EMPTY_STRING;
     }
     if (orient.from == orient.to) {
         return &PK_ATOM_EMPTY_STRING;
     }
-    if ((orient.from + 1) == orient.to) {
-        return pk_atom_string_char(lisp, str.c[orient.from]);
-    }
-    PKStr slice = pk_slice_orient_str(orient, str);
+    size_t byte_from = pk_str_utf8_offset(str, orient.from);
+    size_t byte_to = pk_str_utf8_offset(str, orient.to);
     if (orient.reverse) {
+        PKStr slice = (PKStr) {
+            .c = str.c + byte_from,
+            .length = byte_to - byte_from,
+        };
         return pk_atom_string_reverse(lisp, slice);
-    } else {
-        return pk_atom_string_nomemcpy(lisp, slice, string, PK_TRUE);
     }
+    return pk_atom_string_slice_bytes(lisp, string, byte_from, byte_to);
 }
 
 PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pattern, bool trim) {
@@ -128,7 +144,7 @@ PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pa
         };
         if (pk_str_eq(window, sep)) {
             if (!trim || i > start) {
-                pk_accum_push(&acc, (PKAtom *)pk_atom_string_slice(lisp, string, start, i));
+                pk_accum_push(&acc, (PKAtom *)pk_atom_string_slice_bytes(lisp, string, start, i));
             }
             i += sep.length;
             start = i;
@@ -138,36 +154,51 @@ PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pa
     }
 
     if (!trim || start < source.length) {
-        pk_accum_push(&acc, (PKAtom *)pk_atom_string_slice(lisp, string, start, source.length));
+        pk_accum_push(&acc, (PKAtom *)pk_atom_string_slice_bytes(lisp, string, start, source.length));
     }
 
     return acc.head;
 }
 
 PKAtomString *pk_atom_string_el(Pocket lisp, PKAtomString *string, size_t index) {
-    if (index >= string->str.length) {
+    size_t length = pk_str_utf8_count(string->str);
+    if (index >= length) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("index: "));
         pk_writer_size_t(lisp, index);
         pk_writer_string(lisp, pk_str(", longer than the string length: "));
-        pk_writer_size_t(lisp, string->str.length);
+        pk_writer_size_t(lisp, length);
         pk_error_writer(lisp);
         return &PK_ATOM_EMPTY_STRING;
     }
+    size_t offset = pk_str_utf8_offset(string->str, index);
+    size_t seq = 0;
+    (void)pk_str_utf8_decode(string->str, offset, &seq);
     PKStr str = (PKStr) {
-        .c = &string->str.c[index],
-        .length = 1,
+        .c = string->str.c + offset,
+        .length = seq,
     };
     return pk_atom_string(lisp, str);
 }
 
-bool pk_char_is_alphanumeric(char c) {
-    return pk_char_is_alphabet(c) || pk_char_is_digit(c);
+bool pk_codepoint_is_digit(pk_u32 c) {
+    return c <= 0x7F && pk_char_is_digit((char)c);
 }
 
-bool pk_char_is_graphic(char c) {
-    pk_u8 byte = (pk_u8)c;
-    return (byte >= 0x21) && (byte <= 0x7e);
+bool pk_codepoint_is_alphabet(pk_u32 c) {
+    return c <= 0x7F && pk_char_is_alphabet((char)c);
+}
+
+bool pk_codepoint_is_whitespace(pk_u32 c) {
+    return c <= 0x7F && pk_char_is_whitespace((char)c);
+}
+
+bool pk_char_is_alphanumeric(pk_u32 c) {
+    return pk_codepoint_is_alphabet(c) || pk_codepoint_is_digit(c);
+}
+
+bool pk_char_is_graphic(pk_u32 c) {
+    return (c >= 0x21) && (c <= 0x7e);
 }
 
 PKAtomString *pk_atom_string_make(Pocket lisp, size_t count, PKAtomString *fill) {
@@ -183,15 +214,15 @@ PKAtomString *pk_atom_string_make(Pocket lisp, size_t count, PKAtomString *fill)
 }
 
 bool pk_atom_string_is_numeric(PKAtomString *string) {
-    return pk_str_char_predicate(string->str, pk_char_is_digit);
+    return pk_str_char_predicate(string->str, pk_codepoint_is_digit);
 }
 
 bool pk_atom_string_is_alphabetic(PKAtomString *string) {
-    return pk_str_char_predicate(string->str, pk_char_is_alphabet);
+    return pk_str_char_predicate(string->str, pk_codepoint_is_alphabet);
 }
 
 bool pk_atom_string_is_whitespace(PKAtomString *string) {
-    return pk_str_char_predicate(string->str, pk_char_is_whitespace);
+    return pk_str_char_predicate(string->str, pk_codepoint_is_whitespace);
 }
 
 bool pk_atom_string_is_alphanumeric(PKAtomString *string) {
@@ -211,30 +242,46 @@ bool pk_atom_string_is_downcase(PKAtomString *string) {
 }
 
 PKAtomString *pk_atom_string_upcase(Pocket lisp, PKAtomString *string) {
-    PKAtomString *result = pk_atom_string_alloc(lisp, string->str.length);
-
-    for (size_t i = 0; i < string->str.length; ++i) {
-        result->str.c[i] = pk_char_to_upcase(string->str.c[i]);
+    size_t save = pk_writer_save(lisp);
+    size_t i = 0;
+    while (i < string->str.length) {
+        size_t seq = 0;
+        pk_u32 c = pk_str_utf8_decode(string->str, i, &seq);
+        pk_writer_codepoint(lisp, pk_char_to_upcase(c));
+        i += seq;
     }
-
+    PKAtomString *result = pk_atom_string(lisp, pk_writer_str_from(lisp, save));
+    pk_writer_restore(lisp, save);
     return result;
 }
 
 PKAtomString *pk_atom_string_downcase(Pocket lisp, PKAtomString *string) {
-    PKAtomString *result = pk_atom_string_alloc(lisp, string->str.length);
-
-    for (size_t i = 0; i < string->str.length; ++i) {
-        result->str.c[i] = pk_char_to_downcase(string->str.c[i]);
+    size_t save = pk_writer_save(lisp);
+    size_t i = 0;
+    while (i < string->str.length) {
+        size_t seq = 0;
+        pk_u32 c = pk_str_utf8_decode(string->str, i, &seq);
+        pk_writer_codepoint(lisp, pk_char_to_downcase(c));
+        i += seq;
     }
-
+    PKAtomString *result = pk_atom_string(lisp, pk_writer_str_from(lisp, save));
+    pk_writer_restore(lisp, save);
     return result;
 }
 
 PKAtomString *pk_atom_string_map(Pocket lisp, PKAtomString *string, PKAtom *function) {
     pk_frame_push(lisp, &PK_ATOM_NIL, &PK_ATOM_NIL, 0);
 
-    for (size_t i = 0; i < string->str.length; ++i) {
-        PKAtomString *character = pk_atom_string_char(lisp, string->str.c[i]);
+    size_t i = 0;
+    while (i < string->str.length) {
+        size_t seq = 0;
+        (void)pk_str_utf8_decode(string->str, i, &seq);
+        PKStr slice = (PKStr) {
+            .c = string->str.c + i,
+            .length = seq,
+        };
+        PKAtomString *character = pk_atom_string(lisp, slice);
+        i += seq;
         pk_stack_push(lisp, (PKAtom *)character);
         pk_stack_push(lisp, function);
         pk_funcall(lisp, PK_CALL_FUN, 1);
@@ -251,8 +298,16 @@ PKAtomString *pk_atom_string_map(Pocket lisp, PKAtomString *string, PKAtom *func
 PKAtomString *pk_atom_string_filter(Pocket lisp, PKAtomString *string, PKAtom *function) {
     pk_frame_push(lisp, &PK_ATOM_NIL, &PK_ATOM_NIL, 0);
 
-    for (size_t i = 0; i < string->str.length; ++i) {
-        PKAtomString *character = pk_atom_string_char(lisp, string->str.c[i]);
+    size_t i = 0;
+    while (i < string->str.length) {
+        size_t seq = 0;
+        (void)pk_str_utf8_decode(string->str, i, &seq);
+        PKStr slice = (PKStr) {
+            .c = string->str.c + i,
+            .length = seq,
+        };
+        PKAtomString *character = pk_atom_string(lisp, slice);
+        i += seq;
         pk_stack_push(lisp, (PKAtom *)character);
         pk_stack_push(lisp, function);
         pk_funcall(lisp, PK_CALL_FUN, 1);
@@ -270,8 +325,16 @@ PKAtomString *pk_atom_string_filter(Pocket lisp, PKAtomString *string, PKAtom *f
 PKAtom *pk_atom_string_reduce(Pocket lisp, PKAtomString *string, PKAtom *function, PKAtom *init) {
     PKAtom *reducer = init;
     pk_stack_push(lisp, reducer);
-    for (size_t i = 0; i < string->str.length; ++i) {
-        PKAtomString *character = pk_atom_string_char(lisp, string->str.c[i]);
+    size_t i = 0;
+    while (i < string->str.length) {
+        size_t seq = 0;
+        (void)pk_str_utf8_decode(string->str, i, &seq);
+        PKStr slice = (PKStr) {
+            .c = string->str.c + i,
+            .length = seq,
+        };
+        PKAtomString *character = pk_atom_string(lisp, slice);
+        i += seq;
         pk_stack_push(lisp, reducer);
         pk_stack_push(lisp, (PKAtom *)character);
         pk_stack_push(lisp, function);
@@ -285,12 +348,12 @@ PKAtom *pk_atom_string_reduce(Pocket lisp, PKAtomString *string, PKAtom *functio
 
 size_t pk_atom_string_length(Pocket lisp, PKAtomString *string) {
     (void)lisp;
-    return string->str.length;
+    return pk_str_utf8_count(string->str);
 }
 
 bool pk_atom_is_character(PKAtom *atom) {
     if (pk_atom_is_string(atom)) {
-        return atom->string.str.length == 1;
+        return pk_str_utf8_count(atom->string.str) == 1;
     } else {
         return false;
     }

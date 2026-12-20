@@ -81,6 +81,27 @@ void pk_writer_string_utf8(Pocket lisp, PKStr string) {
     }
 }
 
+void pk_writer_codepoint(Pocket lisp, pk_u32 codepoint) {
+    if (codepoint > 0x10FFFF || (codepoint >= 0xD800 && codepoint <= 0xDFFF)) {
+        codepoint = 0xFFFD;
+    }
+    if (codepoint <= 0x7F) {
+        pk_writer_raw_byte(lisp, (pk_u8)codepoint);
+    } else if (codepoint <= 0x7FF) {
+        pk_writer_raw_byte(lisp, (pk_u8)(0xC0 | (codepoint >> 6)));
+        pk_writer_raw_byte(lisp, (pk_u8)(0x80 | (codepoint & 0x3F)));
+    } else if (codepoint <= 0xFFFF) {
+        pk_writer_raw_byte(lisp, (pk_u8)(0xE0 | (codepoint >> 12)));
+        pk_writer_raw_byte(lisp, (pk_u8)(0x80 | ((codepoint >> 6) & 0x3F)));
+        pk_writer_raw_byte(lisp, (pk_u8)(0x80 | (codepoint & 0x3F)));
+    } else {
+        pk_writer_raw_byte(lisp, (pk_u8)(0xF0 | (codepoint >> 18)));
+        pk_writer_raw_byte(lisp, (pk_u8)(0x80 | ((codepoint >> 12) & 0x3F)));
+        pk_writer_raw_byte(lisp, (pk_u8)(0x80 | ((codepoint >> 6) & 0x3F)));
+        pk_writer_raw_byte(lisp, (pk_u8)(0x80 | (codepoint & 0x3F)));
+    }
+}
+
 void pk_writer_cstr(Pocket lisp, const char *cstr) {
     size_t length = pk_size_t_to_u32(lisp, strlen(cstr));
     pk_writer_string(lisp, (PKStr) {
