@@ -169,22 +169,6 @@ void pk_writer_int(Pocket lisp, int integer) {
     pk_str_reverse_mut(str);
 }
 
-void pk_writer_u32(Pocket lisp, size_t number) {
-    size_t save = lisp->writer.count;
-    size_t dec = number;
-    
-    do {
-        size_t digit = dec % 10;
-        pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
-    } while ((dec /= 10) > 0);
-
-    PKStr str = (PKStr){
-        .c = (char *)lisp->writer.e + save,
-        .length = lisp->writer.count - save
-    };
-    pk_str_reverse_mut(str);
-}
-
 void pk_writer_size_t(Pocket lisp, size_t number) {
     size_t save = lisp->writer.count;
     size_t dec = number;
@@ -200,7 +184,7 @@ void pk_writer_size_t(Pocket lisp, size_t number) {
     };
     pk_str_reverse_mut(str);
 }
-    
+
 void pk_writer_float(Pocket lisp, float value) {
     pk_writer_fmt(lisp, "%f", value);
 }
@@ -385,7 +369,7 @@ void pk_writer_atom_object_recursive(Pocket lisp, PKAtomObject *object) {
 
 void pk_writer_atom_function(Pocket lisp, PKArity arity, PKHashmap *props, PK_WRITER_FLAGS flags) {
     pk_writer_string(lisp, pk_str("&<Function:"));
-    pk_writer_u32(lisp, arity.args);
+    pk_writer_size_t(lisp, arity.args);
     pk_writer_string(lisp, pk_str(":"));
     pk_writer_string(lisp, pk_ident_arity(arity.type));
     if (props->count > 0) {

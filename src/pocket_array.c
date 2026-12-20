@@ -41,9 +41,9 @@ PKAtom *pk_atom_array_el(Pocket lisp, PKAtomArray *array, size_t index) {
     if (index >= atoms->count) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("array index: "));
-        pk_writer_u32(lisp, (size_t)(index));
+        pk_writer_size_t(lisp, (size_t)(index));
         pk_writer_string(lisp, pk_str(", is out of bounds, array length is "));
-        pk_writer_u32(lisp, (size_t)(atoms->count));
+        pk_writer_size_t(lisp, (size_t)(atoms->count));
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
@@ -70,11 +70,11 @@ PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, s
     if (orient.out_of_bounds) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("slice indexing out of bounds, from: "));
-        pk_writer_u32(lisp, (size_t)(from));
+        pk_writer_size_t(lisp, (size_t)(from));
         pk_writer_string(lisp, pk_str(", to: "));
-        pk_writer_u32(lisp, (size_t)(to));
+        pk_writer_size_t(lisp, (size_t)(to));
         pk_writer_string(lisp, pk_str(", length: "));
-        pk_writer_u32(lisp, (size_t)(array->atoms.count));
+        pk_writer_size_t(lisp, (size_t)(array->atoms.count));
         pk_error_writer(lisp);
         return pk_atom_array(lisp, PK_ATOMS_EMPTY);
     }

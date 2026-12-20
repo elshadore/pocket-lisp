@@ -55,9 +55,9 @@ PKAtom *pk_atom_blob_el(Pocket lisp, PKAtomBlob *blob, size_t index) {
     if (index >= blob->bytes.length) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("index: "));
-        pk_writer_u32(lisp, index);
+        pk_writer_size_t(lisp, index);
         pk_writer_string(lisp, pk_str(", longer than the blob length: "));
-        pk_writer_u32(lisp, blob->bytes.length);
+        pk_writer_size_t(lisp, blob->bytes.length);
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
@@ -89,11 +89,11 @@ PKAtomBlob *pk_atom_blob_slice(Pocket lisp, PKAtomBlob *blob, size_t from, size_
     if (orient.out_of_bounds) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("slice indexing out of bounds, from: "));
-        pk_writer_u32(lisp, (size_t)(from));
+        pk_writer_size_t(lisp, (size_t)(from));
         pk_writer_string(lisp, pk_str(", to: "));
-        pk_writer_u32(lisp, (size_t)(to));
+        pk_writer_size_t(lisp, (size_t)(to));
         pk_writer_string(lisp, pk_str(", length: "));
-        pk_writer_u32(lisp, (size_t)(bytes.length));
+        pk_writer_size_t(lisp, (size_t)(bytes.length));
         pk_error_writer(lisp);
         return &PK_ATOM_EMPTY_BLOB;
     }

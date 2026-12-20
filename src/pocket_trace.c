@@ -2,7 +2,7 @@
 
 void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, size_t index, size_t start, size_t finish) {
     pk_writer_string(lisp, pk_str("["));
-    pk_writer_u32(lisp, index);
+    pk_writer_size_t(lisp, index);
     pk_writer_string(lisp, pk_str("] => "));
     pk_writer_atom_with_error_rules(lisp, ident);
     pk_writer_newline(lisp);
@@ -13,7 +13,7 @@ void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, size_t index, size
         size_t abs = start + index;
         PKAtom *atom = lisp->stack.e[abs];
         pk_writer_string(lisp, pk_str("    ["));
-        pk_writer_u32(lisp, (finish - i));
+        pk_writer_size_t(lisp, (finish - i));
         pk_writer_string(lisp, pk_str("]["));
         pk_writer_int(lisp, -((int)i + 1));
         pk_writer_string(lisp, pk_str("/"));
@@ -68,7 +68,7 @@ void pk_debug_deinit(Pocket lisp) {
             }
             PKStr ident = pk_ident_atomty(atom->header.type);
             pk_writer_string(lisp, pk_str("["));
-            pk_writer_u32(lisp, count);
+            pk_writer_size_t(lisp, count);
             pk_writer_string(lisp, pk_str("] => <"));
             pk_writer_address(lisp, (size_t)atom);
             pk_writer_string(lisp, pk_str("> ["));
@@ -115,19 +115,19 @@ void pk_debug_deinit(Pocket lisp) {
     }
 
     pk_writer_string(lisp, pk_str("LEAKED: "));
-    pk_writer_u32(lisp, count);
+    pk_writer_size_t(lisp, count);
     pk_writer_newline(lisp);
 
     pk_writer_string(lisp, pk_str("GC STATS:"));
     pk_writer_newline(lisp);
     pk_writer_string(lisp, pk_str("    AUTO: "));
-    pk_writer_u32(lisp, lisp->gc.auto_collections);
+    pk_writer_size_t(lisp, lisp->gc.auto_collections);
     pk_writer_newline(lisp);
     pk_writer_string(lisp, pk_str("    MANUAL: "));
-    pk_writer_u32(lisp, lisp->gc.manual_collections);
+    pk_writer_size_t(lisp, lisp->gc.manual_collections);
     pk_writer_newline(lisp);
     pk_writer_string(lisp, pk_str("    ATOMS COLLECTED: "));
-    pk_writer_u32(lisp, lisp->gc.atoms_collected);
+    pk_writer_size_t(lisp, lisp->gc.atoms_collected);
     pk_writer_newline(lisp);
     
     pk_writer_string(lisp, pk_str("--DEBUG-DEINIT-END--"));

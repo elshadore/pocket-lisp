@@ -9,13 +9,13 @@
 void pk_parser_error(Pocket lisp, PKParser *r, PKStr error_message) {
     pk_writer_reset(lisp);
     pk_writer_string(lisp, pk_str("parser error:\n  curr: ["));
-    pk_writer_u32(lisp, r->curr);
+    pk_writer_size_t(lisp, r->curr);
     pk_writer_string(lisp, pk_str(" / "));
-    pk_writer_u32(lisp, r->str.length);
+    pk_writer_size_t(lisp, r->str.length);
     pk_writer_string(lisp, pk_str("]\n  bol = "));
-    pk_writer_u32(lisp, (r->bol + 1));
+    pk_writer_size_t(lisp, (r->bol + 1));
     pk_writer_string(lisp, pk_str("\n  line = "));
-    pk_writer_u32(lisp, (r->line + 1));
+    pk_writer_size_t(lisp, (r->line + 1));
     pk_writer_string(lisp, pk_str("\n  char = "));
     pk_writer_char(lisp, r->c);
     pk_writer_string(lisp, pk_str("\n  error:"));
