@@ -1093,7 +1093,7 @@ size_t pk_writer_save(Pocket lisp);
 void pk_writer_restore(Pocket lisp, size_t save);
 void pk_writer_char(Pocket lisp, char c);
 void pk_writer_raw_byte(Pocket lisp, pk_u8 byte);
-void pk_writer_raw_u32(Pocket lisp, size_t value);
+void pk_writer_raw_u32(Pocket lisp, pk_u32 value);
 void pk_writer_byte(Pocket lisp, pk_u8 byte);
 void pk_writer_byte_hex(Pocket lisp, pk_u8 byte);
 void pk_writer_byte_octal(Pocket lisp, pk_u8 byte);

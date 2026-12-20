@@ -7,6 +7,7 @@ PKAtomObject *pk_atom_object_alloc(Pocket lisp, PKAtomSymbol *type, size_t size,
     result->master = NULL;
     result->type = type;
     result->ptr = NULL;
+    result->size = 0;
     result->gc = NULL;
     result->props = PK_HASHMAP_EMPTY;
     
@@ -14,6 +15,7 @@ PKAtomObject *pk_atom_object_alloc(Pocket lisp, PKAtomSymbol *type, size_t size,
         void *ptr = pk_malloc(lisp, size);
         result->ptr = ptr;
     }
+    result->size = size;
     result->gc = gc;
     
     return result;
@@ -26,6 +28,7 @@ PKAtomObject *pk_atom_object_ref(Pocket lisp, PKAtomSymbol *type, void *ptr, PKG
     result->master = NULL;
     result->type = type;
     result->ptr = ptr;
+    result->size = 0;
     result->gc = gc;
     result->props = PK_HASHMAP_EMPTY;
     

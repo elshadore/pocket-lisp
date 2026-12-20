@@ -75,7 +75,7 @@ void pk_atom_clone_props_recursive(Pocket lisp, PKHashmap *from, PKAtom *target,
 }
 
 PKAtom *pk_atom_clone_recursive(Pocket lisp, PKAtom *atom) {
-    if (pk_atom_kind(atom) == PK_ATOMKIND_VALUE && !pk_atom_is_function(atom)) {
+    if (pk_atom_kind(atom) == PK_ATOMKIND_VALUE) {
         return atom;
     }
 

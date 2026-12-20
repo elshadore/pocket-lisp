@@ -26,7 +26,9 @@ void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
         case PK_ATOMTY_OBJECT: {
             PKAtomObject *object = (PKAtomObject *)atom;
             if (object->master == NULL) {
-                (object->gc)(object->ptr);
+                if (object->gc != NULL) {
+                    (object->gc)(object->ptr);
+                }
                 if (object->size != 0) {
                     pk_free(lisp, object->ptr, object->size);
                 }

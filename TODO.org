@@ -3,11 +3,6 @@ The greatest TODO list there ever was...
 
 * Unicode Strings and Characters (utf8)
 
-* Change the Way User Objects Work
-Internal Allocation Options
-
-* Remove Lambda Cloning
-  
 * Keyword Arguments
 #+BEGIN_SRC lisp
 (defun foo (a b :key c d e)
