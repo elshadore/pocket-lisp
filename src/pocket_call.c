@@ -65,7 +65,8 @@ PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, size_t args, PKArity arity) 
                 };
             }
         }
-        case PK_INT_ARITY_VARIADIC: {
+        case PK_INT_ARITY_VARIADIC:
+        case PK_INT_ARITY_KEYLIST: {
             if (args == arity.args) {
                 if (type == PK_FUNTY_LISP) {
                     return (PKCallConv) {

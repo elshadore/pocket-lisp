@@ -34,6 +34,10 @@ bool pk_atom_keyword_is_rest(Pocket lisp, PKAtomKeyword *keyword) {
     return keyword == lisp->cache.kw_rest;
 }
 
+bool pk_atom_keyword_is_key(Pocket lisp, PKAtomKeyword *keyword) {
+    return keyword == lisp->cache.kw_key;
+}
+
 bool pk_atom_keyword_eq(Pocket lisp, PKAtomKeyword *lhs, PKAtomKeyword *rhs) {
     return pk_atom_string_eq(lisp, lhs->name, rhs->name);
 }
@@ -60,4 +64,70 @@ PKAtomKeyword *pk_atom_assert_keyword(Pocket lisp, PKAtom *atom) {
         pk_error_type(lisp, atom, PK_TYPE_KEYWORD);
     }
     return (PKAtomKeyword *)atom;
+}
+
+void pk_stack_op_keywords(Pocket lisp, PKAtom *descriptor) {
+    PKAtom *args = pk_stack_head_pop(lisp);
+
+    PKAtom *iter = descriptor;
+    while (pk_atom_is_cons(iter)) {
+        PKAtomKeyword *key = pk_atom_assert_keyword(lisp, iter->cons.car);
+        (void)key;
+        PKAtomCons *pair = pk_atom_assert_cons(lisp, iter->cons.cdr);
+        PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, pair->car);
+        (void)pk_env_let(lisp, PK_ENV_VAR, symbol, &PK_ATOM_NIL, NULL);
+        iter = pair->cdr;
+    }
+
+    iter = args;
+    while (pk_atom_is_cons(iter)) {
+        PKAtom *key_atom = iter->cons.car;
+        if (!pk_atom_is_keyword(key_atom)) {
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("keyword argument must be a keyword, got "));
+            pk_writer_atom_with_error_rules(lisp, key_atom);
+            pk_error_writer(lisp);
+            return;
+        }
+
+        PKAtomKeyword *key = (PKAtomKeyword *)key_atom;
+        PKAtomSymbol *symbol = NULL;
+        PKAtom *d = descriptor;
+        while (pk_atom_is_cons(d)) {
+            PKAtomKeyword *dkey = (PKAtomKeyword *)d->cons.car;
+            PKAtomCons *pair = (PKAtomCons *)d->cons.cdr;
+            if (pk_atom_keyword_eq(lisp, key, dkey)) {
+                symbol = (PKAtomSymbol *)pair->car;
+                break;
+            }
+            d = pair->cdr;
+        }
+
+        if (symbol == NULL) {
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("unknown keyword argument: "));
+            pk_writer_atom_with_error_rules(lisp, key_atom);
+            pk_error_writer(lisp);
+            return;
+        }
+
+        PKAtom *value_cell = iter->cons.cdr;
+        if (!pk_atom_is_cons(value_cell)) {
+            pk_writer_reset(lisp);
+            pk_writer_string(lisp, pk_str("keyword argument requires a value: "));
+            pk_writer_atom_with_error_rules(lisp, key_atom);
+            pk_error_writer(lisp);
+            return;
+        }
+
+        (void)pk_env_set(lisp, PK_ENV_VAR, symbol, value_cell->cons.car);
+        iter = value_cell->cons.cdr;
+    }
+
+    if (!pk_atom_is_nil(iter)) {
+        pk_writer_reset(lisp);
+        pk_writer_string(lisp, pk_str("malformed keyword argument list: "));
+        pk_writer_atom_with_error_rules(lisp, iter);
+        pk_error_writer(lisp);
+    }
 }

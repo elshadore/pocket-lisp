@@ -252,6 +252,7 @@ typedef struct PKAtomCons_ {
 #define PK_INT_ARITY_NORMAL (0)
 #define PK_INT_ARITY_OPTIONAL (1)
 #define PK_INT_ARITY_VARIADIC (2)
+#define PK_INT_ARITY_KEYLIST (3)
 
 typedef struct PKArity_ {
     pk_u8 type;
@@ -334,6 +335,7 @@ typedef struct PKAtomCFun_ {
 #define PK_OP_UNWIND_PROTECT_BEGIN (64)
 #define PK_OP_UNWIND_PROTECT_CALL (65)
 #define PK_OP_UNWIND_PROTECT_END (66)
+#define PK_OP_KEYWORDS_U32 (67)
 
 typedef enum PK_OPCODE_TY_ {
     PK_OPCODE_TY_NORMAL = 0,
@@ -567,6 +569,7 @@ typedef struct PKCache_ {
     PKAtomKeyword *kw_opt;
     PKAtomKeyword *kw_optional;
     PKAtomKeyword *kw_rest;
+    PKAtomKeyword *kw_key;
     PKAtomKeyword *kw_doc;
     PKAtomKeyword *kw_macro;
     PKAtomSymbol *special_form_marker;
@@ -896,6 +899,7 @@ PKAtom *pk_atom_symbol_properties_clear(Pocket lisp, PKAtomSymbol *symbol);
 PKAtomKeyword *pk_atom_keyword(Pocket lisp, PKStr keyword);
 PKAtomKeyword *pk_atom_keywordc(Pocket lisp, const char *ckeyword);
 bool pk_atom_keyword_is_rest(Pocket lisp, PKAtomKeyword *keyword);
+bool pk_atom_keyword_is_key(Pocket lisp, PKAtomKeyword *keyword);
 bool pk_atom_keyword_is_opt(Pocket lisp, PKAtomKeyword *keyword);
 bool pk_atom_keyword_eq(Pocket lisp, PKAtomKeyword *lhs, PKAtomKeyword *rhs);
 bool pk_atom_keyword_cmp(PKAtomKeyword *keyword, PKStr comp);
@@ -1049,6 +1053,7 @@ size_t pk_sp_index(Pocket lisp, int stack_pointer);
 PKAtom *pk_stack_get(Pocket lisp, int stack_pointer);
 PKAtom *pk_stack_set(Pocket lisp, int stack_pointer, PKAtom *value);
 PKAtom *pk_stack_head(Pocket lisp);
+void pk_stack_op_keywords(Pocket lisp, PKAtom *descriptor);
 PKAtom *pk_stack_head_pop(Pocket lisp);
 PKAtom *pk_stack_head_strict(Pocket lisp);
 void pk_stack_head_set_unchecked(Pocket lisp, PKAtom *atom);

@@ -70,6 +70,9 @@ size_t pk_lambda_list_symbol_count(Pocket lisp, PKAtom *args) {
                     iter = iter->cons.cdr;
                 }
                 return slots;
+            } else if (pk_atom_keyword_is_key(lisp, keyword)) {
+                slots += 1;
+                return slots;
             } else if (pk_atom_keyword_is_rest(lisp, keyword)) {
                 slots += 1;
                 return slots;
@@ -121,6 +124,22 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
                     PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, rest->car);
                     pk_cmp_let_stack(lisp, c, (PKAtom *)symbol, relative, PK_ENV_VAR);
                     iter = rest->cdr;
+                    goto DONE;
+                } else if (pk_atom_keyword_is_key(lisp, keyword)) {
+                    arity = PK_INT_ARITY_KEYLIST;
+                    PKAccum desc = pk_accum_new(lisp);
+                    iter = iter->cons.cdr;
+                    while (pk_atom_is_cons(iter)) {
+                        PKAtomSymbol *symbol = pk_atom_assert_symbol(lisp, iter->cons.car);
+                        pk_accum_push(&desc, (PKAtom *)pk_atom_symbol_to_keyword(lisp, symbol));
+                        pk_accum_push(&desc, (PKAtom *)symbol);
+                        iter = iter->cons.cdr;
+                    }
+                    pk_cmp_dupe(lisp, c, relative);
+                    pk_cmp_push_atom(lisp, c, desc.head);
+                    size_t desc_idx = c->addr;
+                    pk_cmp_push_byte(lisp, c, PK_OP_KEYWORDS_U32);
+                    pk_cmp_push_u32(lisp, c, desc_idx);
                     goto DONE;
                 } else {
                     pk_error_unknown_destructure_keyword(lisp, keyword);

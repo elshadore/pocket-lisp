@@ -154,10 +154,10 @@ review `mlua` rust package
 ** Remove Libc
 
 ** Lexical Capture
-** Upvalues
-** Compiling Non Special Variables as Stack Variables
-** Need Eval to Work
+*** Upvalues
+*** Compiling Non Special Variables as Stack Variables
+*** Need Eval to Work
 
 ** Async
-** Green Threads
-** Async Dynamic Scope
+*** Green Threads
+*** Async Dynamic Scope

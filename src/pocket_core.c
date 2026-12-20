@@ -6,6 +6,7 @@ void pk_init_cache(Pocket lisp) {
     c->kw_opt = pk_atom_keyword(lisp, pk_str("opt"));
     c->kw_optional = pk_atom_keyword(lisp, pk_str("optional"));
     c->kw_rest = pk_atom_keyword(lisp, pk_str("rest"));
+    c->kw_key = pk_atom_keyword(lisp, pk_str("key"));
     c->kw_doc = pk_atom_keyword(lisp, pk_str("doc"));
     c->kw_macro = pk_atom_keyword(lisp, pk_str("macro"));
     

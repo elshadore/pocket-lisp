@@ -68,6 +68,7 @@ typedef enum PK_ARITY_ {
     PK_ARITY_NORMAL = 0,
     PK_ARITY_OPTIONAL,
     PK_ARITY_VARIADIC,
+    PK_ARITY_KEYLIST,
 } PK_ARITY;
 
 typedef enum PK_CALL_ {

@@ -65,6 +65,7 @@ PKStr pk_ident_opcode(pk_u8 op) {
         case PK_OP_UNWIND_PROTECT_BEGIN: return pk_str("UNWIND_PROTECT_BEGIN");
         case PK_OP_UNWIND_PROTECT_CALL: return pk_str("UNWIND_PROTECT_CALL");
         case PK_OP_UNWIND_PROTECT_END: return pk_str("UNWIND_PROTECT_END");
+        case PK_OP_KEYWORDS_U32: return pk_str("KEYWORDS_U32");
         case PK_OP_JMP_UNLESS: return pk_str("JMP_UNLESS");
         case PK_OP_JMP: return pk_str("JMP");
         case PK_OP_JMP_BACK: return pk_str("JMP_BACK");
@@ -79,6 +80,7 @@ PKStr pk_ident_arity(pk_u8 arity) {
         case PK_INT_ARITY_NORMAL: return pk_str("NORMAL");
         case PK_INT_ARITY_OPTIONAL: return pk_str("OPTIONAL");
         case PK_INT_ARITY_VARIADIC: return pk_str("VARIADIC");
+        case PK_INT_ARITY_KEYLIST: return pk_str("KEYLIST");
         default: return pk_str("UNKNOWN");
     }
 }
@@ -134,6 +136,7 @@ PK_OPCODE_TY pk_opcode_ty(pk_u8 op) {
         case PK_OP_POPN_U8: return PK_OPCODE_TY_LIT;
         case PK_OP_POPN_U16: return PK_OPCODE_TY_LIT;
         case PK_OP_POPN_U32: return PK_OPCODE_TY_LIT;
+        case PK_OP_KEYWORDS_U32: return PK_OPCODE_TY_LOAD;
         default: return PK_OPCODE_TY_NORMAL;
     }
 }
@@ -152,6 +155,7 @@ size_t pk_opcode_operand_size(pk_u8 op) {
         case PK_OP_STRCAT_U32: return 4;
         case PK_OP_DUPE_U32: return 4;
         case PK_OP_POPN_U32: return 4;
+        case PK_OP_KEYWORDS_U32: return 4;
         case PK_OP_LOAD_U16: return 2;
         case PK_OP_FETCH_U16: return 2;
         case PK_OP_FFETCH_U16: return 2;
