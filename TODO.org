@@ -1,15 +1,24 @@
 * The TODO List for Pocket LISP
 The greatest TODO list there ever was...
 
-* Unicode Strings and Characters (utf8)
-
 * Keyword Arguments
 #+BEGIN_SRC lisp
 (defun foo (a b :key c d e)
   (print $"{a}, {b}, {c}, {d}, {e}"))
 #+END_SRC
 
+* Unicode Strings and Characters (utf8)
+UTF8 Cases, upcase, downcase, requires utf8 tables.
+** How does ASCII Hexcodes interact?
+
+* Big Numbers
+
 * User Review of Macro
+
+* Stream Objects
+** Streams for printing
+** Streams for File System Interactions
+** Should be Function Pointer Based
 
 * Pretty Printing
 #+BEGIN_SRC lisp
@@ -62,7 +71,7 @@ Basic syntax highlighter and formatter.
 
 * Number Parsing Review
   
-* Be able to Parse C Formatted Floats
+* Better Float Reading and Formatting
 
 * Functions
 #+BEGIN_SRC lisp
@@ -90,13 +99,9 @@ lambda list property? (for customization)
 * Full Code Review
 Fug Bixes
 
-* Rust Build
-review `mlua` rust package
-
 * Version 2
-** Stream Objects
-
-** stream for printing
+** Rust Build
+review `mlua` rust package
 
 ** `let-if` `let-when`
 
@@ -127,10 +132,7 @@ review `mlua` rust package
 - system (shell)
 - math
 
-** Big Numbers
-  
 ** Namespaces / Modules / Packages
-** Self-like Object System
 
 ** Read Common Lisp Standard
 ** `ecase`

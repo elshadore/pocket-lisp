@@ -491,15 +491,19 @@ size_t pk_length(Pocket lisp, int obj) {
 }
 
 void pk_push_object_alloc(Pocket lisp, size_t size, PKGCFun gc, int type, int properties) {
-    (void)properties;
     PKAtomSymbol *atype = pk_atom_assert_symbol(lisp, pk_stack_get(lisp, type));
-    pk_stack_push(lisp, (PKAtom *)pk_atom_object_alloc(lisp, atype, size, gc));
+    PKAtom *aproperties = pk_stack_get(lisp, properties);
+    PKAtomObject *result = pk_atom_object_alloc(lisp, atype, size, gc);
+    pk_atom_object_put_plist(lisp, result, aproperties);
+    pk_stack_push(lisp, (PKAtom *)result);
 }
 
 void pk_push_object_ref(Pocket lisp, void *object, PKGCFun gc, int type, int properties) {
-    (void)properties;
     PKAtomSymbol *atype = pk_atom_assert_symbol(lisp, pk_stack_get(lisp, type));
-    pk_stack_push(lisp, (PKAtom *)pk_atom_object_ref(lisp, atype, object, gc));
+    PKAtom *aproperties = pk_stack_get(lisp, properties);
+    PKAtomObject *result = pk_atom_object_ref(lisp, atype, object, gc);
+    pk_atom_object_put_plist(lisp, result, aproperties);
+    pk_stack_push(lisp, (PKAtom *)result);
 }
 
 void *pk_object_data(Pocket lisp, int object, int type) {
