@@ -38,7 +38,7 @@ pk_u32 pk_vm_read_u32(Pocket lisp, PKVM *vm) {
         pk_errors(lisp, pk_str("vm out of bounds"));
         return 0;
     }
-    pk_u32 v = pk_bytes_read_u32(vm->code.bc.e, vm->curr + 1);
+    pk_u32 v = (pk_u32)pk_bytes_read_u32(vm->code.bc.e, vm->curr + 1);
     vm->curr += 4;
     vm->op = vm->code.bc.e[vm->curr];
     return v;

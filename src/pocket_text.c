@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-PKStr pk_str_alloc(Pocket lisp, pk_u32 length) {
+PKStr pk_str_alloc(Pocket lisp, size_t length) {
     if (length == 0) {
         return PK_STR_EMPTY;
     }
@@ -30,10 +30,10 @@ PKStr pk_str_dupe(Pocket lisp, PKStr input) {
     };
 }
 
-PKStr pk_str_from_cstr(Pocket lisp, char *cstr) {
-    pk_u32 length = pk_size_t_to_u32(lisp, strlen(cstr));
+PKStr pk_str_from_cstr(Pocket lisp, const char *cstr) {
+    size_t length = pk_size_t_to_u32(lisp, strlen(cstr));
     return (PKStr) {
-        .c = cstr,
+        .c = (char *)cstr,
         .length = length,
     };
 }
@@ -48,7 +48,7 @@ bool pk_char_is_utf8_continuation(pk_u8 byte) {
     return (byte & 0b11000000) == 0b10000000;
 }
 
-pk_u32 pk_str_utf8_sequence(PKStr string, pk_u32 index) {
+size_t pk_str_utf8_sequence(PKStr string, size_t index) {
     if (index >= string.length) {
         return 0;
     }
@@ -102,10 +102,10 @@ pk_u32 pk_str_utf8_sequence(PKStr string, pk_u32 index) {
 
 bool pk_str_utf8_is_valid(Pocket lisp, PKStr string) {
     (void)lisp;
-    pk_u32 i = 0;
+    size_t i = 0;
 
     while (i < string.length) {
-        pk_u32 length = pk_str_utf8_sequence(string, i);
+        size_t length = pk_str_utf8_sequence(string, i);
         if (length == 0) {
             return false;
         }
@@ -123,7 +123,7 @@ void pk_str_utf8_assert(Pocket lisp, PKStr string) {
 void pk_str_reverse_mut(PKStr string) {
     if (string.length <= 1) return;
     
-    for (pk_u32 i = 0, j = string.length - 1; i < j; i++, j--) {
+    for (size_t i = 0, j = string.length - 1; i < j; i++, j--) {
         char temp = string.c[i];
         string.c[i] = string.c[j];
         string.c[j] = temp;
@@ -131,7 +131,7 @@ void pk_str_reverse_mut(PKStr string) {
 }
 
 bool pk_str_char_predicate(PKStr string, bool (*predicate)(char c)) {
-    for (pk_u32 i = 0; i < string.length; ++i) {
+    for (size_t i = 0; i < string.length; ++i) {
         if (!predicate(string.c[i])) {
             return false;
         }
@@ -263,7 +263,7 @@ bool pk_str_needs_bars(PKStr string) {
     if (string.length == 0) {
         return true;
     }
-    for (pk_u32 i = 0; i < string.length; ++i) {
+    for (size_t i = 0; i < string.length; ++i) {
         if (!pk_char_is_symbol(string.c[i])) {
             return true;
         }

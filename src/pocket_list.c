@@ -18,7 +18,7 @@ PKAtom *pk_atom_car(Pocket lisp, PKAtom *atom, PKAtom *or) {
             PKStr ty = pk_ident_atomty(atom->header.type);
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_car: expected a cons or nil, got "));
-            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
             pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
@@ -33,7 +33,7 @@ PKAtom *pk_atom_cdr(Pocket lisp, PKAtom *atom, PKAtom *or) {
             PKStr ty = pk_ident_atomty(atom->header.type);
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_cdr: expected a cons or nil, got "));
-            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
             pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
@@ -98,20 +98,20 @@ PKAtom *pk_atom_list(Pocket lisp, PKAtoms atoms) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (pk_u32 i = 0; i < atoms.length; ++i) {
+    for (size_t i = 0; i < atoms.length; ++i) {
         pk_accum_push(&acc, atoms.e[i]);
     }
     
     return acc.head;
 }
 
-PKAtom *pk_atom_list_make(Pocket lisp, pk_u32 count, PKAtom *fill) {
+PKAtom *pk_atom_list_make(Pocket lisp, size_t count, PKAtom *fill) {
     if (count == 0) {
         return &PK_ATOM_NIL;
     }
 
     PKAccum acc = pk_accum_new(lisp);
-    for (pk_u32 i = 0; i < count; ++i) {
+    for (size_t i = 0; i < count; ++i) {
         pk_accum_push(&acc, fill);
     }
 
@@ -124,8 +124,8 @@ PKAtom *pk_atom_list_rev(Pocket lisp, PKAtoms atoms) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (pk_u32 i = 0; i < atoms.length; ++i) {
-        pk_u32 index = atoms.length - i - 1;
+    for (size_t i = 0; i < atoms.length; ++i) {
+        size_t index = atoms.length - i - 1;
         pk_accum_push(&acc, atoms.e[index]);
     }
     
@@ -138,7 +138,7 @@ PKAtom *pk_atom_list_packed(Pocket lisp, PKAtoms atoms) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (pk_u32 i = 0; i < (atoms.length - 1); ++i) {
+    for (size_t i = 0; i < (atoms.length - 1); ++i) {
         pk_accum_push(&acc, atoms.e[i]);
     }
     if (atoms.length > 1) {
@@ -153,8 +153,8 @@ PKAtom *pk_atom_list_rev_packed(Pocket lisp, PKAtoms atoms) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (pk_u32 i = 0; i < (atoms.length - 1); ++i) {
-        pk_u32 index = atoms.length - i - 1;
+    for (size_t i = 0; i < (atoms.length - 1); ++i) {
+        size_t index = atoms.length - i - 1;
         pk_accum_push(&acc, atoms.e[index]);
     }
     if (atoms.length > 1) {
@@ -180,7 +180,7 @@ void pk_atom_list_flatten_logic(Pocket lisp, PKAccum *acc, PKAtom *atom) {
             PKStr ty = pk_ident_atomty(atom->header.type);
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_list_flatten: expected a list, got "));
-            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
             pk_error_writer(lisp);
             break;
         }
@@ -205,7 +205,7 @@ PKAtom *pk_atom_list_flatten(Pocket lisp, PKAtoms lists) {
     }
     
     PKAccum acc = pk_accum_new(lisp);
-    for (pk_u32 i = 0; i < lists.length; ++i) {
+    for (size_t i = 0; i < lists.length; ++i) {
         pk_atom_list_flatten_logic(lisp, &acc, lists.e[i]);
     }
     return acc.head;
@@ -213,7 +213,7 @@ PKAtom *pk_atom_list_flatten(Pocket lisp, PKAtoms lists) {
 
 PKAtom *pk_atom_to_list_bytes(Pocket lisp, PKBlob bytes) {
     PKAccum acc = pk_accum_new(lisp);
-    for (pk_u32 i = 0; i < bytes.length; ++i) {
+    for (size_t i = 0; i < bytes.length; ++i) {
         pk_accum_push(&acc, (PKAtom *)pk_atom_byte(lisp, bytes.e[i]));
     }
     return acc.head;
@@ -225,7 +225,7 @@ PKAtom *pk_atom_list_cat(Pocket lisp, PKAtoms atoms) {
     }
 
     PKAccum acc = pk_accum_new(lisp);
-    for (pk_u32 i = 0; i < atoms.length; ++i) {
+    for (size_t i = 0; i < atoms.length; ++i) {
         PKAtom *atom = atoms.e[i];
         switch (atom->header.type) {
             case PK_ATOMTY_NIL: {
@@ -241,7 +241,7 @@ PKAtom *pk_atom_list_cat(Pocket lisp, PKAtoms atoms) {
                     PKStr ty = pk_ident_atomty(iter->header.type);
                     pk_writer_reset(lisp);
                     pk_writer_string(lisp, pk_str("pk_atom_list_cat: expected a proper list, got "));
-                    pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+                    pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
                     pk_error_writer(lisp);
                     return &PK_ATOM_NIL;
                 }
@@ -251,7 +251,7 @@ PKAtom *pk_atom_list_cat(Pocket lisp, PKAtoms atoms) {
                 PKStr ty = pk_ident_atomty(atom->header.type);
                 pk_writer_reset(lisp);
                 pk_writer_string(lisp, pk_str("pk_atom_list_cat: expected a list or nil, got "));
-                pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+                pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
                 pk_error_writer(lisp);
                 return &PK_ATOM_NIL;
             }
@@ -297,7 +297,7 @@ PKAtom *pk_atom_assoc(Pocket lisp, PKAtom *alist, PKAtom *key) {
             PKStr ty = pk_ident_atomty(entry->header.type);
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_assoc: expected a cons entry, got "));
-            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
             pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
@@ -309,7 +309,7 @@ PKAtom *pk_atom_assoc(Pocket lisp, PKAtom *alist, PKAtom *key) {
         PKStr ty = pk_ident_atomty(iter->header.type);
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_assoc: expected a list, got "));
-        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
@@ -328,7 +328,7 @@ PKAtom *pk_atom_alist_to_plist(Pocket lisp, PKAtom *alist) {
             PKStr ty = pk_ident_atomty(entry->header.type);
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_alist_to_plist: expected a cons entry, got "));
-            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
             pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
@@ -340,7 +340,7 @@ PKAtom *pk_atom_alist_to_plist(Pocket lisp, PKAtom *alist) {
             PKStr ty = pk_ident_atomty(value->header.type);
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_alist_to_plist: expected an atom entry value, got "));
-            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
             pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
@@ -355,7 +355,7 @@ PKAtom *pk_atom_alist_to_plist(Pocket lisp, PKAtom *alist) {
         PKStr ty = pk_ident_atomty(iter->header.type);
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_alist_to_plist: expected a proper list, got "));
-        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
@@ -374,7 +374,7 @@ PKAtom *pk_atom_plist_to_alist(Pocket lisp, PKAtom *plist) {
             PKStr ty = pk_ident_atomty(key->header.type);
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_plist_to_alist: expected an atom key, got "));
-            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
             pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
@@ -393,7 +393,7 @@ PKAtom *pk_atom_plist_to_alist(Pocket lisp, PKAtom *plist) {
             PKStr ty = pk_ident_atomty(value->header.type);
             pk_writer_reset(lisp);
             pk_writer_string(lisp, pk_str("pk_atom_plist_to_alist: expected an atom value, got "));
-            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+            pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
             pk_error_writer(lisp);
             return &PK_ATOM_NIL;
         }
@@ -407,7 +407,7 @@ PKAtom *pk_atom_plist_to_alist(Pocket lisp, PKAtom *plist) {
         PKStr ty = pk_ident_atomty(iter->header.type);
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_plist_to_alist: expected a proper list, got "));
-        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
         pk_error_writer(lisp);
         return &PK_ATOM_NIL;
     }
@@ -423,9 +423,9 @@ void pk_atom_list_to_array(Pocket lisp, PKAtom *list, PKArray *array) {
     }
 }
 
-PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, pk_u32 index) {
+PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, size_t index) {
     PKAtom *iter = list;
-    pk_u32 counter = 0;
+    size_t counter = 0;
     
     while (pk_atom_is_cons(iter)) {
         if (counter == index) {
@@ -440,10 +440,10 @@ PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, pk_u32 index) {
     return &PK_ATOM_NIL;
 }
 
-PKAtom *pk_atom_list_el_or(Pocket lisp, PKAtom *list, pk_u32 index, PKAtom *or) {
+PKAtom *pk_atom_list_el_or(Pocket lisp, PKAtom *list, size_t index, PKAtom *or) {
     (void)lisp;
     PKAtom *iter = list;
-    pk_u32 counter = 0;
+    size_t counter = 0;
 
     while (pk_atom_is_cons(iter)) {
         if (counter == index) {
@@ -456,11 +456,11 @@ PKAtom *pk_atom_list_el_or(Pocket lisp, PKAtom *list, pk_u32 index, PKAtom *or) 
     return or;
 }
 
-pk_u32 pk_atom_list_length(Pocket lisp, PKAtom *list) {
+size_t pk_atom_list_length(Pocket lisp, PKAtom *list) {
     (void)lisp;
     
     PKAtom *iter = list;
-    pk_u32 counter = 0;
+    size_t counter = 0;
     
     while (pk_atom_is_cons(iter)) {
         counter += 1;
@@ -624,7 +624,7 @@ PKAtom *pk_atom_assert_nil(Pocket lisp, PKAtom *atom) {
         PKStr ty = pk_ident_atomty(atom->header.type);
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_assert_nil: expected nil, got "));
-        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
         pk_error_writer(lisp);
         return atom;
     }
@@ -637,7 +637,7 @@ PKAtomCons *pk_atom_assert_cons(Pocket lisp, PKAtom *atom) {
         PKStr ty = pk_ident_atomty(atom->header.type);
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_assert_cons: expected a cons, got "));
-        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
         pk_error_writer(lisp);
         return NULL;
     }

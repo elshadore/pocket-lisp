@@ -16,9 +16,9 @@ PK_RES pk_atom_apply(Pocket lisp, PK_CALL call, PKAtom *fun, PKAtoms args) {
         return PK_YIELDED;
     }
     
-    pk_u32 total = args.length - 1;
+    size_t total = args.length - 1;
     
-    for (pk_u32 i = 0; i < args.length - 1; ++i) {
+    for (size_t i = 0; i < args.length - 1; ++i) {
         PKAtom *atom = args.e[i];
         pk_stack_push(lisp, atom);
     }

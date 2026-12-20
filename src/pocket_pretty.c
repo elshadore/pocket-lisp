@@ -18,34 +18,34 @@
 
 /* typedef struct PKDoc_ { */
 /*     pk_u8 type; */
-/*     pk_u32 left; */
-/*     pk_u32 right; */
-/*     pk_u32 indent; */
+/*     size_t left; */
+/*     size_t right; */
+/*     size_t indent; */
 /*     PKStr text; */
 /*     PKAtom *atom; */
 /* } PKDoc; */
 
 /* typedef struct PKDocList_ { */
 /*     PKDoc *e; */
-/*     pk_u32 count; */
-/*     pk_u32 capacity; */
+/*     size_t count; */
+/*     size_t capacity; */
 /* } PKDocList; */
 
 /* typedef struct PKRenderItem_ { */
-/*     pk_u32 doc; */
-/*     pk_u32 indent; */
+/*     size_t doc; */
+/*     size_t indent; */
 /*     pk_u8 flat; */
 /* } PKRenderItem; */
 
 /* typedef struct PKRenderStack_ { */
 /*     PKRenderItem *e; */
-/*     pk_u32 count; */
-/*     pk_u32 capacity; */
+/*     size_t count; */
+/*     size_t capacity; */
 /* } PKRenderStack; */
 
 /* typedef struct PKPrettyForm_ { */
 /*     PKStr name; */
-/*     pk_u32 header; */
+/*     size_t header; */
 /* } PKPrettyForm; */
 
 /* PKPrettyForm PK_PRETTY_FORMS[] = { */
@@ -81,9 +81,9 @@
 /*     *docs = (PKDocList) {.e = NULL, .count = 0, .capacity = 0}; */
 /* } */
 
-/* pk_u32 pk_doc_push(Pocket lisp, PKDocList *docs, PKDoc doc) { */
+/* size_t pk_doc_push(Pocket lisp, PKDocList *docs, PKDoc doc) { */
 /*     if (docs->count >= docs->capacity) { */
-/*         pk_u32 new_capacity = pk_grow_capacity(lisp, docs->capacity, 64); */
+/*         size_t new_capacity = pk_grow_capacity(lisp, docs->capacity, 64); */
 /*         docs->e = pk_realloc(lisp, docs->e, docs->capacity * sizeof(PKDoc), new_capacity * sizeof(PKDoc)); */
 /*         docs->capacity = new_capacity; */
 /*     } */
@@ -91,43 +91,43 @@
 /*     return docs->count++; */
 /* } */
 
-/* pk_u32 pk_doc_text(Pocket lisp, PKDocList *docs, PKStr text) { */
+/* size_t pk_doc_text(Pocket lisp, PKDocList *docs, PKStr text) { */
 /*     return pk_doc_push(lisp, docs, (PKDoc) { */
 /*         .type = PK_DOCTY_TEXT, */
 /*         .text = text, */
 /*     }); */
 /* } */
 
-/* pk_u32 pk_doc_atom(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/* size_t pk_doc_atom(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
 /*     return pk_doc_push(lisp, docs, (PKDoc) { */
 /*         .type = PK_DOCTY_ATOM, */
 /*         .atom = atom, */
 /*     }); */
 /* } */
 
-/* pk_u32 pk_doc_shared(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/* size_t pk_doc_shared(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
 /*     return pk_doc_push(lisp, docs, (PKDoc) { */
 /*         .type = PK_DOCTY_SHARED, */
 /*         .atom = atom, */
 /*     }); */
 /* } */
 
-/* pk_u32 pk_doc_byte(Pocket lisp, PKDocList *docs, pk_u32 byte) { */
+/* size_t pk_doc_byte(Pocket lisp, PKDocList *docs, size_t byte) { */
 /*     return pk_doc_push(lisp, docs, (PKDoc) { */
 /*         .type = PK_DOCTY_BYTE, */
 /*         .indent = byte, */
 /*     }); */
 /* } */
 
-/* pk_u32 pk_doc_line(Pocket lisp, PKDocList *docs) { */
+/* size_t pk_doc_line(Pocket lisp, PKDocList *docs) { */
 /*     return pk_doc_push(lisp, docs, (PKDoc) {.type = PK_DOCTY_LINE}); */
 /* } */
 
-/* pk_u32 pk_doc_hardline(Pocket lisp, PKDocList *docs) { */
+/* size_t pk_doc_hardline(Pocket lisp, PKDocList *docs) { */
 /*     return pk_doc_push(lisp, docs, (PKDoc) {.type = PK_DOCTY_HARDLINE}); */
 /* } */
 
-/* pk_u32 pk_doc_concat(Pocket lisp, PKDocList *docs, pk_u32 left, pk_u32 right) { */
+/* size_t pk_doc_concat(Pocket lisp, PKDocList *docs, size_t left, size_t right) { */
 /*     if (left == 0) { */
 /*         return right; */
 /*     } */
@@ -141,7 +141,7 @@
 /*     }); */
 /* } */
 
-/* pk_u32 pk_doc_nest(Pocket lisp, PKDocList *docs, pk_u32 indent, pk_u32 child) { */
+/* size_t pk_doc_nest(Pocket lisp, PKDocList *docs, size_t indent, size_t child) { */
 /*     if (child == 0) { */
 /*         return 0; */
 /*     } */
@@ -152,7 +152,7 @@
 /*     }); */
 /* } */
 
-/* pk_u32 pk_doc_align(Pocket lisp, PKDocList *docs, pk_u32 child) { */
+/* size_t pk_doc_align(Pocket lisp, PKDocList *docs, size_t child) { */
 /*     if (child == 0) { */
 /*         return 0; */
 /*     } */
@@ -162,7 +162,7 @@
 /*     }); */
 /* } */
 
-/* pk_u32 pk_doc_group(Pocket lisp, PKDocList *docs, pk_u32 child) { */
+/* size_t pk_doc_group(Pocket lisp, PKDocList *docs, size_t child) { */
 /*     if (child == 0) { */
 /*         return 0; */
 /*     } */
@@ -176,8 +176,8 @@
 /*     return (name.length >= 5) && (memcmp(name.c, "with-", 5) == 0); */
 /* } */
 
-/* pk_u32 pk_pretty_form_header(PKStr name) { */
-/*     for (pk_u32 i = 0; i < pk_alen(PK_PRETTY_FORMS); ++i) { */
+/* size_t pk_pretty_form_header(PKStr name) { */
+/*     for (size_t i = 0; i < pk_alen(PK_PRETTY_FORMS); ++i) { */
 /*         if (pk_str_eq(name, PK_PRETTY_FORMS[i].name)) { */
 /*             return PK_PRETTY_FORMS[i].header; */
 /*         } */
@@ -185,14 +185,14 @@
 /*     return pk_pretty_is_with(name) ? 1 : PK_PRETTY_NO_HEADER; */
 /* } */
 
-/* pk_u32 pk_doc_build_atom(Pocket lisp, PKDocList *docs, PKAtom *atom); */
+/* size_t pk_doc_build_atom(Pocket lisp, PKDocList *docs, PKAtom *atom); */
 
-/* pk_u32 pk_doc_build_generic(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/* size_t pk_doc_build_generic(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
 /*     PKAtom *head = atom->cons.car; */
-/*     pk_u32 result = pk_doc_text(lisp, docs, pk_str("(")); */
+/*     size_t result = pk_doc_text(lisp, docs, pk_str("(")); */
 /*     result = pk_doc_concat(lisp, docs, result, pk_doc_build_atom(lisp, docs, head)); */
 
-/*     pk_u32 args = 0; */
+/*     size_t args = 0; */
 /*     PKAtom *iter = atom->cons.cdr; */
 /*     bool cyclic = false; */
 
@@ -203,7 +203,7 @@
 /*             break; */
 /*         } */
 /*         (void)pk_hashmap_insert(lisp, &lisp->cloner, iter, iter, PK_HASHMAP_INSERT_NORMAL); */
-/*         pk_u32 item = pk_doc_build_atom(lisp, docs, iter->cons.car); */
+/*         size_t item = pk_doc_build_atom(lisp, docs, iter->cons.car); */
 /*         args = pk_doc_concat(lisp, docs, args, pk_doc_concat(lisp, docs, pk_doc_line(lisp, docs), item)); */
 /*         iter = iter->cons.cdr; */
 /*     } */
@@ -225,12 +225,12 @@
 /*     return pk_doc_align(lisp, docs, pk_doc_group(lisp, docs, result)); */
 /* } */
 
-/* pk_u32 pk_doc_build_body(Pocket lisp, PKDocList *docs, PKAtom *atom, pk_u32 header) { */
-/*     pk_u32 result = pk_doc_text(lisp, docs, pk_str("(")); */
+/* size_t pk_doc_build_body(Pocket lisp, PKDocList *docs, PKAtom *atom, size_t header) { */
+/*     size_t result = pk_doc_text(lisp, docs, pk_str("(")); */
 /*     result = pk_doc_concat(lisp, docs, result, pk_doc_build_atom(lisp, docs, atom->cons.car)); */
 
-/*     pk_u32 body = 0; */
-/*     pk_u32 count = 0; */
+/*     size_t body = 0; */
+/*     size_t count = 0; */
 /*     PKAtom *iter = atom->cons.cdr; */
 /*     bool cyclic = false; */
 
@@ -241,7 +241,7 @@
 /*             break; */
 /*         } */
 /*         (void)pk_hashmap_insert(lisp, &lisp->cloner, iter, iter, PK_HASHMAP_INSERT_NORMAL); */
-/*         pk_u32 item = pk_doc_build_atom(lisp, docs, iter->cons.car); */
+/*         size_t item = pk_doc_build_atom(lisp, docs, iter->cons.car); */
 /*         if (count < header) { */
 /*             result = pk_doc_concat(lisp, docs, result, pk_doc_concat(lisp, docs, pk_doc_text(lisp, docs, pk_str(" ")), item)); */
 /*         } else if (body == 0) { */
@@ -254,7 +254,7 @@
 /*     } */
 
 /*     if (cyclic) { */
-/*         pk_u32 item = pk_doc_shared(lisp, docs, iter); */
+/*         size_t item = pk_doc_shared(lisp, docs, iter); */
 /*         if (body == 0) { */
 /*             body = item; */
 /*         } else { */
@@ -272,14 +272,14 @@
 /*     return pk_doc_align(lisp, docs, pk_doc_group(lisp, docs, result)); */
 /* } */
 
-/* pk_u32 pk_doc_build_if(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
-/*     pk_u32 result = pk_doc_text(lisp, docs, pk_str("(")); */
+/* size_t pk_doc_build_if(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/*     size_t result = pk_doc_text(lisp, docs, pk_str("(")); */
 /*     result = pk_doc_concat(lisp, docs, result, pk_doc_build_atom(lisp, docs, atom->cons.car)); */
 
-/*     pk_u32 cond = 0; */
-/*     pk_u32 then = 0; */
-/*     pk_u32 els = 0; */
-/*     pk_u32 count = 0; */
+/*     size_t cond = 0; */
+/*     size_t then = 0; */
+/*     size_t els = 0; */
+/*     size_t count = 0; */
 /*     PKAtom *iter = atom->cons.cdr; */
 /*     bool cyclic = false; */
 
@@ -290,7 +290,7 @@
 /*             break; */
 /*         } */
 /*         (void)pk_hashmap_insert(lisp, &lisp->cloner, iter, iter, PK_HASHMAP_INSERT_NORMAL); */
-/*         pk_u32 item = pk_doc_build_atom(lisp, docs, iter->cons.car); */
+/*         size_t item = pk_doc_build_atom(lisp, docs, iter->cons.car); */
 /*         if (count == 0) { */
 /*             cond = item; */
 /*         } else if (count == 1) { */
@@ -305,7 +305,7 @@
 /*     } */
 
 /*     if (cyclic) { */
-/*         pk_u32 item = pk_doc_shared(lisp, docs, iter); */
+/*         size_t item = pk_doc_shared(lisp, docs, iter); */
 /*         if (els == 0) { */
 /*             els = item; */
 /*         } else { */
@@ -315,7 +315,7 @@
 
 /*     if (cond != 0) { */
 /*         result = pk_doc_concat(lisp, docs, result, pk_doc_text(lisp, docs, pk_str(" "))); */
-/*         pk_u32 true_part = cond; */
+/*         size_t true_part = cond; */
 /*         if (then != 0) { */
 /*             true_part = pk_doc_concat(lisp, docs, true_part, pk_doc_concat(lisp, docs, pk_doc_line(lisp, docs), then)); */
 /*         } */
@@ -330,14 +330,14 @@
 /*     return pk_doc_align(lisp, docs, pk_doc_group(lisp, docs, result)); */
 /* } */
 
-/* pk_u32 pk_doc_build_cons(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/* size_t pk_doc_build_cons(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
 /*     PKAtom *head = atom->cons.car; */
 /*     if (pk_atom_is_symbol(head)) { */
 /*         PKStr name = ((PKAtomSymbol *)head)->name->str; */
 /*         if (pk_str_eq(name, pk_str("if"))) { */
 /*             return pk_doc_build_if(lisp, docs, atom); */
 /*         } */
-/*         pk_u32 header = pk_pretty_form_header(name); */
+/*         size_t header = pk_pretty_form_header(name); */
 /*         if (header != PK_PRETTY_NO_HEADER) { */
 /*             return pk_doc_build_body(lisp, docs, atom, header); */
 /*         } */
@@ -345,12 +345,12 @@
 /*     return pk_doc_build_generic(lisp, docs, atom); */
 /* } */
 
-/* pk_u32 pk_doc_build_array(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/* size_t pk_doc_build_array(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
 /*     PKArray *array = &atom->array.atoms; */
-/*     pk_u32 result = pk_doc_text(lisp, docs, pk_str("&<Array::(")); */
-/*     pk_u32 args = 0; */
+/*     size_t result = pk_doc_text(lisp, docs, pk_str("&<Array::(")); */
+/*     size_t args = 0; */
 
-/*     for (pk_u32 i = 0; i < array->count; ++i) { */
+/*     for (size_t i = 0; i < array->count; ++i) { */
 /*         if (i != 0) { */
 /*             args = pk_doc_concat(lisp, docs, args, pk_doc_line(lisp, docs)); */
 /*         } */
@@ -362,12 +362,12 @@
 /*     return pk_doc_group(lisp, docs, result); */
 /* } */
 
-/* pk_u32 pk_doc_build_blob(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/* size_t pk_doc_build_blob(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
 /*     PKBlob blob = atom->blob.bytes; */
-/*     pk_u32 result = pk_doc_text(lisp, docs, pk_str("[")); */
-/*     pk_u32 args = 0; */
+/*     size_t result = pk_doc_text(lisp, docs, pk_str("[")); */
+/*     size_t args = 0; */
 
-/*     for (pk_u32 i = 0; i < blob.length; ++i) { */
+/*     for (size_t i = 0; i < blob.length; ++i) { */
 /*         if (i != 0) { */
 /*             args = pk_doc_concat(lisp, docs, args, pk_doc_line(lisp, docs)); */
 /*         } */
@@ -379,25 +379,25 @@
 /*     return pk_doc_group(lisp, docs, result); */
 /* } */
 
-/* pk_u32 pk_doc_build_object(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/* size_t pk_doc_build_object(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
 /*     PKAtomObject *object = (PKAtomObject *)atom; */
 /*     PKAtomSymbol *type = pk_atom_object_deref(object)->as.type; */
 /*     PKHashmap *map = &object->props; */
 
-/*     pk_u32 result = pk_doc_text(lisp, docs, pk_str("&<Object:")); */
+/*     size_t result = pk_doc_text(lisp, docs, pk_str("&<Object:")); */
 /*     result = pk_doc_concat(lisp, docs, result, pk_doc_atom(lisp, docs, (PKAtom *)type)); */
 
 /*     if (map->count > 0) { */
 /*         result = pk_doc_concat(lisp, docs, result, pk_doc_text(lisp, docs, pk_str("::("))); */
-/*         pk_u32 args = 0; */
+/*         size_t args = 0; */
 /*         bool first = true; */
-/*         for (pk_u32 i = 0; i < map->capacity; ++i) { */
+/*         for (size_t i = 0; i < map->capacity; ++i) { */
 /*             PKHashmapSlot *slot = &map->e[i]; */
 /*             if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) { */
 /*                 if (!first) { */
 /*                     args = pk_doc_concat(lisp, docs, args, pk_doc_line(lisp, docs)); */
 /*                 } */
-/*                 pk_u32 item = pk_doc_build_atom(lisp, docs, slot->key); */
+/*                 size_t item = pk_doc_build_atom(lisp, docs, slot->key); */
 /*                 item = pk_doc_concat(lisp, docs, item, pk_doc_concat(lisp, docs, pk_doc_text(lisp, docs, pk_str(" ")), pk_doc_build_atom(lisp, docs, slot->value))); */
 /*                 args = pk_doc_concat(lisp, docs, args, item); */
 /*                 first = false; */
@@ -411,7 +411,7 @@
 /*     return pk_doc_group(lisp, docs, result); */
 /* } */
 
-/* pk_u32 pk_doc_build_atom(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
+/* size_t pk_doc_build_atom(Pocket lisp, PKDocList *docs, PKAtom *atom) { */
 /*     switch (atom->header.type) { */
 /*         case PK_ATOMTY_CONS: { */
 /*             PKAtom *seen = pk_hashmap_get(lisp, &lisp->cloner, atom); */
@@ -448,7 +448,7 @@
 
 /* void pk_render_push(Pocket lisp, PKRenderStack *stack, PKRenderItem item) { */
 /*     if (stack->count >= stack->capacity) { */
-/*         pk_u32 new_capacity = pk_grow_capacity(lisp, stack->capacity, 64); */
+/*         size_t new_capacity = pk_grow_capacity(lisp, stack->capacity, 64); */
 /*         stack->e = pk_realloc(lisp, stack->e, stack->capacity * sizeof(PKRenderItem), new_capacity * sizeof(PKRenderItem)); */
 /*         stack->capacity = new_capacity; */
 /*     } */
@@ -492,15 +492,15 @@
 /*     } */
 /* } */
 
-/* pk_u32 pk_pretty_measure(Pocket lisp, PKDoc *doc) { */
-/*     pk_u32 save = pk_writer_save(lisp); */
+/* size_t pk_pretty_measure(Pocket lisp, PKDoc *doc) { */
+/*     size_t save = pk_writer_save(lisp); */
 /*     pk_pretty_emit(lisp, doc); */
-/*     pk_u32 length = lisp->writer.count - save; */
+/*     size_t length = lisp->writer.count - save; */
 /*     pk_writer_restore(lisp, save); */
 /*     return length; */
 /* } */
 
-/* bool pk_pretty_fits(Pocket lisp, PKDocList *docs, pk_u32 width, pk_u32 column, PKRenderStack *stack, pk_u32 stack_count, PKRenderItem first, PKRenderStack *scan) { */
+/* bool pk_pretty_fits(Pocket lisp, PKDocList *docs, size_t width, size_t column, PKRenderStack *stack, size_t stack_count, PKRenderItem first, PKRenderStack *scan) { */
 /*     pk_i32 remaining = (pk_i32)width - (pk_i32)column; */
 /*     scan->count = 0; */
 /*     pk_render_push(lisp, scan, first); */
@@ -575,16 +575,16 @@
 /*     } */
 /* } */
 
-/* void pk_pretty_indent(Pocket lisp, pk_u32 indent) { */
-/*     for (pk_u32 i = 0; i < indent; ++i) { */
+/* void pk_pretty_indent(Pocket lisp, size_t indent) { */
+/*     for (size_t i = 0; i < indent; ++i) { */
 /*         pk_writer_char(lisp, ' '); */
 /*     } */
 /* } */
 
-/* void pk_pretty_render(Pocket lisp, PKDocList *docs, pk_u32 root, pk_u32 width) { */
+/* void pk_pretty_render(Pocket lisp, PKDocList *docs, size_t root, size_t width) { */
 /*     PKRenderStack stack = {.e = NULL, .count = 0, .capacity = 0}; */
 /*     PKRenderStack scan = {.e = NULL, .count = 0, .capacity = 0}; */
-/*     pk_u32 column = 0; */
+/*     size_t column = 0; */
 
 /*     pk_render_push(lisp, &stack, (PKRenderItem) {.doc = root, .indent = 0, .flat = 0}); */
 
@@ -600,7 +600,7 @@
 /*             case PK_DOCTY_ATOM: */
 /*             case PK_DOCTY_SHARED: */
 /*             case PK_DOCTY_BYTE: { */
-/*                 pk_u32 save = pk_writer_save(lisp); */
+/*                 size_t save = pk_writer_save(lisp); */
 /*                 pk_pretty_emit(lisp, doc); */
 /*                 column += lisp->writer.count - save; */
 /*                 break; */
@@ -654,12 +654,12 @@
 /*     pk_render_stack_deinit(lisp, &scan); */
 /* } */
 
-/* void pk_pretty_atom(Pocket lisp, PKAtom *atom, pk_u32 width) { */
+/* void pk_pretty_atom(Pocket lisp, PKAtom *atom, size_t width) { */
 /*     PKDocList docs; */
 /*     pk_doc_list_init(lisp, &docs); */
 
 /*     pk_hashmap_deinit(lisp, &lisp->cloner); */
-/*     pk_u32 root = pk_doc_build_atom(lisp, &docs, atom); */
+/*     size_t root = pk_doc_build_atom(lisp, &docs, atom); */
 /*     pk_pretty_render(lisp, &docs, root, width); */
 /*     pk_hashmap_deinit(lisp, &lisp->cloner); */
 

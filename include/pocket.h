@@ -145,7 +145,7 @@ PK_API void pk_push_macro(Pocket lisp, void *user_closure, PKFun fun, PKFunArgs 
 PK_API void pk_push_array(Pocket lisp);
 PK_API void pk_push_blob(Pocket lisp, PKBlob bytes);
 
-PK_API void *pk_push_object_alloc(Pocket lisp, size_t size, PKGCFun gc, int type, int properties);
+PK_API void pk_push_object_alloc(Pocket lisp, size_t size, PKGCFun gc, int type, int properties);
 PK_API void pk_push_object_ref(Pocket lisp, void *object, PKGCFun gc, int type, int properties);
 
 PK_API void pk_destroy(Pocket lisp, int atom);

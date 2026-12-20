@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-PKAtom *pk_generic_el(Pocket lisp, PKAtom *atom, pk_u32 index) {
+PKAtom *pk_generic_el(Pocket lisp, PKAtom *atom, size_t index) {
     switch (atom->header.type) {
         case PK_ATOMTY_CONS: {
             return pk_atom_list_el(lisp, atom, index);
@@ -21,7 +21,7 @@ PKAtom *pk_generic_el(Pocket lisp, PKAtom *atom, pk_u32 index) {
     }
 }
 
-PKAtom *pk_generic_el_or(Pocket lisp, PKAtom *atom, pk_u32 index, PKAtom *or) {
+PKAtom *pk_generic_el_or(Pocket lisp, PKAtom *atom, size_t index, PKAtom *or) {
     switch (atom->header.type) {
         case PK_ATOMTY_NIL: {
             return or;
@@ -75,7 +75,7 @@ bool pk_generic_is_element(Pocket lisp, PKAtom *atom, PKAtom *element) {
     }
 }
 
-pk_u32 pk_generic_length(Pocket lisp, PKAtom *atom) {
+size_t pk_generic_length(Pocket lisp, PKAtom *atom) {
     switch (atom->header.type) {
         case PK_ATOMTY_NIL: {
             return 0;
@@ -142,7 +142,7 @@ PKAtom *pk_generic_cat(Pocket lisp, PKAtom *atom, PKAtoms atoms) {
     }
 }
 
-PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, pk_u32 from, pk_u32 to) {
+PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, size_t from, size_t to) {
     switch (atom->header.type) {
         case PK_ATOMTY_STRING: {
             return (PKAtom *)pk_atom_string_slice(lisp, (PKAtomString *)atom, from, to);

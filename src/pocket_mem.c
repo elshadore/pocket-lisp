@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-pk_u32 pk_grow_capacity(Pocket lisp, pk_u32 old_capacity, pk_u32 init_capacity) {
+size_t pk_grow_capacity(Pocket lisp, size_t old_capacity, size_t init_capacity) {
     if (old_capacity == 0) {
         return init_capacity;
     } else {
@@ -39,7 +39,7 @@ void pk_pool_expand(Pocket lisp) {
         pk_error_oom(lisp);
     }
 
-    for (pk_u32 i = 0; i < (PK_POOL_MAX - 1); ++i) {
+    for (size_t i = 0; i < (PK_POOL_MAX - 1); ++i) {
         PKAtom *a = &pool->e[i];
         PKAtom *b = &pool->e[i + 1];
         a->free = (PKAtomFree) {

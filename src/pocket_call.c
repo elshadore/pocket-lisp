@@ -1,6 +1,6 @@
 #include "pocket_internals.h"
 
-PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) {
+PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, size_t args, PKArity arity) {
     PKStr fname = PK_STR_EMPTY;
     if (type == PK_FUNTY_LISP) {
         fname = pk_str("lisp");
@@ -116,7 +116,7 @@ PKCallConv pk_callconv_(Pocket lisp, PK_FUNTY type, pk_u32 args, PKArity arity) 
     }
 }
 
-PKCallConv pk_callconv(Pocket lisp, PKAtom *function, pk_u32 args) {
+PKCallConv pk_callconv(Pocket lisp, PKAtom *function, size_t args) {
     switch (function->header.type) {
         case PK_ATOMTY_CFUN: return pk_callconv_(lisp, PK_FUNTY_C, args, function->cfun.arity);
         case PK_ATOMTY_LFUN: return pk_callconv_(lisp, PK_FUNTY_LISP, args, function->lfun.arity);
@@ -146,7 +146,7 @@ PKAtom *pk_funcall_resolve_function(Pocket lisp, PKAtom *symbol) {
     }
 }
 
-void pk_funcall_(Pocket lisp, PK_CALL call, pk_u32 args) {
+void pk_funcall_(Pocket lisp, PK_CALL call, size_t args) {
     if (args > UINT8_MAX) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("args of: "));
@@ -167,7 +167,7 @@ void pk_funcall_(Pocket lisp, PK_CALL call, pk_u32 args) {
 
     pk_pop(lisp);
 
-    for (pk_u32 i = 0; i < cc.extra_nils; ++i) {
+    for (size_t i = 0; i < cc.extra_nils; ++i) {
         pk_push_nil(lisp);
     }
     if (cc.variadic_count > 0) {
@@ -213,7 +213,7 @@ void pk_error_stacktrace(Pocket lisp) {
     }
 }
 
-PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, pk_u32 args) {
+PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, size_t args) {
     PKJmp jmp;
     pk_jmp_enter(lisp, &jmp);
     
@@ -229,7 +229,7 @@ PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, pk_u32 args) {
     return PK_OK;
 }
 
-PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args, PKAtom *frame) {
+PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, size_t args, PKAtom *frame) {
     if (args > UINT8_MAX) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("args of: "));
@@ -261,7 +261,7 @@ PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args, 
     return PK_OK;
 }
 
-PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args) {
+PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, size_t args) {
     pk_frame_push(lisp, (PKAtom *)lisp->cache.protect, &PK_ATOM_NIL, args);
     pk_frame_mode_set_protect(lisp);
     PK_RES result = pk_int_fastcall(lisp, user_closure, fun, args, (PKAtom *)lisp->cache.protect);
@@ -269,7 +269,7 @@ PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args) {
     return result;
 }
 
-PK_RES pk_protect_noreturn(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args) {
+PK_RES pk_protect_noreturn(Pocket lisp, void *user_closure, PKFun fun, size_t args) {
     pk_frame_push(lisp, (PKAtom *)lisp->cache.protect, &PK_ATOM_NIL, args);
     pk_frame_mode_set_protect(lisp);
     PK_RES result = pk_int_fastcall(lisp, user_closure, fun, args, (PKAtom *)lisp->cache.protect);
@@ -281,7 +281,7 @@ PK_RES pk_protect_noreturn(Pocket lisp, void *user_closure, PKFun fun, pk_u32 ar
     return result;
 }
     
-PK_RES pk_atom_catch(Pocket lisp, PKAtomSymbol *symbol, void *user_closure, PKFun fun, pk_u32 args) {
+PK_RES pk_atom_catch(Pocket lisp, PKAtomSymbol *symbol, void *user_closure, PKFun fun, size_t args) {
     pk_frame_push(lisp, (PKAtom *)symbol, &PK_ATOM_NIL, args);
     pk_frame_mode_set_catch(lisp, symbol);
     PK_RES result = pk_int_fastcall(lisp, user_closure, fun, args, (PKAtom *)symbol);

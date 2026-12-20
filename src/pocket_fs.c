@@ -16,9 +16,9 @@ FILE *pk_fs_file_open(Pocket lisp, PKStr file_path, const char *mode) {
     if (result == NULL) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("failed to open file: "));
-        pk_writer_string(lisp, (PKStr){.c = (char *)(file_path.c), .length = (pk_u32)((int)file_path.length)});
+        pk_writer_string(lisp, (PKStr){.c = (char *)(file_path.c), .length = (size_t)((int)file_path.length)});
         pk_writer_string(lisp, pk_str(", with mode: "));
-        pk_writer_string(lisp, (PKStr){.c = (char *)(mode), .length = (pk_u32)strlen(mode)});
+        pk_writer_string(lisp, (PKStr){.c = (char *)(mode), .length = (size_t)strlen(mode)});
         pk_error_writer(lisp);
     }
 
@@ -88,9 +88,9 @@ PKAtomString *pk_fs_file_read_string(Pocket lisp, PKAtomString *file_path) {
     }
     rewind(file);
 
-    PKAtomString *result = pk_atom_string_alloc(lisp, (pk_u32)length);
+    PKAtomString *result = pk_atom_string_alloc(lisp, (size_t)length);
 
-    size_t read = fread(result->str.c, 1, (pk_u32)length, file);
+    size_t read = fread(result->str.c, 1, (size_t)length, file);
     fclose(file);
 
     if ((size_t)length != read) {
@@ -115,9 +115,9 @@ PKAtomBlob *pk_fs_file_read_bytes(Pocket lisp, PKAtomString *file_path) {
     }
     rewind(file);
 
-    PKAtomBlob *result = pk_atom_blob_alloc(lisp, (pk_u32)length);
+    PKAtomBlob *result = pk_atom_blob_alloc(lisp, (size_t)length);
 
-    size_t read = fread(result->bytes.e, 1, (pk_u32)length, file);
+    size_t read = fread(result->bytes.e, 1, (size_t)length, file);
     fclose(file);
 
     if ((size_t)length != read) {

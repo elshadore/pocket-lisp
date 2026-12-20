@@ -32,7 +32,7 @@ PKAtomNumber *pk_atom_num(Pocket lisp, PKNum num) {
     }
 }
 
-PKAtomNumber *pk_atom_u32_clamped(Pocket lisp, pk_u32 value) {
+PKAtomNumber *pk_atom_u32_clamped(Pocket lisp, size_t value) {
     int integer = 0;
     if (value > INT_MAX) {
         integer = INT_MAX;
@@ -42,7 +42,7 @@ PKAtomNumber *pk_atom_u32_clamped(Pocket lisp, pk_u32 value) {
     return pk_atom_int(lisp, integer);
 }
 
-PKAtomNumber *pk_atom_u32_assert(Pocket lisp, pk_u32 value) {
+PKAtomNumber *pk_atom_u32_assert(Pocket lisp, size_t value) {
     if (value > INT_MAX) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("cannot create an integer of size: "));
@@ -79,14 +79,14 @@ PKBlob pk_atom_number_to_bytes(PKAtomNumber *number) {
 void pk_atom_number_to_bytes_trimmed_writer(Pocket lisp, PKAtomNumber *number) {
     switch (number->num.num_type) {
         case PK_NUMTY_INT: {
-            pk_u32 bits = (pk_u32)number->num.as.i;
-            pk_u32 length = sizeof(bits);
+            size_t bits = (size_t)number->num.as.i;
+            size_t length = sizeof(bits);
 
             while ((length > 1) && (((bits >> ((length - 1) * 8)) & 0xff) == 0)) {
                 --length;
             }
 
-            for (pk_u32 i = length; i > 0; --i) {
+            for (size_t i = length; i > 0; --i) {
                 pk_writer_raw_byte(lisp, (pk_u8)(bits >> ((i - 1) * 8)));
             }
             break;
@@ -120,18 +120,18 @@ int pk_atom_number_to_int(Pocket lisp, PKAtomNumber *number, PK_NUMBER_CONV conv
     }
 }
 
-pk_u32 pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number) {
+size_t pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number) {
     switch (number->num.num_type) {
         case PK_NUMTY_INT: {
             if (number->num.as.i < 0) {
                 pk_writer_reset(lisp);
                 pk_writer_string(lisp, pk_str("integer: "));
                 pk_writer_int(lisp, (int)(number->num.as.i));
-                pk_writer_string(lisp, pk_str(", is negative, expected a pk_u32"));
+                pk_writer_string(lisp, pk_str(", is negative, expected a size_t"));
                 pk_error_writer(lisp);
                 return 0;
             } else {
-                return (pk_u32)number->num.as.i;
+                return (size_t)number->num.as.i;
             }
         }
         case PK_NUMTY_FLOAT: {
@@ -142,7 +142,7 @@ pk_u32 pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number) {
     }
 }
 
-pk_u32 pk_atom_number_to_size_t_or(Pocket lisp, PKAtom *atom, pk_u32 or) {
+size_t pk_atom_number_to_size_t_or(Pocket lisp, PKAtom *atom, size_t or) {
     if (pk_atom_is_nil(atom)) {
         return or;
     } else {
@@ -221,7 +221,7 @@ PKAtomNumber *pk_atom_assert_number(Pocket lisp, PKAtom *atom) {
         PKStr ty = pk_ident_atomty(atom->header.type);
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_assert_number: expected a number, got "));
-        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (pk_u32)((int)ty.length)});
+        pk_writer_string(lisp, (PKStr){.c = (char *)(ty.c), .length = (size_t)((int)ty.length)});
         pk_error_writer(lisp);
     }
     return (PKAtomNumber *)atom;

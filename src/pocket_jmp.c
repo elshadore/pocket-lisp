@@ -24,8 +24,8 @@ void pk_jmp_trigger(Pocket lisp, PKAtom *type, PKAtom *value) {
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.throw_type, type);
     pk_env_set(lisp, PK_ENV_VAR, lisp->cache.throw_value, value);
 
-    for (pk_u32 i = 0; i < lisp->frames.count; ++i) {
-        pk_u32 index = lisp->frames.count - i - 1;
+    for (size_t i = 0; i < lisp->frames.count; ++i) {
+        size_t index = lisp->frames.count - i - 1;
         if (pk_jmp_is_frame_match(&lisp->frames.e[index], type)) {
             pk_frame_unwindn(lisp, i + 1);
             PKJmp *jmp = lisp->current_frame.jmp;

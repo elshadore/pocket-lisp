@@ -1,9 +1,9 @@
 #include "pocket_internals.h"
 
-void pk_writer_expand(Pocket lisp, pk_u32 needed) {
-    pk_u32 new_count = lisp->writer.count + needed;
+void pk_writer_expand(Pocket lisp, size_t needed) {
+    size_t new_count = lisp->writer.count + needed;
     if (new_count > lisp->writer.capacity) {
-        pk_u32 new_capacity = pk_grow_capacity(lisp, lisp->writer.capacity, 128);
+        size_t new_capacity = pk_grow_capacity(lisp, lisp->writer.capacity, 128);
         while (new_capacity < new_count) {
             new_capacity *= 2;
         }
@@ -35,7 +35,7 @@ void pk_writer_raw_byte(Pocket lisp, pk_u8 byte) {
     lisp->writer.e[lisp->writer.count++] = byte;
 }
 
-void pk_writer_raw_u32(Pocket lisp, pk_u32 value) {
+void pk_writer_raw_u32(Pocket lisp, size_t value) {
     pk_writer_raw_byte(lisp, (pk_u8)(value & 0xFF));
     pk_writer_raw_byte(lisp, (pk_u8)((value >> 8) & 0xFF));
     pk_writer_raw_byte(lisp, (pk_u8)((value >> 16) & 0xFF));
@@ -63,10 +63,10 @@ void pk_writer_string(Pocket lisp, PKStr string) {
 }
 
 void pk_writer_string_utf8(Pocket lisp, PKStr string) {
-    pk_u32 i = 0;
+    size_t i = 0;
 
     while (i < string.length) {
-        pk_u32 length = pk_str_utf8_sequence(string, i);
+        size_t length = pk_str_utf8_sequence(string, i);
 
         if (length == 0) {
             pk_writer_string(lisp, pk_str("\xEF\xBF\xBD"));
@@ -82,7 +82,7 @@ void pk_writer_string_utf8(Pocket lisp, PKStr string) {
 }
 
 void pk_writer_cstr(Pocket lisp, const char *cstr) {
-    pk_u32 length = pk_size_t_to_u32(lisp, strlen(cstr));
+    size_t length = pk_size_t_to_u32(lisp, strlen(cstr));
     pk_writer_string(lisp, (PKStr) {
         .c = (char *)cstr,
         .length = length,
@@ -90,7 +90,7 @@ void pk_writer_cstr(Pocket lisp, const char *cstr) {
 }
 
 void pk_writer_string_escaped(Pocket lisp, PKStr string) {
-    for (pk_u32 i = 0; i < string.length; ++i) {
+    for (size_t i = 0; i < string.length; ++i) {
         char c = string.c[i];
         switch (c) {
             case '"': {
@@ -125,7 +125,7 @@ void pk_writer_vfmt(Pocket lisp, const char *fmt, va_list args) {
     va_list measure;
 
     va_copy(measure, args);
-    pk_u32 length = (pk_u32)vsnprintf(NULL, 0, fmt, measure);
+    size_t length = (size_t)vsnprintf(NULL, 0, fmt, measure);
     va_end(measure);
 
     pk_writer_expand(lisp, length + 1);
@@ -169,12 +169,12 @@ void pk_writer_int(Pocket lisp, int integer) {
     pk_str_reverse_mut(str);
 }
 
-void pk_writer_u32(Pocket lisp, pk_u32 number) {
-    pk_u32 save = lisp->writer.count;
-    pk_u32 dec = number;
+void pk_writer_u32(Pocket lisp, size_t number) {
+    size_t save = lisp->writer.count;
+    size_t dec = number;
     
     do {
-        pk_u32 digit = dec % 10;
+        size_t digit = dec % 10;
         pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
     } while ((dec /= 10) > 0);
 
@@ -186,11 +186,11 @@ void pk_writer_u32(Pocket lisp, pk_u32 number) {
 }
 
 void pk_writer_size_t(Pocket lisp, size_t number) {
-    pk_u32 save = lisp->writer.count;
-    pk_u32 dec = number;
+    size_t save = lisp->writer.count;
+    size_t dec = number;
     
     do {
-        pk_u32 digit = dec % 10;
+        size_t digit = dec % 10;
         pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
     } while ((dec /= 10) > 0);
 
@@ -208,7 +208,7 @@ void pk_writer_float(Pocket lisp, float value) {
 void pk_writer_int_hex(Pocket lisp, int integer) {
     unsigned int dec = pk_writer_int_sign(lisp, integer);
     pk_writer_string(lisp, pk_str("0x"));
-    pk_u32 save = lisp->writer.count;
+    size_t save = lisp->writer.count;
 
     do {
         unsigned int digit = dec % 16;
@@ -225,7 +225,7 @@ void pk_writer_int_hex(Pocket lisp, int integer) {
 void pk_writer_int_octal(Pocket lisp, int integer) {
     unsigned int dec = pk_writer_int_sign(lisp, integer);
     pk_writer_string(lisp, pk_str("0o"));
-    pk_u32 save = lisp->writer.count;
+    size_t save = lisp->writer.count;
 
     do {
         unsigned int digit = dec % 8;
@@ -242,7 +242,7 @@ void pk_writer_int_octal(Pocket lisp, int integer) {
 void pk_writer_int_binary(Pocket lisp, int integer) {
     unsigned int dec = pk_writer_int_sign(lisp, integer);
     pk_writer_string(lisp, pk_str("0b"));
-    pk_u32 save = lisp->writer.count;
+    size_t save = lisp->writer.count;
 
     do {
         unsigned int digit = dec % 2;
@@ -257,11 +257,11 @@ void pk_writer_int_binary(Pocket lisp, int integer) {
 }
 
 void pk_writer_byte(Pocket lisp, pk_u8 byte) {
-    pk_u32 save = lisp->writer.count;
-    pk_u32 dec = byte;
+    size_t save = lisp->writer.count;
+    size_t dec = byte;
 
     do {
-        pk_u32 digit = dec % 10;
+        size_t digit = dec % 10;
         pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
     } while ((dec /= 10) > 0);
 
@@ -273,12 +273,12 @@ void pk_writer_byte(Pocket lisp, pk_u8 byte) {
 }
 
 void pk_writer_byte_hex(Pocket lisp, pk_u8 byte) {
-    pk_u32 dec = byte;
+    size_t dec = byte;
     pk_writer_string(lisp, pk_str("0x"));
-    pk_u32 save = lisp->writer.count;
+    size_t save = lisp->writer.count;
 
     do {
-        pk_u32 digit = dec % 16;
+        size_t digit = dec % 16;
         pk_writer_char(lisp, pk_char_from_hex((pk_u8)digit));
     } while ((dec /= 16) > 0);
 
@@ -290,12 +290,12 @@ void pk_writer_byte_hex(Pocket lisp, pk_u8 byte) {
 }
 
 void pk_writer_byte_octal(Pocket lisp, pk_u8 byte) {
-    pk_u32 dec = byte;
+    size_t dec = byte;
     pk_writer_string(lisp, pk_str("0o"));
-    pk_u32 save = lisp->writer.count;
+    size_t save = lisp->writer.count;
 
     do {
-        pk_u32 digit = dec % 8;
+        size_t digit = dec % 8;
         pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
     } while ((dec /= 8) > 0);
 
@@ -307,12 +307,12 @@ void pk_writer_byte_octal(Pocket lisp, pk_u8 byte) {
 }
 
 void pk_writer_byte_binary(Pocket lisp, pk_u8 byte) {
-    pk_u32 dec = byte;
+    size_t dec = byte;
     pk_writer_string(lisp, pk_str("0b"));
-    pk_u32 save = lisp->writer.count;
+    size_t save = lisp->writer.count;
 
     do {
-        pk_u32 digit = dec % 2;
+        size_t digit = dec % 2;
         pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
     } while ((dec /= 2) > 0);
 
@@ -326,9 +326,9 @@ void pk_writer_byte_binary(Pocket lisp, pk_u8 byte) {
 void pk_writer_address(Pocket lisp, uintptr_t address) {
     pk_writer_string(lisp, pk_str("0x"));
 
-    pk_u32 length = sizeof(uintptr_t) * 2;
-    for (pk_u32 i = 0; i < length; ++i) {
-        pk_u32 index = length - i - 1;
+    size_t length = sizeof(uintptr_t) * 2;
+    for (size_t i = 0; i < length; ++i) {
+        size_t index = length - i - 1;
         pk_u8 nibble = (pk_u8)((address >> (index * 4)) & 0xf);
         pk_writer_char(lisp, pk_char_from_hex(nibble));
     }
@@ -345,7 +345,7 @@ PKBlob pk_writer_slice(Pocket lisp) {
     };
 }
 
-PKBlob pk_writer_slice_from(Pocket lisp, pk_u32 save) {
+PKBlob pk_writer_slice_from(Pocket lisp, size_t save) {
     return (PKBlob) {
         .e = lisp->writer.e + save,
         .length = lisp->writer.count - save
@@ -359,7 +359,7 @@ PKStr pk_writer_str(Pocket lisp) {
     };
 }
 
-PKStr pk_writer_str_from(Pocket lisp, pk_u32 save) {
+PKStr pk_writer_str_from(Pocket lisp, size_t save) {
     return (PKStr) {
         .c = (char *)lisp->writer.e + save,
         .length = lisp->writer.count - save
@@ -370,7 +370,7 @@ void pk_writer_simple_object(Pocket lisp, void *obj, PKStr name) {
     pk_writer_string(lisp, pk_str("&<"));
     pk_writer_string(lisp, name);
     pk_writer_string(lisp, pk_str("::"));
-    pk_writer_address(lisp, (pk_u32)(uintptr_t)obj);
+    pk_writer_address(lisp, (size_t)(uintptr_t)obj);
     pk_writer_char(lisp, '>');
 }
 
@@ -379,7 +379,7 @@ void pk_writer_atom_object_recursive(Pocket lisp, PKAtomObject *object) {
     pk_writer_string(lisp, pk_str("&<Object:"));
     pk_writer_symbol(lisp, type->name->str);
     pk_writer_string(lisp, pk_str("::"));
-    pk_writer_address(lisp, (pk_u32)(uintptr_t)object);
+    pk_writer_address(lisp, (size_t)(uintptr_t)object);
     pk_writer_char(lisp, '>');
 }
 
@@ -402,7 +402,7 @@ void pk_writer_symbol(Pocket lisp, PKStr ident) {
     }
     
     pk_writer_char(lisp, '|');
-    for (pk_u32 i = 0; i < ident.length; ++i) {
+    for (size_t i = 0; i < ident.length; ++i) {
         char c = ident.c[i];
         if (c == '|') {
             pk_writer_string(lisp, pk_str("\\|"));
@@ -492,7 +492,7 @@ void pk_writer_atom_cons(Pocket lisp, PKAtomCons *cons, PK_WRITER_FLAGS flags) {
 void pk_writer_atom_blob(Pocket lisp, PKAtomBlob *blob, PK_WRITER_FLAGS flags) {
     PKBlob bytes = blob->bytes;
     pk_writer_char(lisp, '[');
-    for (pk_u32 i = 0; i < bytes.length; ++i) {
+    for (size_t i = 0; i < bytes.length; ++i) {
         if (i != 0) {
             pk_writer_char(lisp, ' ');
         }
@@ -523,7 +523,7 @@ void pk_writer_atom_array(Pocket lisp, PKAtomArray *array, PK_WRITER_FLAGS flags
     PKArray *atoms = &array->atoms;
     pk_writer_string(lisp, pk_str("&<Array::("));
     (void)pk_hashmap_insert(lisp, &lisp->cloner, atom, atom, PK_HASHMAP_INSERT_NORMAL);
-    for (pk_u32 i = 0; i < atoms->count; ++i) {
+    for (size_t i = 0; i < atoms->count; ++i) {
         if (i != 0) {
             pk_writer_char(lisp, ' ');
         }
@@ -535,7 +535,7 @@ void pk_writer_atom_array(Pocket lisp, PKAtomArray *array, PK_WRITER_FLAGS flags
 void pk_writer_properties(Pocket lisp, PKHashmap *props, PK_WRITER_FLAGS flags) {
     pk_writer_char(lisp, '(');
     bool first = true;
-    for (pk_u32 i = 0; i < props->capacity; ++i) {
+    for (size_t i = 0; i < props->capacity; ++i) {
         PKHashmapSlot *slot = &props->e[i];
         if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
             if (!first) {

@@ -72,7 +72,7 @@ PKAtom *pk_env_set(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value)
 
 PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value, PKAtomObject *object) {
     if (lisp->lets.count >= lisp->lets.capacity) {
-        pk_u32 new_capacity = pk_grow_capacity(lisp, lisp->lets.capacity, 32);
+        size_t new_capacity = pk_grow_capacity(lisp, lisp->lets.capacity, 32);
         PKLet *new_e = pk_realloc(lisp, lisp->lets.e, lisp->lets.capacity * sizeof(PKLet), new_capacity * sizeof(PKLet));
         lisp->lets.e = new_e;
         lisp->lets.capacity = new_capacity;
@@ -97,7 +97,7 @@ void pk_env_let_object(Pocket lisp, PK_ENV env, PKAtom *object) {
 
     PKAtomObject *aobj = pk_atom_assert_object(lisp, object);
 
-    for (pk_u32 i = 0; i < aobj->props.capacity; ++i) {
+    for (size_t i = 0; i < aobj->props.capacity; ++i) {
         PKHashmapSlot *slot = &aobj->props.e[i];
         if (slot->state != PK_HASHMAP_SLOT_OCCUPIED) {
             continue;
@@ -108,9 +108,9 @@ void pk_env_let_object(Pocket lisp, PK_ENV env, PKAtom *object) {
     }
 }
 
-void pk_env_let_unwind(Pocket lisp, pk_u32 n) {
-    for (pk_u32 i = 0; i < n; ++i) {
-        pk_u32 index = lisp->lets.count - i - 1;
+void pk_env_let_unwind(Pocket lisp, size_t n) {
+    for (size_t i = 0; i < n; ++i) {
+        size_t index = lisp->lets.count - i - 1;
         PKLet unwind = lisp->lets.e[index];
         PKAtom *result = pk_env_set(lisp, unwind.env, unwind.symbol, unwind.restore);
         if (unwind.object != NULL) {
@@ -124,7 +124,7 @@ PKAtom *pk_env_alist(Pocket lisp, PK_ENV env) {
     PKAccum acc = pk_accum_new(lisp);
     
     for (PKPool *iter = lisp->pool; iter != NULL; iter = iter->next) {
-        for (pk_u32 i = 0; i < PK_POOL_MAX; ++i) {
+        for (size_t i = 0; i < PK_POOL_MAX; ++i) {
             PKAtom *symbol = &iter->e[i];
             if (!pk_atom_is_symbol(symbol)) {
                 continue;

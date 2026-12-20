@@ -25,23 +25,23 @@ typedef enum PK_SYMTY_ {
 
 typedef struct PKAtoms_ {
     PKAtom **e;
-    pk_u32 length;
+    size_t length;
 } PKAtoms;
 
 #define PK_ARRAY_EMPTY (PKArray){.e = NULL, .count = 0, .capacity = 0}
 
 typedef struct PKArray_ {
     PKAtom **e;
-    pk_u32 count;
-    pk_u32 capacity;
+    size_t count;
+    size_t capacity;
 } PKArray;
 
 #define PK_BYTES_EMPTY (PKBytes){.e = NULL, .count = 0, .capacity = 0}
 
 typedef struct PKBytes_ {
     pk_u8 *e;
-    pk_u32 count;
-    pk_u32 capacity;
+    size_t count;
+    size_t capacity;
 } PKBytes;
 
 typedef enum PK_HASHMAP_INSERT_ {
@@ -63,13 +63,13 @@ typedef struct PKHashmapSlot_ {
 
 typedef struct PKHashmap_ {
     PKHashmapSlot *e;
-    pk_u32 count;
-    pk_u32 capacity;
+    size_t count;
+    size_t capacity;
 } PKHashmap;
 
 typedef struct PKSliceOrient_ {
-    pk_u32 from;
-    pk_u32 to;
+    size_t from;
+    size_t to;
     pk_u8 reverse;
     pk_u8 out_of_bounds;
 } PKSliceOrient;
@@ -87,15 +87,15 @@ typedef enum PK_WRITER_FLAGS_ {
 
 typedef struct PKWriter_ {
     pk_u8 *e;
-    pk_u32 count;
-    pk_u32 capacity;
+    size_t count;
+    size_t capacity;
 } PKWriter;
 
 typedef struct PKParser_ {
     PKStr str;
-    pk_u32 curr;
-    pk_u32 line;
-    pk_u32 bol;
+    size_t curr;
+    size_t line;
+    size_t bol;
     char c;
     bool data_mode;
 } PKParser;
@@ -109,8 +109,8 @@ typedef struct PKParser_ {
 }
 
 typedef struct PKQQ_ {
-    pk_u32 count;
-    pk_u32 spliced_count;
+    size_t count;
+    size_t spliced_count;
     bool spliced;
     bool spliced_last;
     bool packed_cons;
@@ -126,7 +126,7 @@ struct PKCompiler_ {
     PKBytes bc;
     PKArray atoms;
     PK_CALL type;
-    pk_u32 addr;
+    size_t addr;
     bool transferred;
     PKCompiler *next;
 };
@@ -164,9 +164,9 @@ typedef enum PK_FUNTY_ {
 #define PK_CALLCONV_EMPTY (PKCallConv){.args = 0, .variadic_count = 0, .extra_nils = 0}
 
 typedef struct PKCallConv_ {
-    pk_u32 args;
-    pk_u32 variadic_count;
-    pk_u32 extra_nils;
+    size_t args;
+    size_t variadic_count;
+    size_t extra_nils;
 } PKCallConv;
 
 #define PK_ATOMTY_ILLEGAL (0)
@@ -418,9 +418,9 @@ struct PKJmp_ {
 #define PK_FRAME_MODE_CATCH (2)
 
 typedef struct PKFrame_ {
-    pk_u32 stack_offset;
-    pk_u32 stack_length;
-    pk_u32 let_offset;
+    size_t stack_offset;
+    size_t stack_length;
+    size_t let_offset;
     PKAtom *catch;
     PKJmp *jmp;
     pk_u8 mode;
@@ -432,8 +432,8 @@ typedef struct PKFrame_ {
 
 typedef struct PKFrames {
     PKFrame *e;
-    pk_u32 count;
-    pk_u32 capacity;
+    size_t count;
+    size_t capacity;
 } PKFrames;
 
 typedef struct PKLet_ {
@@ -447,8 +447,8 @@ typedef struct PKLet_ {
 
 typedef struct PKLets_ {
     PKLet *e;
-    pk_u32 count;
-    pk_u32 capacity;
+    size_t count;
+    size_t capacity;
 } PKLets;
 
 #define PK_POOL_MAX (1024)
@@ -462,7 +462,7 @@ struct PKPool_ {
 typedef struct PKVM_ {
     PKAtomLFun *lfun;
     PKLFunCode code;
-    pk_u32 curr;
+    size_t curr;
     pk_u8 op;
     bool finished;
 } PKVM;
@@ -573,9 +573,9 @@ typedef struct PKCache_ {
 } PKCache;
 
 typedef struct PKGarbageCollect_ {
-    pk_u32 auto_collections;
-    pk_u32 manual_collections;
-    pk_u32 atoms_collected;
+    size_t auto_collections;
+    size_t manual_collections;
+    size_t atoms_collected;
     bool enabled;
 } PKGarbageCollect;
 
@@ -634,7 +634,7 @@ extern PKAtomBlob PK_ATOM_EMPTY_BLOB;
 extern PKAtomString PK_ATOM_STRING_CACHE[PK_ATOM_STRING_CACHE_LENGTH];
 extern PKAtomNumber PK_ATOM_NUMBER_CACHE[PK_ATOM_NUMBER_CACHE_LENGTH];
 
-pk_u32 pk_grow_capacity(Pocket lisp, pk_u32 old_capacity, pk_u32 init_capacity);
+size_t pk_grow_capacity(Pocket lisp, size_t old_capacity, size_t init_capacity);
     
 void *pk_malloc(Pocket lisp, size_t size);
 void *pk_realloc(Pocket lisp, void *ptr, size_t old_size, size_t new_size);
@@ -662,7 +662,7 @@ bool pk_atom_struct_eq_atoms(Pocket lisp, PKAtoms atoms);
 bool pk_atom_object_eq(Pocket lisp, PKAtom *lhs, PKAtom *rhs);
 bool pk_atom_object_eq_atoms(Pocket lisp, PKAtoms atoms);
 bool pk_atom_text_qeq(Pocket lisp, PKAtom *text, PKStr cmp);
-pk_u32 pk_atom_hash(PKAtom *atom);
+size_t pk_atom_hash(PKAtom *atom);
 
 bool pk_atom_is_nil(PKAtom *atom);
 bool pk_atom_is_true(PKAtom *atom);
@@ -715,15 +715,15 @@ PKAtom *pk_atom_bool(Pocket lisp, bool boolean);
 PKAtomString *pk_atom_string_nomemcpy(Pocket lisp, PKStr string, PKAtomString *master, pk_u8 slice);
 PKAtomString *pk_atom_string(Pocket lisp, PKStr string);
 PKAtomString *pk_atom_string_char(Pocket lisp, char c);
-PKAtomString *pk_atom_string_alloc(Pocket lisp, pk_u32 length);
-PKAtomString *pk_atom_stringc(Pocket lisp, char *cstring);
+PKAtomString *pk_atom_string_alloc(Pocket lisp, size_t length);
+PKAtomString *pk_atom_stringc(Pocket lisp, const char *cstring);
 PKAtomString *pk_atom_string_cat(Pocket lisp, PKAtoms atoms);
 PKAtomString *pk_atom_string_reverse(Pocket lisp, PKStr input);
-PKAtomString *pk_atom_string_el(Pocket lisp, PKAtomString *string, pk_u32 index);
+PKAtomString *pk_atom_string_el(Pocket lisp, PKAtomString *string, size_t index);
 PKAtom *pk_atom_string_split(Pocket lisp, PKAtomString *string, PKAtomString *pattern, bool trim);
-PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, pk_u32 from, pk_u32 to);
+PKAtomString *pk_atom_string_slice(Pocket lisp, PKAtomString *string, size_t from, size_t to);
 bool pk_atom_string_eq(Pocket lisp, PKAtomString *lhs, PKAtomString *rhs);
-PKAtomString *pk_atom_string_make(Pocket lisp, pk_u32 count, PKAtomString *fill);
+PKAtomString *pk_atom_string_make(Pocket lisp, size_t count, PKAtomString *fill);
 bool pk_atom_string_is_numeric(PKAtomString *string);
 bool pk_atom_string_is_alphabetic(PKAtomString *string);
 bool pk_atom_string_is_whitespace(PKAtomString *string);
@@ -738,22 +738,22 @@ PKAtomString *pk_atom_string_filter(Pocket lisp, PKAtomString *string, PKAtom *f
 PKAtom *pk_atom_string_reduce(Pocket lisp, PKAtomString *string, PKAtom *function, PKAtom *init);
 
 PKAtomBlob *pk_atom_blob_nomemcpy(Pocket lisp, PKBlob blob, PKAtomBlob *master, pk_u8 slice);
-PKAtomBlob *pk_atom_blob_alloc(Pocket lisp, pk_u32 length);
+PKAtomBlob *pk_atom_blob_alloc(Pocket lisp, size_t length);
 PKAtomBlob *pk_atom_blob(Pocket lisp, PKBlob blob);
 PKAtomBlob *pk_atom_blob_cat(Pocket lisp, PKAtoms atoms);
-PKAtom *pk_atom_blob_el(Pocket lisp, PKAtomBlob *blob, pk_u32 index);
-pk_u32 pk_atom_blob_length(Pocket lisp, PKAtomBlob *blob);
+PKAtom *pk_atom_blob_el(Pocket lisp, PKAtomBlob *blob, size_t index);
+size_t pk_atom_blob_length(Pocket lisp, PKAtomBlob *blob);
 PKAtomString *pk_atom_blob_to_string(Pocket lisp, PKAtomBlob *blob);
 PKAtomBlob *pk_atom_blob_reverse(Pocket lisp, PKBlob input);
-PKAtomBlob *pk_atom_blob_slice(Pocket lisp, PKAtomBlob *blob, pk_u32 from, pk_u32 to);
+PKAtomBlob *pk_atom_blob_slice(Pocket lisp, PKAtomBlob *blob, size_t from, size_t to);
 PKAtom *pk_atom_blob_split(Pocket lisp, PKAtomBlob *blob, PKAtom *pattern, bool trim);
 bool pk_atom_blob_eq(Pocket lisp, PKAtomBlob *lhs, PKAtomBlob *rhs);
-PKAtomBlob *pk_atom_blob_make(Pocket lisp, pk_u32 count, PKAtom *fill);
+PKAtomBlob *pk_atom_blob_make(Pocket lisp, size_t count, PKAtom *fill);
 PKAtomBlob *pk_atom_blob_map(Pocket lisp, PKAtomBlob *blob, PKAtom *function);
 PKAtomBlob *pk_atom_blob_filter(Pocket lisp, PKAtomBlob *blob, PKAtom *function);
 PKAtom *pk_atom_blob_reduce(Pocket lisp, PKAtomBlob *blob, PKAtom *function, PKAtom *init);
 PKStr pk_atom_as_string(Pocket lisp, PKAtom *atom);
-pk_u32 pk_atom_string_length(Pocket lisp, PKAtomString *string);
+size_t pk_atom_string_length(Pocket lisp, PKAtomString *string);
 
 char pk_atom_str_to_char(Pocket lisp, PKStr string);
 PKAtomSymbol *pk_atom_string_to_symbol(Pocket lisp, PKAtomString *string);
@@ -773,15 +773,15 @@ PKAtomCons *pk_atom_list1(Pocket lisp, PKAtom *first);
 PKAtomCons *pk_atom_list2(Pocket lisp, PKAtom *first, PKAtom *second);
 PKAtomCons *pk_atom_list3(Pocket lisp, PKAtom *first, PKAtom *second, PKAtom *third);
 PKAtom *pk_atom_list(Pocket lisp, PKAtoms atoms);
-PKAtom *pk_atom_list_make(Pocket lisp, pk_u32 count, PKAtom *fill);
+PKAtom *pk_atom_list_make(Pocket lisp, size_t count, PKAtom *fill);
 PKAtom *pk_atom_list_packed(Pocket lisp, PKAtoms atoms);
 PKAtom *pk_atom_list_rev(Pocket lisp, PKAtoms atoms);
 PKAtom *pk_atom_list_rev_packed(Pocket lisp, PKAtoms atoms);
 void pk_atom_list_append(Pocket lisp, PKAtomCons *cons, PKAtom *atom);
 PKAtom *pk_atom_list_reverse(Pocket lisp, PKAtom *list);
-PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, pk_u32 index);
-PKAtom *pk_atom_list_el_or(Pocket lisp, PKAtom *list, pk_u32 index, PKAtom *or);
-pk_u32 pk_atom_list_length(Pocket lisp, PKAtom *list);
+PKAtom *pk_atom_list_el(Pocket lisp, PKAtom *list, size_t index);
+PKAtom *pk_atom_list_el_or(Pocket lisp, PKAtom *list, size_t index, PKAtom *or);
+size_t pk_atom_list_length(Pocket lisp, PKAtom *list);
 bool pk_atom_list_is_element(Pocket lisp, PKAtom *list, PKAtom *key);
 PKAtom *pk_atom_list_split(Pocket lisp, PKAtom *list, PKAtom *pattern, bool trim);
 PKAtom *pk_atom_list_map(Pocket lisp, PKAtom *list, PKAtom *function);
@@ -800,8 +800,8 @@ PKAtomNumber *pk_atom_int(Pocket lisp, int integer);
 PKAtomNumber *pk_atom_float(Pocket lisp, float floater);
 PKAtomNumber *pk_atom_num(Pocket lisp, PKNum num);
 PKAtomNumber *pk_atom_byte(Pocket lisp, pk_u8 byte);
-PKAtomNumber *pk_atom_u32_clamped(Pocket lisp, pk_u32 value);
-PKAtomNumber *pk_atom_u32_assert(Pocket lisp, pk_u32 value);
+PKAtomNumber *pk_atom_u32_clamped(Pocket lisp, size_t value);
+PKAtomNumber *pk_atom_u32_assert(Pocket lisp, size_t value);
 PKBlob pk_atom_number_to_bytes(PKAtomNumber *number);
 void pk_atom_number_to_bytes_trimmed_writer(Pocket lisp, PKAtomNumber *number);
 PKAtomBlob *pk_atom_number_to_bytes_trimmed(Pocket lisp, PKAtomNumber *number);
@@ -859,8 +859,8 @@ PKAtomNumber *pk_atom_number_wrap(Pocket lisp, PKAtomNumber *number, PKAtomNumbe
 PKAtomNumber *pk_atom_number_lerp(Pocket lisp, PKAtomNumber *from, PKAtomNumber *to, PKAtomNumber *delta);
 
 int pk_atom_number_to_int(Pocket lisp, PKAtomNumber *number, PK_NUMBER_CONV conv);
-pk_u32 pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number);
-pk_u32 pk_atom_number_to_size_t_or(Pocket lisp, PKAtom *atom, pk_u32 or);
+size_t pk_atom_number_to_size_t(Pocket lisp, PKAtomNumber *number);
+size_t pk_atom_number_to_size_t_or(Pocket lisp, PKAtom *atom, size_t or);
 float pk_atom_number_to_float(Pocket lisp, PKAtomNumber *number, PK_NUMBER_CONV conv);
 int pk_atom_as_int(PKAtom *atom);
 float pk_atom_as_float(PKAtom *atom);
@@ -876,7 +876,7 @@ PKNum pk_num_div(Pocket lisp, PKNum lhs, PKNum rhs);
 
 PKAtomSymbol *pk_atom_gensym(Pocket lisp);
 PKAtomSymbol *pk_atom_symbol(Pocket lisp, PKStr symbol);
-PKAtomSymbol *pk_atom_symbolc(Pocket lisp, char *csymbol);
+PKAtomSymbol *pk_atom_symbolc(Pocket lisp, const char *csymbol);
 PKAtomSymbol *pk_atom_symbol_special_form(Pocket lisp, PKStr symbol, PKStr doc);
 bool pk_atom_symbol_cmp(PKAtomSymbol *symbol, PKStr comp);
 PKAtomString *pk_atom_symbol_to_string(Pocket lisp, PKAtomSymbol *symbol);
@@ -894,7 +894,7 @@ PKAtom *pk_atom_symbol_to_alist(Pocket lisp, PKAtomSymbol *symbol);
 PKAtom *pk_atom_symbol_properties_clear(Pocket lisp, PKAtomSymbol *symbol);
 
 PKAtomKeyword *pk_atom_keyword(Pocket lisp, PKStr keyword);
-PKAtomKeyword *pk_atom_keywordc(Pocket lisp, char *ckeyword);
+PKAtomKeyword *pk_atom_keywordc(Pocket lisp, const char *ckeyword);
 bool pk_atom_keyword_is_rest(Pocket lisp, PKAtomKeyword *keyword);
 bool pk_atom_keyword_is_opt(Pocket lisp, PKAtomKeyword *keyword);
 bool pk_atom_keyword_eq(Pocket lisp, PKAtomKeyword *lhs, PKAtomKeyword *rhs);
@@ -905,13 +905,13 @@ PKAtomSymbol *pk_atom_keyword_to_symbol(Pocket lisp, PKAtomKeyword *keyword);
 PKAtomCFun *pk_atom_cfun(Pocket lisp, void *user_closure, PKFun fun, PK_CALL call, PKFunArgs *args);
 
 PKAtomArray *pk_atom_array(Pocket lisp, PKAtoms init);
-PKAtomArray *pk_atom_array_make(Pocket lisp, pk_u32 count, PKAtom *fill);
+PKAtomArray *pk_atom_array_make(Pocket lisp, size_t count, PKAtom *fill);
 void pk_atom_array_append(Pocket lisp, PKAtomArray *array, PKAtom *atom);
 void pk_atom_array_append_many(Pocket lisp, PKAtomArray *array, PKAtoms atoms);
-PKAtom *pk_atom_array_el(Pocket lisp, PKAtomArray *array, pk_u32 index);
+PKAtom *pk_atom_array_el(Pocket lisp, PKAtomArray *array, size_t index);
 bool pk_atom_array_is_element(Pocket lisp, PKAtomArray *array, PKAtom *element);
-pk_u32 pk_atom_array_length(Pocket lisp, PKAtomArray *array);
-PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, pk_u32 from, pk_u32 to);
+size_t pk_atom_array_length(Pocket lisp, PKAtomArray *array);
+PKAtomArray *pk_atom_array_slice(Pocket lisp, PKAtomArray *array, size_t from, size_t to);
 PKAtomArray *pk_atom_array_reverse(Pocket lisp, PKAtoms atoms);
 PKAtomArray *pk_atom_array_map(Pocket lisp, PKAtomArray *array, PKAtom *function);
 PKAtomArray *pk_atom_array_filter(Pocket lisp, PKAtomArray *array, PKAtom *function);
@@ -926,7 +926,7 @@ PKAtom *pk_env_fetch_or_undefined(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol)
 bool pk_env_fetch_or_is_true(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol);
 PKAtom *pk_env_let(Pocket lisp, PK_ENV env, PKAtomSymbol *symbol, PKAtom *value, PKAtomObject *object);
 void pk_env_let_object(Pocket lisp, PK_ENV env, PKAtom *object);
-void pk_env_let_unwind(Pocket lisp, pk_u32 n);
+void pk_env_let_unwind(Pocket lisp, size_t n);
 PKAtom *pk_env_alist(Pocket lisp, PK_ENV env);
 PKAtom *pk_atom_list_types(Pocket lisp);
     
@@ -972,7 +972,7 @@ PKAtom *pk_atom_object_remove(Pocket lisp, PKAtomObject *object, PKAtom *key);
 PKAtom *pk_atom_object_get(Pocket lisp, PKAtomObject *object, PKAtom *key);
 PKAtom *pk_atom_object_get_or(Pocket lisp, PKAtomObject *object, PKAtom *key, PKAtom *or);
 bool pk_atom_object_is_property(Pocket lisp, PKAtomObject *object, PKAtom *key);
-pk_u32 pk_atom_object_length(Pocket lisp, PKAtomObject *object);
+size_t pk_atom_object_length(Pocket lisp, PKAtomObject *object);
 PKAtom *pk_atom_object_to_plist(Pocket lisp, PKAtomObject *object);
 PKAtom *pk_atom_object_to_alist(Pocket lisp, PKAtomObject *object);
 PKAtom *pk_atom_object_put_plist(Pocket lisp, PKAtomObject *object, PKAtom *plist);
@@ -991,24 +991,24 @@ PKAtomString *pk_atom_format(Pocket lisp, PKAtom *atom);
 void pk_atom_pp(Pocket lisp, PKAtom *atom);
 PKAtomString *pk_atom_pp_string(Pocket lisp, PKAtom *atom);
 
-void pk_frame_push(Pocket lisp, PKAtom *ident, PKAtom *cache, pk_u32 arity);
+void pk_frame_push(Pocket lisp, PKAtom *ident, PKAtom *cache, size_t arity);
 void pk_frame_mode_set_protect(Pocket lisp);
 void pk_frame_mode_set_catch(Pocket lisp, PKAtomSymbol *symbol);
 void pk_frame_unwind(Pocket lisp);
-void pk_frame_unwindn(Pocket lisp, pk_u32 n);
+void pk_frame_unwindn(Pocket lisp, size_t n);
 void pk_frame_clear(Pocket lisp);
 void pk_frame_return(Pocket lisp);
 void pk_frame_return_push(Pocket lisp);
 void pk_frame_return_atom(Pocket lisp, PKAtom *result);
-pk_u32 pk_frame_length(Pocket lisp);
+size_t pk_frame_length(Pocket lisp);
 
-PKAtom *pk_generic_el(Pocket lisp, PKAtom *atom, pk_u32 index);
-PKAtom *pk_generic_el_or(Pocket lisp, PKAtom *atom, pk_u32 index, PKAtom *or);
+PKAtom *pk_generic_el(Pocket lisp, PKAtom *atom, size_t index);
+PKAtom *pk_generic_el_or(Pocket lisp, PKAtom *atom, size_t index, PKAtom *or);
 bool pk_generic_is_element(Pocket lisp, PKAtom *atom, PKAtom *element);
-pk_u32 pk_generic_length(Pocket lisp, PKAtom *atom);
+size_t pk_generic_length(Pocket lisp, PKAtom *atom);
 PKAtom *pk_generic_to_list(Pocket lisp, PKAtom *atom);
 PKAtom *pk_generic_cat(Pocket lisp, PKAtom *atom, PKAtoms atoms);
-PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, pk_u32 from, pk_u32 to);
+PKAtom *pk_generic_slice(Pocket lisp, PKAtom *atom, size_t from, size_t to);
 PKAtom *pk_generic_split(Pocket lisp, PKAtom *atom, PKAtom *pattern, bool trim);
 PKAtom *pk_generic_reverse(Pocket lisp, PKAtom *atom);
 PKAtom *pk_generic_seq_map(Pocket lisp, PKAtom *atom, PKAtom *function);
@@ -1045,7 +1045,7 @@ void pk_jmp_enter(Pocket lisp, PKJmp *jmp);
 void pk_stack_push(Pocket lisp, PKAtom *atom);
 void pk_stack_push_unsafe_no_memalloc(Pocket lisp, PKAtom *atom);
 void pk_stack_push_many(Pocket lisp, PKAtoms atoms);
-pk_u32 pk_sp_index(Pocket lisp, int stack_pointer);
+size_t pk_sp_index(Pocket lisp, int stack_pointer);
 PKAtom *pk_stack_get(Pocket lisp, int stack_pointer);
 PKAtom *pk_stack_set(Pocket lisp, int stack_pointer, PKAtom *value);
 PKAtom *pk_stack_head(Pocket lisp);
@@ -1053,12 +1053,12 @@ PKAtom *pk_stack_head_pop(Pocket lisp);
 PKAtom *pk_stack_head_strict(Pocket lisp);
 void pk_stack_head_set_unchecked(Pocket lisp, PKAtom *atom);
 PKAtom *pk_stack_pop(Pocket lisp);
-void pk_stack_pop_unchecked(Pocket lisp, pk_u32 n);
-void pk_stack_set_unchecked(Pocket lisp, pk_u32 count);
+void pk_stack_pop_unchecked(Pocket lisp, size_t n);
+void pk_stack_set_unchecked(Pocket lisp, size_t count);
 PKAtoms pk_stack_slice(Pocket lisp);
-PKAtoms pk_stack_slice_down(Pocket lisp, pk_u32 depth);
+PKAtoms pk_stack_slice_down(Pocket lisp, size_t depth);
 
-void pk_stack_op_dupe(Pocket lisp, pk_u32 index);
+void pk_stack_op_dupe(Pocket lisp, size_t index);
 void pk_stack_op_swap(Pocket lisp);
 void pk_stack_op_list_pop(Pocket lisp);
 void pk_stack_op_list_pop_optional(Pocket lisp);
@@ -1067,12 +1067,12 @@ void pk_stack_op_car(Pocket lisp);
 void pk_stack_op_cdr(Pocket lisp);
 void pk_stack_op_car_strict(Pocket lisp);
 void pk_stack_op_cdr_strict(Pocket lisp);
-void pk_stack_op_list(Pocket lisp, pk_u32 depth);
-void pk_stack_op_list_rev(Pocket lisp, pk_u32 depth);
-void pk_stack_op_list_packed(Pocket lisp, pk_u32 depth);
-void pk_stack_op_list_rev_packed(Pocket lisp, pk_u32 depth);
-void pk_stack_op_list_merge(Pocket lisp, pk_u32 depth);
-void pk_stack_op_strcat(Pocket lisp, pk_u32 depth);
+void pk_stack_op_list(Pocket lisp, size_t depth);
+void pk_stack_op_list_rev(Pocket lisp, size_t depth);
+void pk_stack_op_list_packed(Pocket lisp, size_t depth);
+void pk_stack_op_list_rev_packed(Pocket lisp, size_t depth);
+void pk_stack_op_list_merge(Pocket lisp, size_t depth);
+void pk_stack_op_strcat(Pocket lisp, size_t depth);
     
 PKAtom *pk_parse_atom(Pocket lisp, PKParser *r);
 PKAtom *pk_parse_atom_barred(Pocket lisp, PKParser *r, PK_SYMTY type);
@@ -1093,7 +1093,7 @@ size_t pk_writer_save(Pocket lisp);
 void pk_writer_restore(Pocket lisp, size_t save);
 void pk_writer_char(Pocket lisp, char c);
 void pk_writer_raw_byte(Pocket lisp, pk_u8 byte);
-void pk_writer_raw_u32(Pocket lisp, pk_u32 value);
+void pk_writer_raw_u32(Pocket lisp, size_t value);
 void pk_writer_byte(Pocket lisp, pk_u8 byte);
 void pk_writer_byte_hex(Pocket lisp, pk_u8 byte);
 void pk_writer_byte_octal(Pocket lisp, pk_u8 byte);
@@ -1106,7 +1106,7 @@ void pk_writer_string_escaped(Pocket lisp, PKStr string);
 void pk_writer_vfmt(Pocket lisp, const char *fmt, va_list args);
 PK_PRINTF_FMT(2, 3) void pk_writer_fmt(Pocket lisp, const char *fmt, ...);
 void pk_writer_int(Pocket lisp, int integer);
-void pk_writer_u32(Pocket lisp, pk_u32 integer);
+void pk_writer_u32(Pocket lisp, size_t integer);
 void pk_writer_float(Pocket lisp, float value);
 void pk_writer_int_hex(Pocket lisp, int integer);
 void pk_writer_int_octal(Pocket lisp, int integer);
@@ -1114,9 +1114,9 @@ void pk_writer_int_binary(Pocket lisp, int integer);
 void pk_writer_address(Pocket lisp, uintptr_t address);
 void pk_writer_newline(Pocket lisp);
 PKBlob pk_writer_slice(Pocket lisp);
-PKBlob pk_writer_slice_from(Pocket lisp, pk_u32 save);
+PKBlob pk_writer_slice_from(Pocket lisp, size_t save);
 PKStr pk_writer_str(Pocket lisp);
-PKStr pk_writer_str_from(Pocket lisp, pk_u32 save);
+PKStr pk_writer_str_from(Pocket lisp, size_t save);
 void pk_writer_symbol(Pocket lisp, PKStr ident);
 void pk_writer_properties(Pocket lisp, PKHashmap *props, PK_WRITER_FLAGS flags);
 
@@ -1132,12 +1132,12 @@ void pk_writer_simple_object(Pocket lisp, void *obj, PKStr name);
 void pk_writer_atom_object(Pocket lisp, PKAtomObject *object, PK_WRITER_FLAGS flags);
 void pk_writer_atom_function(Pocket lisp, PKArity arity, PKHashmap *props, PK_WRITER_FLAGS flags);
 
-PKStr pk_str_alloc(Pocket lisp, pk_u32 length);
+PKStr pk_str_alloc(Pocket lisp, size_t length);
 void pk_str_free(Pocket lisp, PKStr *string);
 PKStr pk_str_dupe(Pocket lisp, PKStr input);
-PKStr pk_str_from_cstr(Pocket lisp, char *cstr);
+PKStr pk_str_from_cstr(Pocket lisp, const char *cstr);
 bool pk_str_eq(PKStr a, PKStr b);
-pk_u32 pk_str_utf8_sequence(PKStr string, pk_u32 index);
+size_t pk_str_utf8_sequence(PKStr string, size_t index);
 bool pk_str_utf8_is_valid(Pocket lisp, PKStr string);
 void pk_str_utf8_assert(Pocket lisp, PKStr string);
 bool pk_str_needs_bars(PKStr string);
@@ -1159,12 +1159,12 @@ char pk_char_from_hex(pk_u8 byte);
 bool pk_char_is_hex(char c);
 pk_u8 pk_char_to_hex(char c);
 
-pk_u32 pk_index_relative(pk_u32 i, pk_u32 length);
+size_t pk_index_relative(size_t i, size_t length);
     
-pk_u8 pk_byte_cast(Pocket lisp, pk_u32 word);
+pk_u8 pk_byte_cast(Pocket lisp, size_t word);
 pk_u8 pk_byte_inc(Pocket lisp, pk_u8 byte);
 
-PKBlob pk_blob_alloc(Pocket lisp, pk_u32 length);
+PKBlob pk_blob_alloc(Pocket lisp, size_t length);
 PKBlob pk_blob_dupe(Pocket lisp, PKBlob input);
 PKStr pk_blob_to_str(PKBlob bytes);
 bool pk_blob_eq(PKBlob a, PKBlob b);
@@ -1172,19 +1172,19 @@ void pk_blob_free(Pocket lisp, PKBlob *blob);
 pk_u8 pk_blob_to_byte(Pocket lisp, PKBlob blob);
 void pk_blob_reverse_mut(PKBlob blob);
     
-pk_u16 pk_bytes_read_u16(pk_u8 *bytes, pk_u32 i);
-pk_u32 pk_bytes_read_u32(pk_u8 *bytes, pk_u32 i);
+pk_u16 pk_bytes_read_u16(pk_u8 *bytes, size_t i);
+size_t pk_bytes_read_u32(pk_u8 *bytes, size_t i);
 pk_u32 pk_size_t_to_u32(Pocket lisp, size_t value);
 
 PKAccum pk_accum_new(Pocket lisp);
 PKAccum pk_accum_new_with(Pocket lisp, PKAtom *init);
 void pk_accum_push(PKAccum *acc, PKAtom *atom);
 
-void pk_array_push(Pocket lisp, PKArray *array, PKAtom *atom, pk_u32 init_capacity);
+void pk_array_push(Pocket lisp, PKArray *array, PKAtom *atom, size_t init_capacity);
 void pk_array_deinit(Pocket lisp, PKArray *array);
 PKAtoms pk_array_slice(PKArray *array);
-PKAtoms pk_atoms_slice(PKAtoms atoms, pk_u32 slice);
-void pk_bytes_push(Pocket lisp, PKBytes *bytes, pk_u8 byte, pk_u32 init_capacity);
+PKAtoms pk_atoms_slice(PKAtoms atoms, size_t slice);
+void pk_bytes_push(Pocket lisp, PKBytes *bytes, pk_u8 byte, size_t init_capacity);
 void pk_bytes_deinit(Pocket lisp, PKBytes *bytes);
 PKBlob pk_bytes_slice(PKBytes *bytes);
 void pk_atoms_free(Pocket lisp, PKAtoms *atoms);
@@ -1209,45 +1209,45 @@ PKAtom *pk_atom_properties_to_alist(Pocket lisp, PKHashmap *props);
 PKAtom *pk_atom_properties_clear(Pocket lisp, PKAtom *object, PKHashmap *props);
 PKAtom *pk_atom_property_set_all(Pocket lisp, PKAtom *object, PKHashmap *props, PKAtom *plist);
 
-pk_u32 pk_hash_djb2(PKStr string);
-pk_u32 pk_hash_pointer(void *ptr);
+size_t pk_hash_djb2(PKStr string);
+size_t pk_hash_pointer(void *ptr);
 bool pk_float_is_whole(float floater, int *integer);
 
 void pk_cmp_push_byte(Pocket lisp, PKCompiler *c, pk_u8 byte);
-void pk_cmp_push_u16(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_u32(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_op_u8(Pocket lisp, PKCompiler *c, pk_u8 op, pk_u32 value);
-void pk_cmp_push_op_u16(Pocket lisp, PKCompiler *c, pk_u8 op, pk_u32 value);
-void pk_cmp_push_op_u32(Pocket lisp, PKCompiler *c, pk_u8 op, pk_u32 value);
-void pk_cmp_push_operand(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_any(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_load(Pocket lisp, PKCompiler *c, pk_u32 value);
+void pk_cmp_push_u16(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_u32(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_op_u8(Pocket lisp, PKCompiler *c, pk_u8 op, size_t value);
+void pk_cmp_push_op_u16(Pocket lisp, PKCompiler *c, pk_u8 op, size_t value);
+void pk_cmp_push_op_u32(Pocket lisp, PKCompiler *c, pk_u8 op, size_t value);
+void pk_cmp_push_operand(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_any(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_load(Pocket lisp, PKCompiler *c, size_t value);
 void pk_cmp_push_load_number(Pocket lisp, PKCompiler *c, pk_u8 value);
-void pk_cmp_push_fetch(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_ffetch(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_call(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_jmp_unless(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_jmp_when(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_jmp(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_jmp_back(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_let(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_flet(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_make_list(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_make_list_packed(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_merge_lists(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_strcat(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_dupe(Pocket lisp, PKCompiler *c, pk_u32 value);
-void pk_cmp_push_popn(Pocket lisp, PKCompiler *c, pk_u32 value);
+void pk_cmp_push_fetch(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_ffetch(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_call(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_jmp_unless(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_jmp_when(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_jmp(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_jmp_back(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_let(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_flet(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_make_list(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_make_list_packed(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_merge_lists(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_strcat(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_dupe(Pocket lisp, PKCompiler *c, size_t value);
+void pk_cmp_push_popn(Pocket lisp, PKCompiler *c, size_t value);
 void pk_cmp_push_atom(Pocket lisp, PKCompiler *c, PKAtom *atom);
 void pk_cmp_load(Pocket lisp, PKCompiler *c, PKAtom *atom);
 void pk_cmp_load_nil(Pocket lisp, PKCompiler *c);
 void pk_cmp_load_true(Pocket lisp, PKCompiler *c);
-void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, pk_u32 addr, pk_u8 byte);
-void pk_cmp_patch_u16(Pocket lisp, PKCompiler *c, pk_u32 addr, pk_u32 value);
+void pk_cmp_patch_byte(Pocket lisp, PKCompiler *c, size_t addr, pk_u8 byte);
+void pk_cmp_patch_u16(Pocket lisp, PKCompiler *c, size_t addr, size_t value);
 void pk_cmp_lookup(Pocket lisp, PKCompiler *c, PKAtomSymbol *symbol, PK_ENV env);
 void pk_cmp_let(Pocket lisp, PKCompiler *c, PKAtom *symbol, PK_ENV env);
-void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, pk_u32 stack_offset, PK_ENV env);
-void pk_cmp_dupe(Pocket lisp, PKCompiler *c, pk_u32 stack_offset);
+void pk_cmp_let_stack(Pocket lisp, PKCompiler *c, PKAtom *symbol, size_t stack_offset, PK_ENV env);
+void pk_cmp_dupe(Pocket lisp, PKCompiler *c, size_t stack_offset);
 
 void pk_compile_value(Pocket lisp, PKCompiler *c, PKAtom *value);
 void pk_compile_expression(Pocket lisp, PKCompiler *c, PKAtom *expr);
@@ -1263,8 +1263,8 @@ void pk_compile_quasiquote_value(Pocket lisp, PKCompiler *c, PKAtom *value, PKAt
 
 void pk_compile_strsub(Pocket lisp, PKCompiler *c, PKStr string);
 
-PKSliceOrient pk_slice_orient_new(pk_u32 from, pk_u32 to, pk_u8 reverse, pk_u8 out_of_bounds);
-PKSliceOrient pk_slice_orient(pk_u32 length, pk_u32 from, pk_u32 to);
+PKSliceOrient pk_slice_orient_new(size_t from, size_t to, pk_u8 reverse, pk_u8 out_of_bounds);
+PKSliceOrient pk_slice_orient(size_t length, size_t from, size_t to);
 PKStr pk_slice_orient_str(PKSliceOrient orient, PKStr string);
 PKBlob pk_slice_orient_bytes(PKSliceOrient orient, PKBlob bytes);
 
@@ -1274,12 +1274,12 @@ PKStr pk_ident_opcode(pk_u8 op);
 PKStr pk_ident_arity(pk_u8 arity);
 PKStr pk_ident_env(PK_ENV env);
 PK_OPCODE_TY pk_opcode_ty(pk_u8 op);
-pk_u32 pk_opcode_operand_size(pk_u8 op);
+size_t pk_opcode_operand_size(pk_u8 op);
     
-PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, pk_u32 args);
-PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args, PKAtom *frame);
-PK_RES pk_protect_noreturn(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args);
-PK_RES pk_atom_catch(Pocket lisp, PKAtomSymbol *symbol, void *user_closure, PKFun fun, pk_u32 args);
+PK_RES pk_int_funcall(Pocket lisp, PK_CALL call, size_t args);
+PK_RES pk_int_fastcall(Pocket lisp, void *user_closure, PKFun fun, size_t args, PKAtom *frame);
+PK_RES pk_protect_noreturn(Pocket lisp, void *user_closure, PKFun fun, size_t args);
+PK_RES pk_atom_catch(Pocket lisp, PKAtomSymbol *symbol, void *user_closure, PKFun fun, size_t args);
 PK_RES pk_atom_apply(Pocket lisp, PK_CALL call, PKAtom *fun, PKAtoms args);
 PK_RES pk_atom_apply_atom(Pocket lisp, PK_CALL call, PKAtom *fun, PKAtom *args);
 PK_RES pk_atom_eval(Pocket lisp, PKAtom *expr, PK_MODE mode);

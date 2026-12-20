@@ -66,7 +66,7 @@ PKAtomKind pk_atom_kind(PKAtom *atom) {
 }
 
 void pk_atom_clone_props_recursive(Pocket lisp, PKHashmap *from, PKAtom *target, PKHashmap *to) {
-    for (pk_u32 i = 0; i < from->capacity; ++i) {
+    for (size_t i = 0; i < from->capacity; ++i) {
         PKHashmapSlot *slot = &from->e[i];
         if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
             (void)pk_atom_property_put(lisp, target, to, slot->key, pk_atom_clone_recursive(lisp, slot->value));
@@ -106,7 +106,7 @@ PKAtom *pk_atom_clone_recursive(Pocket lisp, PKAtom *atom) {
         case PK_ATOMTY_ARRAY: {
             PKAtomArray *result = pk_atom_array(lisp, PK_ATOMS_EMPTY);
             pk_hashmap_insert(lisp, &lisp->cloner, atom, (PKAtom *)result, PK_HASHMAP_INSERT_NORMAL);
-            for (pk_u32 i = 0; i < atom->array.atoms.count; ++i) {
+            for (size_t i = 0; i < atom->array.atoms.count; ++i) {
                 pk_atom_array_append(lisp, result, pk_atom_clone_recursive(lisp, atom->array.atoms.e[i]));
             }
             return (PKAtom *)result;
@@ -158,14 +158,14 @@ bool pk_atom_is_circular_recursive(Pocket lisp, PKAtom *atom) {
         }
         case PK_ATOMTY_ARRAY: {
             PKArray *array = &atom->array.atoms;
-            for (pk_u32 i = 0; !result && (i < array->count); ++i) {
+            for (size_t i = 0; !result && (i < array->count); ++i) {
                 result = pk_atom_is_circular_recursive(lisp, array->e[i]);
             }
             break;
         }
         case PK_ATOMTY_OBJECT: {
             PKHashmap *props = &atom->object.props;
-            for (pk_u32 i = 0; !result && (i < props->capacity); ++i) {
+            for (size_t i = 0; !result && (i < props->capacity); ++i) {
                 PKHashmapSlot *slot = &props->e[i];
                 if (slot->state == PK_HASHMAP_SLOT_OCCUPIED) {
                     result = pk_atom_is_circular_recursive(lisp, slot->value);
@@ -233,7 +233,7 @@ bool pk_atom_eq_atoms(Pocket lisp, PKAtoms atoms) {
         return false;
     }
 
-    for (pk_u32 i = 0; i < atoms.length - 1; ++i) {
+    for (size_t i = 0; i < atoms.length - 1; ++i) {
         if (!pk_atom_eq(lisp, atoms.e[i], atoms.e[i + 1])) {
             return false;
         }
@@ -256,7 +256,7 @@ bool pk_atom_object_eq_atoms(Pocket lisp, PKAtoms atoms) {
         return false;
     }
 
-    for (pk_u32 i = 0; i < atoms.length - 1; ++i) {
+    for (size_t i = 0; i < atoms.length - 1; ++i) {
         if (!pk_atom_object_eq(lisp, atoms.e[i], atoms.e[i + 1])) {
             return false;
         }
@@ -302,7 +302,7 @@ bool pk_atom_struct_eq_recursive(Pocket lisp, PKAtom *lhs, PKAtom *rhs) {
             }
             pk_hashmap_insert(lisp, &lisp->cloner, lhs, rhs, PK_HASHMAP_INSERT_NORMAL);
             bool result = true;
-            for (pk_u32 i = 0; result && (i < larray->count); ++i) {
+            for (size_t i = 0; result && (i < larray->count); ++i) {
                 result = pk_atom_struct_eq_recursive(lisp, larray->e[i], rarray->e[i]);
             }
             pk_hashmap_remove(lisp, &lisp->cloner, lhs);
@@ -325,13 +325,13 @@ bool pk_atom_struct_eq_recursive(Pocket lisp, PKAtom *lhs, PKAtom *rhs) {
             }
             pk_hashmap_insert(lisp, &lisp->cloner, lhs, rhs, PK_HASHMAP_INSERT_NORMAL);
             bool result = true;
-            for (pk_u32 i = 0; result && (i < lprops->capacity); ++i) {
+            for (size_t i = 0; result && (i < lprops->capacity); ++i) {
                 PKHashmapSlot *lslot = &lprops->e[i];
                 if (lslot->state != PK_HASHMAP_SLOT_OCCUPIED) {
                     continue;
                 }
                 bool found = false;
-                for (pk_u32 j = 0; !found && (j < rprops->capacity); ++j) {
+                for (size_t j = 0; !found && (j < rprops->capacity); ++j) {
                     PKHashmapSlot *rslot = &rprops->e[j];
                     if (rslot->state != PK_HASHMAP_SLOT_OCCUPIED) {
                         continue;
@@ -362,12 +362,12 @@ bool pk_atom_struct_eq_atoms(Pocket lisp, PKAtoms atoms) {
     if (atoms.length < 2) {
         pk_writer_reset(lisp);
         pk_writer_string(lisp, pk_str("pk_atom_struct_eq_atoms: expected at least 2 atoms, got "));
-        pk_writer_u32(lisp, (pk_u32)(atoms.length));
+        pk_writer_u32(lisp, (size_t)(atoms.length));
         pk_error_writer(lisp);
         return false;
     }
 
-    for (pk_u32 i = 0; i < atoms.length - 1; ++i) {
+    for (size_t i = 0; i < atoms.length - 1; ++i) {
         if (!pk_atom_struct_eq(lisp, atoms.e[i], atoms.e[i + 1])) {
             return false;
         }
@@ -386,7 +386,7 @@ bool pk_atom_text_qeq(Pocket lisp, PKAtom *text, PKStr cmp) {
     }
 }
 
-pk_u32 pk_atom_hash(PKAtom *atom) {
+size_t pk_atom_hash(PKAtom *atom) {
     switch (atom->header.type) {
         case PK_ATOMTY_STRING: {
             return pk_hash_djb2(atom->string.str);
@@ -396,14 +396,14 @@ pk_u32 pk_atom_hash(PKAtom *atom) {
         }
         case PK_ATOMTY_NUMBER: {
             if (atom->number.num.num_type == PK_NUMTY_FLOAT) {
-                pk_u32 bits = 0;
-                memcpy(&bits, &atom->number.num.as.f, sizeof(pk_u32));
+                size_t bits = 0;
+                memcpy(&bits, &atom->number.num.as.f, sizeof(size_t));
                 if (atom->number.num.as.f == 0.0f) {
                     bits = 0;
                 }
                 PKStr mem = (PKStr) {
                     .c = (char *)&bits,
-                    .length = sizeof(pk_u32)
+                    .length = sizeof(size_t)
                 };
                 return pk_hash_djb2(mem);
             } else {

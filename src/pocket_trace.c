@@ -1,16 +1,16 @@
 #include "pocket_internals.h"
 
-void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, pk_u32 index, pk_u32 start, pk_u32 finish) {
+void pk_stacktrace_internal_stack(Pocket lisp, PKAtom *ident, size_t index, size_t start, size_t finish) {
     pk_writer_string(lisp, pk_str("["));
     pk_writer_u32(lisp, index);
     pk_writer_string(lisp, pk_str("] => "));
     pk_writer_atom_with_error_rules(lisp, ident);
     pk_writer_newline(lisp);
 
-    pk_u32 length = finish - start;
-    for (pk_u32 i = 0; i < length; ++i) {
-        pk_u32 index = length - i - 1;
-        pk_u32 abs = start + index;
+    size_t length = finish - start;
+    for (size_t i = 0; i < length; ++i) {
+        size_t index = length - i - 1;
+        size_t abs = start + index;
         PKAtom *atom = lisp->stack.e[abs];
         pk_writer_string(lisp, pk_str("    ["));
         pk_writer_u32(lisp, (finish - i));
@@ -39,8 +39,8 @@ void pk_stacktrace_internal(Pocket lisp, PKAtom *reason) {
     PKFrame *frame = &lisp->current_frame;
     pk_stacktrace_internal_stack(lisp, frame->ident, 0, frame->stack_offset, lisp->stack.count);
 
-    for (pk_u32 i = 0; i < lisp->frames.count; ++i) {
-        pk_u32 index = lisp->frames.count - i - 1;
+    for (size_t i = 0; i < lisp->frames.count; ++i) {
+        size_t index = lisp->frames.count - i - 1;
         PKFrame *frame = &lisp->frames.e[index];
         pk_stacktrace_internal_stack(lisp, frame->ident, i + 1, frame->stack_offset, frame->stack_length);
     }
@@ -58,10 +58,10 @@ void pk_debug_deinit(Pocket lisp) {
     pk_writer_string(lisp, pk_str("*~DEBUG-DEINIT~*"));
 
     pk_writer_newline(lisp);
-    pk_u32 count = 0;
+    size_t count = 0;
 
     for (PKPool *iter = lisp->pool; iter != NULL; iter = iter->next) {
-        for (pk_u32 i = 0; i < PK_POOL_MAX; ++i) {
+        for (size_t i = 0; i < PK_POOL_MAX; ++i) {
             PKAtom *atom = &iter->e[i];
             if ((atom->header.type == PK_ATOMTY_FREE) || pk_atom_is_immortal(atom)) {
                 continue;

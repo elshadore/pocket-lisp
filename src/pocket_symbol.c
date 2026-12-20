@@ -110,7 +110,7 @@ PKAtom *pk_atom_list_symbols(Pocket lisp) {
     PKAccum acc = pk_accum_new(lisp);
 
     for (PKPool *iter = lisp->pool; iter != NULL; iter = iter->next) {
-        for (pk_u32 i = 0; i < PK_POOL_MAX; ++i) {
+        for (size_t i = 0; i < PK_POOL_MAX; ++i) {
             PKAtom *atom = &iter->e[i];
             if (pk_atom_is_symbol(atom)) {
                 pk_accum_push(&acc, atom);
