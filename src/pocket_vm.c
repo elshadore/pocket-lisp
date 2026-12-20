@@ -2,47 +2,45 @@
 
 #define pk_vat(vm_) ((vm_)->op)
 
-PKVM pk_vm_init(PKAtom *lfun) {
-    PKLFunCode code = pk_atom_lfun_deref((PKAtomLFun *)lfun)->as.code;
-    PKBlob bc = code.bc;
-    PKAtoms atoms = code.atoms;
+PKVM pk_vm_init(PKAtomLFun *lfun) {
+    PKLFunCode code = lfun->code;
     return (PKVM) {
-        .bc = bc,
-        .atoms = atoms,
+        .lfun = lfun,
+        .code = code,
         .curr = 0,
-        .op = bc.e[0],
+        .op = code.bc.e[0],
         .finished = false,
     };
 }
 
 void pk_vm_inc(Pocket lisp, PKVM *vm) {
     vm->curr += 1;
-    if (vm->curr >= vm->bc.length) {
+    if (vm->curr >= vm->code.bc.length) {
         vm->op = PK_OP_ILLEGAL;
         pk_errors(lisp, pk_str("vm out of bounds"));
     }
-    vm->op = vm->bc.e[vm->curr];
+    vm->op = vm->code.bc.e[vm->curr];
 }
 
 pk_u32 pk_vm_read_u16(Pocket lisp, PKVM *vm) {
-    if (vm->curr + 2 >= vm->bc.length) {
+    if (vm->curr + 2 >= vm->code.bc.length) {
         pk_errors(lisp, pk_str("vm out of bounds"));
         return 0;
     }
-    pk_u32 v = pk_bytes_read_u16(vm->bc.e, vm->curr + 1);
+    pk_u32 v = pk_bytes_read_u16(vm->code.bc.e, vm->curr + 1);
     vm->curr += 2;
-    vm->op = vm->bc.e[vm->curr];
+    vm->op = vm->code.bc.e[vm->curr];
     return v;
 }
 
 pk_u32 pk_vm_read_u32(Pocket lisp, PKVM *vm) {
-    if (vm->curr + 4 >= vm->bc.length) {
+    if (vm->curr + 4 >= vm->code.bc.length) {
         pk_errors(lisp, pk_str("vm out of bounds"));
         return 0;
     }
-    pk_u32 v = pk_bytes_read_u32(vm->bc.e, vm->curr + 1);
+    pk_u32 v = pk_bytes_read_u32(vm->code.bc.e, vm->curr + 1);
     vm->curr += 4;
-    vm->op = vm->bc.e[vm->curr];
+    vm->op = vm->code.bc.e[vm->curr];
     return v;
 }
 
@@ -59,11 +57,11 @@ pk_u32 pk_vm_read_operand(Pocket lisp, PKVM *vm, pk_u32 width) {
 
 void pk_vm_jmp(Pocket lisp, PKVM *vm, pk_u32 jmp) {
     vm->curr += jmp;
-    if (vm->curr >= vm->bc.length) {
+    if (vm->curr >= vm->code.bc.length) {
         vm->op = PK_OP_ILLEGAL;
         pk_errors(lisp, pk_str("vm out of bounds"));
     }
-    vm->op = vm->bc.e[vm->curr];
+    vm->op = vm->code.bc.e[vm->curr];
 }
 
 void pk_vm_jmp_back(Pocket lisp, PKVM *vm, pk_u32 jmp) {
@@ -73,15 +71,15 @@ void pk_vm_jmp_back(Pocket lisp, PKVM *vm, pk_u32 jmp) {
     }
 
     vm->curr -= jmp;
-    vm->op = vm->bc.e[vm->curr];
+    vm->op = vm->code.bc.e[vm->curr];
 }
 
 PKAtom *pk_vm_get_atom(Pocket lisp, PKVM *vm, pk_u32 byte) {
-    if (byte >= vm->atoms.length) {
+    if (byte >= vm->code.atoms.length) {
         pk_errors(lisp, pk_str("bad atom index"));
         return &PK_ATOM_NIL;
     }
-    return vm->atoms.e[byte];
+    return vm->code.atoms.e[byte];
 }
 
 void pk_vm_op_let(Pocket lisp, PKVM *vm, PK_ENV env, pk_u32 width) {

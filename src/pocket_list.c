@@ -10,9 +10,9 @@ PKAtomCons *pk_atom_cons(Pocket lisp, PKAtom *car, PKAtom *cdr) {
     return result;
 }
 
-PKAtom *pk_atom_car(Pocket lisp, PKAtom *atom) {
+PKAtom *pk_atom_car(Pocket lisp, PKAtom *atom, PKAtom *or) {
     switch (atom->header.type) {
-        case PK_ATOMTY_NIL: return &PK_ATOM_NIL;
+        case PK_ATOMTY_NIL: return or;
         case PK_ATOMTY_CONS: return atom->cons.car;
         default:{
             PKStr ty = pk_ident_atomty(atom->header.type);
@@ -25,9 +25,9 @@ PKAtom *pk_atom_car(Pocket lisp, PKAtom *atom) {
     }
 }
 
-PKAtom *pk_atom_cdr(Pocket lisp, PKAtom *atom) {
+PKAtom *pk_atom_cdr(Pocket lisp, PKAtom *atom, PKAtom *or) {
     switch (atom->header.type) {
-        case PK_ATOMTY_NIL: return &PK_ATOM_NIL;
+        case PK_ATOMTY_NIL: return or;
         case PK_ATOMTY_CONS: return atom->cons.cdr;
         default:{
             PKStr ty = pk_ident_atomty(atom->header.type);

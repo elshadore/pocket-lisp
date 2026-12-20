@@ -150,14 +150,6 @@ typedef struct PKLambdaArgs_ {
     pk_u8 option;
 } PKLambdaArgs;
 
-typedef struct PKVM_ {
-    PKBlob bc;
-    PKAtoms atoms;
-    pk_u32 curr;
-    pk_u8 op;
-    bool finished;
-} PKVM;
-
 typedef struct PKAccum_ {
     Pocket lisp;
     PKAtom *head;
@@ -361,11 +353,8 @@ typedef struct PKAtomLFun_ PKAtomLFun;
 struct PKAtomLFun_ {
     PKAtomHeader header;
     PKArity arity;
-    pk_u8 type;
-    union {
-        PKAtomLFun *reference;
-        PKLFunCode code;
-    } as;
+    // PKAtomLFun *master;
+    PKLFunCode code;
     PKHashmap props;
 };
 
@@ -374,22 +363,13 @@ typedef struct PKAtomArray_ {
     PKArray atoms;
 } PKAtomArray;
 
-#define PK_OBJECTTY_REFERENCE (0)
-#define PK_OBJECTTY_USER_DATA (1)
-#define PK_OBJECTTY_LIGHT_USER_DATA (2)
-
 typedef struct PKAtomObject_ PKAtomObject;
 struct PKAtomObject_ {
     PKAtomHeader header;
-    pk_u8 type;
-    union {
-        PKAtomSymbol *type;
-        PKAtomObject *reference;
-    } as;
-    union {
-        void *ptr;
-        pk_u64 light;
-    } data;
+    PKAtomObject *master;
+    PKAtomSymbol *type;
+    void *ptr;
+    size_t size;
     PKGCFun gc;
     PKHashmap props;
 };
@@ -478,6 +458,14 @@ struct PKPool_ {
     PKAtomData e[PK_POOL_MAX];
     PKPool *next;
 };
+
+typedef struct PKVM_ {
+    PKAtomLFun *lfun;
+    PKLFunCode code;
+    pk_u32 curr;
+    pk_u8 op;
+    bool finished;
+} PKVM;
 
 #define PK_CACHE_EMPTY (PKCache) { \
     .user = NULL, \
@@ -627,7 +615,7 @@ typedef struct PocketLispMachine_ {
     PKHashmap keywordizer;
     PKHashmap cloner;
     PKWriter writer;
-    pk_u32 gensym_counter;
+    size_t gensym_counter;
     PKGarbageCollect gc;
     PKPool *pool;
     PKAtomFree *free;
@@ -774,8 +762,8 @@ PKAtomBlob *pk_atom_string_to_bytes(Pocket lisp, PKAtomString *string);
 bool pk_atom_string_cmp(PKAtomString *string, PKStr comp);
 
 PKAtomCons *pk_atom_cons(Pocket lisp, PKAtom *car, PKAtom *cdr);
-PKAtom *pk_atom_car(Pocket lisp, PKAtom *atom);
-PKAtom *pk_atom_cdr(Pocket lisp, PKAtom *atom);
+PKAtom *pk_atom_car(Pocket lisp, PKAtom *atom, PKAtom *or);
+PKAtom *pk_atom_cdr(Pocket lisp, PKAtom *atom, PKAtom *or);
 PKAtom *pk_atom_car_strict(Pocket lisp, PKAtom *atom);
 PKAtom *pk_atom_cdr_strict(Pocket lisp, PKAtom *atom);
 PKAtom *pk_atom_second_strict(Pocket lisp, PKAtom *atom);
@@ -944,9 +932,6 @@ PKAtom *pk_atom_list_types(Pocket lisp);
     
 void pk_atom_cfun_exec(Pocket lisp, PKAtomCFun *cfun);
 void pk_atom_lfun_exec(Pocket lisp, PKAtomLFun *lfun);
-PKAtomCFun *pk_atom_cfun_clone(Pocket lisp, PKAtomCFun *cfun);
-PKAtomLFun *pk_atom_lfun_reference(Pocket lisp, PKAtomLFun *original);
-PKAtomLFun *pk_atom_lfun_deref(PKAtomLFun *lfun);
 PKAtomString *pk_lfun_hexdump(Pocket lisp, PKAtomLFun *lfun);
 PKAtomString *pk_atom_hexdump(Pocket lisp, PKAtom *atom);
 
@@ -975,13 +960,13 @@ PKAtom *pk_atom_lfun_properties_clear(Pocket lisp, PKAtomLFun *lfun);
 PK_TYPE pk_atom_typeof(PKAtom *atom);
 bool pk_atom_is_type(PKAtom *atom, PK_TYPE type);
 
-PKAtomObject *pk_atom_object(Pocket lisp, PKAtomSymbol *type, void *user_data, PKGCFun gc);
-PKAtomObject *pk_atom_object_light_user_data(Pocket lisp, PKAtomSymbol *type, pk_u64 light_data);
+PKAtomObject *pk_atom_object_alloc(Pocket lisp, PKAtomSymbol *type, size_t size, PKGCFun gc);
+PKAtomObject *pk_atom_object_ref(Pocket lisp, PKAtomSymbol *type, void *ptr, PKGCFun gc);
+PKAtomObject *pk_atom_object_slave(Pocket lisp, PKAtomObject *master);
+PKAtomObject *pk_atom_object_master(PKAtomObject *object);
+
 PKAtomObject *pk_atom_object_cons(Pocket lisp, PKAtomSymbol *type, void *user_data, PKGCFun gc, PKAtoms init);
-PKAtomObject *pk_atom_object_reference(Pocket lisp, PKAtomObject *original);
-PKAtomObject *pk_atom_object_deref(PKAtomObject *object);
 void *pk_atom_object_data(Pocket lisp, PKAtomObject *object, PKAtom *typecheck);
-pk_u64 pk_atom_object_light_data(Pocket lisp, PKAtomObject *object, PKAtom *typecheck);
 PKAtom *pk_atom_object_put(Pocket lisp, PKAtomObject *object, PKAtom *key, PKAtom *value);
 PKAtom *pk_atom_object_remove(Pocket lisp, PKAtomObject *object, PKAtom *key);
 PKAtom *pk_atom_object_get(Pocket lisp, PKAtomObject *object, PKAtom *key);
@@ -1104,8 +1089,8 @@ PKAtom *pk_parse_atom_from_string(Pocket lisp, PKAtomString *string, PK_MODE mod
     
 void pk_writer_destroy(Pocket lisp);
 void pk_writer_reset(Pocket lisp);
-pk_u32 pk_writer_save(Pocket lisp);
-void pk_writer_restore(Pocket lisp, pk_u32 save);
+size_t pk_writer_save(Pocket lisp);
+void pk_writer_restore(Pocket lisp, size_t save);
 void pk_writer_char(Pocket lisp, char c);
 void pk_writer_raw_byte(Pocket lisp, pk_u8 byte);
 void pk_writer_raw_u32(Pocket lisp, pk_u32 value);
@@ -1307,7 +1292,7 @@ void pk_std_load(Pocket lisp);
 void pk_atom_deinit(Pocket lisp, PKAtom *atom);
 PKAtom *pk_atom_destroy(Pocket lisp, PKAtom *atom);
 
-PKVM pk_vm_init(PKAtom *lfun);
+PKVM pk_vm_init(PKAtomLFun *lfun);
 void pk_vm_exec(Pocket lisp, PKVM *vm);
 
 void pk_fs_file_write(Pocket lisp, PKAtomString *file_path, PKAtom *input);

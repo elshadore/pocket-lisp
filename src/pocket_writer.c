@@ -17,11 +17,11 @@ void pk_writer_reset(Pocket lisp) {
     lisp->writer.count = 0;
 }
 
-pk_u32 pk_writer_save(Pocket lisp) {
+size_t pk_writer_save(Pocket lisp) {
     return lisp->writer.count;
 }
 
-void pk_writer_restore(Pocket lisp, pk_u32 save) {
+void pk_writer_restore(Pocket lisp, size_t save) {
     lisp->writer.count = save;
 }
 
@@ -154,7 +154,7 @@ unsigned int pk_writer_int_sign(Pocket lisp, int integer) {
 
 void pk_writer_int(Pocket lisp, int integer) {
     unsigned int dec = pk_writer_int_sign(lisp, integer);
-    pk_u32 save = lisp->writer.count;
+    size_t save = pk_writer_save(lisp);
     
     do {
         int digit = dec % 10;
@@ -169,9 +169,9 @@ void pk_writer_int(Pocket lisp, int integer) {
     pk_str_reverse_mut(str);
 }
 
-void pk_writer_u32(Pocket lisp, pk_u32 integer) {
+void pk_writer_u32(Pocket lisp, pk_u32 number) {
     pk_u32 save = lisp->writer.count;
-    pk_u32 dec = integer;
+    pk_u32 dec = number;
     
     do {
         pk_u32 digit = dec % 10;
@@ -185,6 +185,22 @@ void pk_writer_u32(Pocket lisp, pk_u32 integer) {
     pk_str_reverse_mut(str);
 }
 
+void pk_writer_size_t(Pocket lisp, size_t number) {
+    pk_u32 save = lisp->writer.count;
+    pk_u32 dec = number;
+    
+    do {
+        pk_u32 digit = dec % 10;
+        pk_writer_char(lisp, pk_char_from_digit((pk_u8)digit));
+    } while ((dec /= 10) > 0);
+
+    PKStr str = (PKStr){
+        .c = (char *)lisp->writer.e + save,
+        .length = lisp->writer.count - save
+    };
+    pk_str_reverse_mut(str);
+}
+    
 void pk_writer_float(Pocket lisp, float value) {
     pk_writer_fmt(lisp, "%f", value);
 }
@@ -359,7 +375,7 @@ void pk_writer_simple_object(Pocket lisp, void *obj, PKStr name) {
 }
 
 void pk_writer_atom_object_recursive(Pocket lisp, PKAtomObject *object) {
-    PKAtomSymbol *type = pk_atom_object_deref(object)->as.type;
+    PKAtomSymbol *type = object->type;
     pk_writer_string(lisp, pk_str("&<Object:"));
     pk_writer_symbol(lisp, type->name->str);
     pk_writer_string(lisp, pk_str("::"));
@@ -538,7 +554,7 @@ void pk_writer_atom_object(Pocket lisp, PKAtomObject *object, PK_WRITER_FLAGS fl
     PKAtom *atom = (PKAtom *)object;
     (void)pk_hashmap_insert(lisp, &lisp->cloner, atom, atom, PK_HASHMAP_INSERT_NORMAL);
     
-    PKAtomSymbol *type = pk_atom_object_deref(object)->as.type;
+    PKAtomSymbol *type = object->type;
     PKHashmap *map = &object->props;
     
     pk_writer_string(lisp, pk_str("&<Object:"));

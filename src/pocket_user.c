@@ -42,7 +42,7 @@ void pk_push_symbol(Pocket lisp, PKStr symbol) {
     pk_stack_push(lisp, (PKAtom *)pk_atom_symbol(lisp, symbol));
 }
 
-void pk_push_symbolc(Pocket lisp, char *csymbol) {
+void pk_push_symbolc(Pocket lisp, const char *csymbol) {
     pk_stack_push(lisp, (PKAtom *)pk_atom_symbolc(lisp, csymbol));
 }
 
@@ -117,12 +117,16 @@ void pk_destroy(Pocket lisp, int atom) {
     pk_stack_push(lisp, pk_atom_destroy(lisp, pk_stack_get(lisp, atom)));
 }
 
-void pk_car(Pocket lisp, int cons) {
-    pk_stack_push(lisp, pk_atom_car(lisp, pk_stack_get(lisp, cons)));
+void pk_car(Pocket lisp, int cons, int or) {
+    PKAtom *acons = pk_stack_get(lisp, cons);
+    PKAtom *aor = pk_stack_get(lisp, or);
+    pk_stack_push(lisp, pk_atom_car(lisp, acons, aor));
 }
 
-void pk_cdr(Pocket lisp, int cons) {
-    pk_stack_push(lisp, pk_atom_cdr(lisp, pk_stack_get(lisp, cons)));
+void pk_cdr(Pocket lisp, int cons, int or) {
+    PKAtom *acons = pk_stack_get(lisp, cons);
+    PKAtom *aor = pk_stack_get(lisp, or);
+    pk_stack_push(lisp, pk_atom_cdr(lisp, acons, aor));
 }
 
 void pk_car_strict(Pocket lisp, int cons) {
@@ -486,16 +490,16 @@ pk_u32 pk_length(Pocket lisp, int obj) {
     return pk_generic_length(lisp, aobj);
 }
 
-void pk_push_object(Pocket lisp, void *object_data, PKGCFun gc, int type, int properties) {
+void *pk_push_object_alloc(Pocket lisp, size_t size, PKGCFun gc, int type, int properties) {
     (void)properties;
     PKAtomSymbol *atype = pk_atom_assert_symbol(lisp, pk_stack_get(lisp, type));
-    pk_stack_push(lisp, (PKAtom *)pk_atom_object(lisp, atype, object_data, gc));
+    pk_stack_push(lisp, (PKAtom *)pk_atom_object_alloc(lisp, atype, size, gc));
 }
 
-void pk_push_light_user_data(Pocket lisp, pk_u64 light_data, int type, int properties) {
+void pk_push_object_ref(Pocket lisp, void *object, PKGCFun gc, int type, int properties) {
     (void)properties;
     PKAtomSymbol *atype = pk_atom_assert_symbol(lisp, pk_stack_get(lisp, type));
-    pk_stack_push(lisp, (PKAtom *)pk_atom_object_light_user_data(lisp, atype, light_data));
+    pk_stack_push(lisp, (PKAtom *)pk_atom_object_ref(lisp, atype, object, gc));
 }
 
 void *pk_object_data(Pocket lisp, int object, int type) {
@@ -504,15 +508,9 @@ void *pk_object_data(Pocket lisp, int object, int type) {
     return pk_atom_object_data(lisp, aobject, typecheck);
 }
 
-pk_u64 pk_object_light_data(Pocket lisp, int object, int type) {
-    PKAtomObject *aobject = pk_atom_assert_object(lisp, pk_stack_get(lisp, object));
-    PKAtom *typecheck = pk_stack_get(lisp, type);
-    return pk_atom_object_light_data(lisp, aobject, typecheck);
-}
-
 void pk_object_type(Pocket lisp, int object) {
     PKAtomObject *aobject = pk_atom_assert_object(lisp, pk_stack_get(lisp, object));
-    pk_stack_push(lisp, (PKAtom *)pk_atom_object_deref(aobject)->as.type);
+    pk_stack_push(lisp, (PKAtom *)aobject->type);
 }
 
 void pk_put(Pocket lisp, int object, int key, int value) {

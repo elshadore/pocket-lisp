@@ -111,44 +111,13 @@ PKAtom *pk_atom_clone_recursive(Pocket lisp, PKAtom *atom) {
             }
             return (PKAtom *)result;
         }
-        case PK_ATOMTY_CFUN: {
-            PKAtomCFun *original = (PKAtomCFun *)atom;
-            PKAtomCFun *result = pk_atom_cfun_clone(lisp, original);
-            pk_hashmap_insert(lisp, &lisp->cloner, atom, (PKAtom *)result, PK_HASHMAP_INSERT_NORMAL);
-            pk_atom_clone_props_recursive(lisp, &original->props, (PKAtom *)result, &result->props);
-            return (PKAtom *)result;
-        }
-        case PK_ATOMTY_LFUN: {
-            PKAtomLFun *original = (PKAtomLFun *)atom;
-            PKAtomLFun *result = pk_atom_lfun_reference(lisp, pk_atom_lfun_deref(original));
-            pk_hashmap_insert(lisp, &lisp->cloner, atom, (PKAtom *)result, PK_HASHMAP_INSERT_NORMAL);
-            pk_atom_clone_props_recursive(lisp, &original->props, (PKAtom *)result, &result->props);
-            return (PKAtom *)result;
-        }
         case PK_ATOMTY_OBJECT: {
             PKAtomObject *original = (PKAtomObject *)atom;
             PKAtomObject *result = NULL;
-            switch (original->type) {
-                case PK_OBJECTTY_REFERENCE: {
-                    result = pk_atom_object_reference(lisp, original->as.reference);
-                    break;
-                }
-                case PK_OBJECTTY_USER_DATA: {
-                    if (original->data.ptr != NULL) {
-                        result = pk_atom_object_reference(lisp, original);
-                    } else {
-                        result = pk_atom_object(lisp, original->as.type, NULL, NULL);
-                    }
-                    break;
-                }
-                case PK_OBJECTTY_LIGHT_USER_DATA: {
-                    result = pk_atom_object_reference(lisp, original);
-                    break;
-                }
-                default: {
-                    pk_errors(lisp, pk_str("malformed object data"));
-                    break;
-                }
+            if ((original->master == NULL) || (original->ptr != NULL)) {
+                result = pk_atom_object_slave(lisp, original->master);
+            } else {
+                result = pk_atom_object_ref(lisp, original->type, NULL, NULL);
             }
             pk_hashmap_insert(lisp, &lisp->cloner, atom, (PKAtom *)result, PK_HASHMAP_INSERT_NORMAL);
             pk_atom_clone_props_recursive(lisp, &original->props, (PKAtom *)result, &result->props);
@@ -342,7 +311,7 @@ bool pk_atom_struct_eq_recursive(Pocket lisp, PKAtom *lhs, PKAtom *rhs) {
         case PK_ATOMTY_OBJECT: {
             PKAtomObject *lobject = (PKAtomObject *)lhs;
             PKAtomObject *robject = (PKAtomObject *)rhs;
-            if (pk_atom_object_deref(lobject)->as.type != pk_atom_object_deref(robject)->as.type) {
+            if (lobject->type != robject->type) {
                 return false;
             }
             PKHashmap *lprops = &lobject->props;

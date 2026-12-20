@@ -7,13 +7,6 @@
 #include <string.h>
 #include <limits.h>
 
-#define PK_STATIC_ASSERT(cond, name) \
-    typedef char pk_static_assert_##name[(cond) ? 1 : -1]
-
-PK_STATIC_ASSERT(sizeof(char) == 1, char_is_one_byte);
-PK_STATIC_ASSERT(sizeof(int) == 4, int_is_four_bytes);
-PK_STATIC_ASSERT(sizeof(float) == 4, float_is_four_bytes);
-
 #ifdef PK_CFLAG_SHARED
 #define PK_API __attribute__((visibility("default")))
 #else
@@ -46,14 +39,14 @@ typedef void *(*PKAllocFun)(void *user_env, void *ptr, size_t old_size, size_t n
 
 typedef struct PKStr_ {
     char *c;
-    pk_u32 length;
+    size_t length;
 } PKStr;
 
 #define PK_BLOB_EMPTY (PKBlob){.e = NULL, .length = 0}
 
 typedef struct PKBlob_ {
     pk_u8 *e;
-    pk_u32 length;
+    size_t length;
 } PKBlob;
 
 typedef enum PK_RES_ {
@@ -106,8 +99,8 @@ typedef enum PK_TYPE_ {
 
 typedef struct PKFunArgs_ {
     PK_ARITY arity;
-    pk_u8 args;
-    pk_u8 options;
+    size_t args;
+    size_t options;
     int kwargs;
 } PKFunArgs;
 
@@ -118,7 +111,7 @@ PK_API void *pk_user_env(Pocket lisp);
 PK_API void pk_pop(Pocket lisp);
 PK_API void pk_pop2(Pocket lisp);
 PK_API void pk_pop3(Pocket lisp);
-PK_API void pk_popn(Pocket lisp, pk_u32 n);
+PK_API void pk_popn(Pocket lisp, size_t n);
 PK_API void pk_swap(Pocket lisp, int a, int b);
 PK_API void pk_dupe(Pocket lisp, int stack_pointer);
 PK_API void pk_insert(Pocket lisp, int from, int to);
@@ -136,14 +129,14 @@ PK_API void pk_push_bool(Pocket lisp, bool boolean);
 PK_API void pk_push_int(Pocket lisp, int integer);
 PK_API void pk_push_float(Pocket lisp, float floater);
 PK_API void pk_push_string(Pocket lisp, PKStr string);
-PK_API void pk_push_stringc(Pocket lisp, char *cstring);
+PK_API void pk_push_stringc(Pocket lisp, const char *cstring);
 PK_API PK_PRINTF_FMT(2, 3) void pk_push_stringf(Pocket lisp, const char *fmt, ...);
 PK_API void pk_push_symbol(Pocket lisp, PKStr symbol);
-PK_API void pk_push_symbolc(Pocket lisp, char *csymbol);
+PK_API void pk_push_symbolc(Pocket lisp, const char *csymbol);
 PK_API PK_PRINTF_FMT(2, 3) void pk_push_symbolf(Pocket lisp, const char *fmt, ...);
 PK_API void pk_push_gensym(Pocket lisp);
 PK_API void pk_push_keyword(Pocket lisp, PKStr keyword);
-PK_API void pk_push_keywordc(Pocket lisp, char *ckeyword);
+PK_API void pk_push_keywordc(Pocket lisp, const char *ckeyword);
 PK_API PK_PRINTF_FMT(2, 3) void pk_push_keywordf(Pocket lisp, const char *fmt, ...);
 PK_API void pk_push_cons(Pocket lisp, int car, int cdr);
 PK_API void pk_list(Pocket lisp, int head, int tail);
@@ -151,8 +144,9 @@ PK_API void pk_push_function(Pocket lisp, void *user_closure, PKFun fun, PKFunAr
 PK_API void pk_push_macro(Pocket lisp, void *user_closure, PKFun fun, PKFunArgs *args);
 PK_API void pk_push_array(Pocket lisp);
 PK_API void pk_push_blob(Pocket lisp, PKBlob bytes);
-PK_API void pk_push_object(Pocket lisp, void *object_data, PKGCFun gc, int type, int properties);
-PK_API void pk_push_light_user_data(Pocket lisp, pk_u64 light_data, int type, int properties);
+
+PK_API void *pk_push_object_alloc(Pocket lisp, size_t size, PKGCFun gc, int type, int properties);
+PK_API void pk_push_object_ref(Pocket lisp, void *object, PKGCFun gc, int type, int properties);
 
 PK_API void pk_destroy(Pocket lisp, int atom);
 
@@ -161,11 +155,11 @@ PK_API void pk_documentation(Pocket lisp, PK_ENV env, int symbol);
 
 PK_API void pk_append(Pocket lisp, int array, int new);
 PK_API void pk_cat(Pocket lisp, int lhs, int rhs);
-PK_API void pk_el(Pocket lisp, int seq, pk_u32 index);
-PK_API void pk_el_or(Pocket lisp, int seq, pk_u32 index, int or);
-PK_API void pk_slice(Pocket lisp, int stack_pointer, pk_u32 to, pk_u32 from);
+PK_API void pk_el(Pocket lisp, int seq, size_t index);
+PK_API void pk_el_or(Pocket lisp, int seq, size_t index, int or);
+PK_API void pk_slice(Pocket lisp, int stack_pointer, size_t to, size_t from);
 PK_API bool pk_is_element(Pocket lisp, int seq, int element);
-PK_API pk_u32 pk_length(Pocket lisp, int seq);
+PK_API size_t pk_length(Pocket lisp, int seq);
 
 PK_API void pk_clone(Pocket lisp, int stack_pointer);
 PK_API bool pk_is_circular(Pocket lisp, int stack_pointer);
@@ -180,8 +174,8 @@ PK_API void pk_to_float(Pocket lisp, int number);
 
 PK_API void pk_assoc(Pocket lisp, int alist, int key);
 
-PK_API void pk_car(Pocket lisp, int cons);
-PK_API void pk_cdr(Pocket lisp, int cons);
+PK_API void pk_car(Pocket lisp, int cons, int or);
+PK_API void pk_cdr(Pocket lisp, int cons, int or);
 PK_API void pk_car_strict(Pocket lisp, int cons);
 PK_API void pk_cdr_strict(Pocket lisp, int cons);
 PK_API void pk_set_car(Pocket lisp, int cons, int newcar);
@@ -217,11 +211,11 @@ PK_API bool pk_macroexpand(Pocket lisp, int atom);
 
 PK_API void pk_eval(Pocket lisp, int expr, PK_MODE mode);
 PK_API void pk_apply(Pocket lisp, PK_CALL call, int fun, int args);
-PK_API void pk_funcall(Pocket lisp, PK_CALL call, pk_u32 args);
-PK_API void pk_fastcall(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args);
+PK_API void pk_funcall(Pocket lisp, PK_CALL call, size_t args);
+PK_API void pk_fastcall(Pocket lisp, void *user_closure, PKFun fun, size_t args);
 
-PK_API PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, pk_u32 args);
-PK_API PK_RES pk_catch(Pocket lisp, int symbol, void *user_closure, PKFun fun, pk_u32 args);
+PK_API PK_RES pk_protect(Pocket lisp, void *user_closure, PKFun fun, size_t args);
+PK_API PK_RES pk_catch(Pocket lisp, int symbol, void *user_closure, PKFun fun, size_t args);
 
 PK_API void pk_propagate(Pocket lisp);
 
@@ -241,7 +235,6 @@ PK_API void pk_type_check3(Pocket lisp, int stack_pointer, PK_TYPE a, PK_TYPE b,
 PK_API void pk_type_check4(Pocket lisp, int stack_pointer, PK_TYPE a, PK_TYPE b, PK_TYPE c, PK_TYPE d);
 
 PK_API void *pk_object_data(Pocket lisp, int object, int type);
-PK_API pk_u64 pk_object_light_data(Pocket lisp, int object, int type);
 PK_API void pk_object_type(Pocket lisp, int object);
 
 PK_API void pk_properties(Pocket lisp, int stack_pointer);

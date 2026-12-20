@@ -1,47 +1,53 @@
 #include "pocket_internals.h"
 
-PKAtomObject *pk_atom_object(Pocket lisp, PKAtomSymbol *type, void *user_data, PKGCFun gc) {
+PKAtomObject *pk_atom_object_alloc(Pocket lisp, PKAtomSymbol *type, size_t size, PKGCFun gc) {
     PKAtomObject *result = (PKAtomObject *)pk_atom_alloc(lisp);
     
     result->header.type = PK_ATOMTY_OBJECT;
-    result->type = PK_OBJECTTY_USER_DATA;
-    result->as.type = type;
-    result->data.ptr = user_data;
+    result->master = NULL;
+    result->type = type;
+    result->ptr = NULL;
+    result->gc = NULL;
+    result->props = PK_HASHMAP_EMPTY;
+    
+    if (size != 0) {
+        void *ptr = pk_malloc(lisp, size);
+        result->ptr = ptr;
+    }
+    result->gc = gc;
+    
+    return result;
+}
+
+PKAtomObject *pk_atom_object_ref(Pocket lisp, PKAtomSymbol *type, void *ptr, PKGCFun gc) {
+    PKAtomObject *result = (PKAtomObject *)pk_atom_alloc(lisp);
+    
+    result->header.type = PK_ATOMTY_OBJECT;
+    result->master = NULL;
+    result->type = type;
+    result->ptr = ptr;
     result->gc = gc;
     result->props = PK_HASHMAP_EMPTY;
     
     return result;
 }
 
-PKAtomObject *pk_atom_object_light_user_data(Pocket lisp, PKAtomSymbol *type, pk_u64 light_data) {
+PKAtomObject *pk_atom_object_slave(Pocket lisp, PKAtomObject *master) {
     PKAtomObject *result = (PKAtomObject *)pk_atom_alloc(lisp);
     
     result->header.type = PK_ATOMTY_OBJECT;
-    result->type = PK_OBJECTTY_LIGHT_USER_DATA;
-    result->as.type = type;
-    result->data.light = light_data;
-    result->gc = NULL;
+    result->master = master;
+    result->type = master->type;
+    result->ptr = master->ptr;
+    result->gc = master->gc;
     result->props = PK_HASHMAP_EMPTY;
     
     return result;
 }
 
-PKAtomObject *pk_atom_object_reference(Pocket lisp, PKAtomObject *original) {
-    PKAtomObject *result = (PKAtomObject *)pk_atom_alloc(lisp);
-    
-    result->header.type = PK_ATOMTY_OBJECT;
-    result->type = PK_OBJECTTY_REFERENCE;
-    result->as.reference = original;
-    result->data.ptr = NULL;
-    result->gc = NULL;
-    result->props = PK_HASHMAP_EMPTY;
-    
-    return result;
-}
-
-PKAtomObject *pk_atom_object_deref(PKAtomObject *object) {
-    if (object->type == PK_OBJECTTY_REFERENCE) {
-        return object->as.reference;
+PKAtomObject *pk_atom_object_master(PKAtomObject *object) {
+    if (object->master != NULL) {
+        return object->master;
     } else {
         return object;
     }
@@ -51,7 +57,7 @@ PKAtomObject *pk_atom_object_cons(Pocket lisp, PKAtomSymbol *type, void *user_da
     if ((init.length % 2) != 0) {
         pk_errors(lisp, pk_str("object construction must be a list of key value pairs"));
     }
-    PKAtomObject *result = pk_atom_object(lisp, type, user_data, gc);
+    PKAtomObject *result = pk_atom_object_ref(lisp, type, user_data, gc);
     
     pk_u32 half = init.length / 2;
     for (pk_u32 i = 0; i < half; ++i) {
@@ -64,31 +70,13 @@ PKAtomObject *pk_atom_object_cons(Pocket lisp, PKAtomSymbol *type, void *user_da
 }
 
 void *pk_atom_object_data(Pocket lisp, PKAtomObject *object, PKAtom *typecheck) {
-    PKAtomObject *deref = pk_atom_object_deref(object);
     if (!pk_atom_is_nil(typecheck)) {
         PKAtomSymbol *type = pk_atom_assert_symbol(lisp, typecheck);
-        if (type != deref->as.type) {
+        if (type != object->type) {
             pk_errors(lisp, pk_str("object typecheck failed"));
         }
     }
-    if ((deref->type != PK_OBJECTTY_USER_DATA) || (deref->data.ptr == NULL)) {
-        pk_errors(lisp, pk_str("object has no userdata"));
-    }
-    return deref->data.ptr;
-}
-
-pk_u64 pk_atom_object_light_data(Pocket lisp, PKAtomObject *object, PKAtom *typecheck) {
-    PKAtomObject *deref = pk_atom_object_deref(object);
-    if (!pk_atom_is_nil(typecheck)) {
-        PKAtomSymbol *type = pk_atom_assert_symbol(lisp, typecheck);
-        if (type != deref->as.type) {
-            pk_errors(lisp, pk_str("object typecheck failed"));
-        }
-    }
-    if (deref->type != PK_OBJECTTY_LIGHT_USER_DATA) {
-        pk_errors(lisp, pk_str("object is not a light user data object"));
-    }
-    return deref->data.light;
+    return object->ptr;
 }
 
 PKAtom *pk_atom_object_put(Pocket lisp, PKAtomObject *object, PKAtom *key, PKAtom *value) {

@@ -79,12 +79,9 @@ void pk_gc_mark(Pocket lisp, PKAtom *atom) {
             break;
         }
         case PK_ATOMTY_LFUN: {
-            if (atom->lfun.type == PK_LFUNTY_REFERENCE) {
-                pk_gc_mark(lisp, (PKAtom *)atom->lfun.as.reference);
-            } else {
-                pk_gc_mark_atoms(lisp, atom->lfun.as.code.atoms);
-            }
-            pk_gc_mark_hashmap(lisp, &atom->lfun.props);
+            PKAtomLFun *lfun = (PKAtomLFun *)atom;
+            pk_gc_mark_atoms(lisp, lfun->code.atoms);
+            pk_gc_mark_hashmap(lisp, &lfun->props);
             break;
         }
         case PK_ATOMTY_ARRAY: {
@@ -93,11 +90,10 @@ void pk_gc_mark(Pocket lisp, PKAtom *atom) {
         }
         case PK_ATOMTY_OBJECT: {
             PKAtomObject *object = (PKAtomObject *)atom;
-            if (object->type == PK_OBJECTTY_REFERENCE) {
-                pk_gc_mark(lisp, (PKAtom *)object->as.reference);
-            } else {
-                pk_gc_mark(lisp, (PKAtom *)object->as.type);
+            if (object->master != NULL) {
+                pk_gc_mark(lisp, (PKAtom *)object->master);
             }
+            pk_gc_mark(lisp, (PKAtom *)object->type);
             pk_gc_mark_hashmap(lisp, &object->props);
             break;
         }

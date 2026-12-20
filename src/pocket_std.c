@@ -332,17 +332,17 @@ void pk_fun_list(void *user_closure, Pocket lisp) {
 
 void pk_fun_car(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    pk_car(lisp, 1);
+    pk_car(lisp, 1, 2);
+}
+
+void pk_fun_cdr(void *user_closure, Pocket lisp) {
+    (void)user_closure;
+    pk_cdr(lisp, 1, 2);
 }
 
 void pk_fun_assoc(void *user_closure, Pocket lisp) {
     (void)user_closure;
     pk_assoc(lisp, 1, 2);
-}
-
-void pk_fun_cdr(void *user_closure, Pocket lisp) {
-    (void)user_closure;
-    pk_cdr(lisp, 1);
 }
 
 void pk_fun_car_strict(void *user_closure, Pocket lisp) {
@@ -949,7 +949,7 @@ void pk_fun_object(void *user_closure, Pocket lisp) {
 
 void pk_fun_make_object(void *user_closure, Pocket lisp) {
     (void)user_closure;
-    pk_push_object(lisp, NULL, NULL, 1, 2);
+    pk_push_object_ref(lisp, NULL, NULL, 1, 2);
 }
 
 void pk_fun_object_type(void *user_closure, Pocket lisp) {
@@ -1107,8 +1107,8 @@ void pk_std_load_cfun(Pocket lisp) {
         {.symbol = pk_str("cons"), .fun = pk_fun_cons, .args = 2, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("list"), .fun = pk_fun_list, .args = 0, .arity = PK_ARITY_VARIADIC},
         {.symbol = pk_str("assoc"), .fun = pk_fun_assoc, .args = 2, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("car"), .fun = pk_fun_car, .args = 1, .arity = PK_ARITY_NORMAL},
-        {.symbol = pk_str("cdr"), .fun = pk_fun_cdr, .args = 1, .arity = PK_ARITY_NORMAL},
+        {.symbol = pk_str("car"), .fun = pk_fun_car, .args = 1, .arity = PK_ARITY_OPTIONAL, .options = 1},
+        {.symbol = pk_str("cdr"), .fun = pk_fun_cdr, .args = 1, .arity = PK_ARITY_OPTIONAL, .options = 1},
         {.symbol = pk_str("car-strict"), .fun = pk_fun_car_strict, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("cdr-strict"), .fun = pk_fun_cdr_strict, .args = 1, .arity = PK_ARITY_NORMAL},
         {.symbol = pk_str("set-car"), .fun = pk_fun_set_car, .args = 2, .arity = PK_ARITY_NORMAL},

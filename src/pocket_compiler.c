@@ -820,11 +820,12 @@ PKAtomLFun *pk_compile_compile(Pocket lisp, PKCompiler *c, pk_u8 args, pk_u8 ari
     }
 
     result->header.type = PK_ATOMTY_LFUN;
-    result->type = PK_LFUNTY_INLINE;
-    result->as.code.atoms.e = c->atoms.e;
-    result->as.code.atoms.length = c->atoms.capacity;
-    result->as.code.bc.e = c->bc.e;
-    result->as.code.bc.length = c->bc.capacity;
+    result->code = (PKLFunCode) {
+        .atoms.e = c->atoms.e,
+        .atoms.length = c->atoms.capacity,
+        .bc.e = c->bc.e,
+        .bc.length = c->bc.capacity,
+    };
     result->arity = (PKArity) {
         .type = arity,
         .args = args,

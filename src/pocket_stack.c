@@ -315,7 +315,7 @@ void pk_stack_op_list_pop_rest(Pocket lisp) {
 
 void pk_stack_op_car(Pocket lisp) {
     PKAtom *atom = pk_stack_head_strict(lisp);
-    PKAtom *result = pk_atom_car(lisp, atom);
+    PKAtom *result = pk_atom_car(lisp, atom, &PK_ATOM_NIL);
     
     pk_stack_pop_unchecked(lisp, 1);
     
@@ -324,7 +324,7 @@ void pk_stack_op_car(Pocket lisp) {
 
 void pk_stack_op_cdr(Pocket lisp) {
     PKAtom *atom = pk_stack_head_strict(lisp);
-    PKAtom *result = pk_atom_cdr(lisp, atom);
+    PKAtom *result = pk_atom_cdr(lisp, atom, &PK_ATOM_NIL);
     
     pk_stack_pop_unchecked(lisp, 1);
     

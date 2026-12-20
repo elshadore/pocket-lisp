@@ -9,11 +9,10 @@ void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
             break;
         }
         case PK_ATOMTY_LFUN: {
-            if (atom->lfun.type != PK_LFUNTY_REFERENCE) {
-                pk_blob_free(lisp, &atom->lfun.as.code.bc);
-                pk_atoms_free(lisp, &atom->lfun.as.code.atoms);
-            }
-            pk_hashmap_deinit(lisp, &atom->lfun.props);
+            PKAtomLFun *lfun = (PKAtomLFun *)atom;
+            pk_blob_free(lisp, &lfun->code.bc);
+            pk_atoms_free(lisp, &lfun->code.atoms);
+            pk_hashmap_deinit(lisp, &lfun->props);
             break;
         }
         case PK_ATOMTY_CFUN: {
@@ -26,9 +25,11 @@ void pk_atom_deinit(Pocket lisp, PKAtom *atom) {
         }
         case PK_ATOMTY_OBJECT: {
             PKAtomObject *object = (PKAtomObject *)atom;
-            if ((object->type == PK_OBJECTTY_USER_DATA) && (object->gc != NULL)) {
-                (object->gc)(object->data.ptr);
-                object->data.ptr = NULL;
+            if (object->master == NULL) {
+                (object->gc)(object->ptr);
+                if (object->size != 0) {
+                    pk_free(lisp, object->ptr, object->size);
+                }
             }
             pk_hashmap_deinit(lisp, &object->props);
             break;
