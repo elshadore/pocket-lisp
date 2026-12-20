@@ -511,6 +511,20 @@ void pk_vm_op_exec(Pocket lisp, PKVM *vm) {
             pk_vm_inc(lisp, vm);
             return;
         }
+        case PK_OP_KEYWORDS_U8: {
+            pk_u32 idx = pk_vm_read_operand(lisp, vm, 1);
+            PKAtom *descriptor = pk_vm_get_atom(lisp, vm, idx);
+            pk_stack_op_keywords(lisp, descriptor);
+            pk_vm_inc(lisp, vm);
+            return;
+        }
+        case PK_OP_KEYWORDS_U16: {
+            pk_u32 idx = pk_vm_read_operand(lisp, vm, 2);
+            PKAtom *descriptor = pk_vm_get_atom(lisp, vm, idx);
+            pk_stack_op_keywords(lisp, descriptor);
+            pk_vm_inc(lisp, vm);
+            return;
+        }
         case PK_OP_KEYWORDS_U32: {
             pk_u32 idx = pk_vm_read_operand(lisp, vm, 4);
             PKAtom *descriptor = pk_vm_get_atom(lisp, vm, idx);

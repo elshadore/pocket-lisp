@@ -138,8 +138,13 @@ PKLambdaArgs pk_compile_lambda_args(Pocket lisp, PKCompiler *c, PKAtom *args) {
                     pk_cmp_dupe(lisp, c, relative);
                     pk_cmp_push_atom(lisp, c, desc.head);
                     size_t desc_idx = c->addr;
-                    pk_cmp_push_byte(lisp, c, PK_OP_KEYWORDS_U32);
-                    pk_cmp_push_u32(lisp, c, desc_idx);
+                    if (desc_idx <= UINT8_MAX) {
+                        pk_cmp_push_op_u8(lisp, c, PK_OP_KEYWORDS_U8, desc_idx);
+                    } else if (desc_idx <= UINT16_MAX) {
+                        pk_cmp_push_op_u16(lisp, c, PK_OP_KEYWORDS_U16, desc_idx);
+                    } else {
+                        pk_cmp_push_op_u32(lisp, c, PK_OP_KEYWORDS_U32, desc_idx);
+                    }
                     goto DONE;
                 } else {
                     pk_error_unknown_destructure_keyword(lisp, keyword);
