@@ -1,15 +1,18 @@
 * The TODO List for Pocket LISP
 The greatest TODO list there ever was...
 
-* Keyword Arguments
+* Better Keyword Arguments
 #+BEGIN_SRC lisp
-(defun foo (a b :key c d e)
+(defun foo (a b :key c d :opt e)
   (print $"{a}, {b}, {c}, {d}, {e}"))
 #+END_SRC
 
 * Unicode Strings and Characters (utf8)
 UTF8 Cases, upcase, downcase, requires utf8 tables.
 ** How does ASCII Hexcodes interact?
+
+* Printer and Reader Callbacks
+For pk_init.
 
 * Big Numbers
 
