@@ -1,0 +1,46 @@
+* Pocket Lisp -- Concept
+
+** Problems with Previous Lisp
+*** Too much C code.
+There was *way* too much c code. This caused lots of code bloat. And constant manual memory optimizations instead of compilation and automatic memory optimizations.
+
+*** Too primitive.
+The object system was kinda fun. But very primitive. Also a lack of a module/namespace/package system from the get go was a problem.
+
+*** Boundaries for sand-boxing where unclear
+Do we rely on libc? Are we allowed to use os primitives? Should this be a user hook or not? I should just forget about sandboxing until later.
+
+** New Idea
+*** Still Embed-able
+Still capable of being embedded into a project.
+*** Capable of Making an x86_64 Lisp Machine
+*** Written in C89 and using an *_all.c
+For maximum compatibility and portability. Complete no build system.
+*** Can Rely on OS
+Can rely on OS specific functions. Here are a list of targets i want.
+**** Windows
+**** Linux
+**** MacOS
+**** WASM
+**** 3DS (or something else exotic)
+*** Tiny C Core (VM)
+The smallest C core and VM imaginable. (10k lines limit) Most of the code *must* be in the lisp, including the compiler.
+*** All the Bells and Whistles
+**** Custom Heap
+**** Meta Object System
+**** Debugger + Backtrace + Restarts
+**** Module System
+**** Using Immutable Vectors instead of Linked Lists
+**** Coroutines
+**** Interpreter Objects
+Lisp inside of lisp.
+**** Async + Async Dynamic Scope
+**** Package Manager
+I dunno why i put this. But i want to build one. nix/guix style package management, for installing lisp packages as well as maybe system packages.
+**** LSP (Language Server Protocol)
+**** Testing Suite
+**** Lexical Scope
+**** Dynamic Scope
+**** Environment Objects
+**** Streams (Read / Write)
+**** Vectors, Matrices and Quaternions
